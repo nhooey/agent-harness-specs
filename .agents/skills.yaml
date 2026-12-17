@@ -1,0 +1,7 @@
+# Reconcile project AI skills: nix run github:nhooey/agent-skills-nix#reconcile
+family: content
+extra:
+  - design-hygiene
+  - markdown-hygiene
+  - writing-for-agents
+  - writing-hygiene
