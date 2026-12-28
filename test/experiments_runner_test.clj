@@ -18,7 +18,10 @@
                   "OPENCODE_SERVER" "http://127.0.0.1:4096"
                   "GROK_HOME" "/tmp/host-grok"
                   "XAI_API_KEY" "xai-secret"}
-        env (cli/build-clean-env host-env "/tmp/ahs-exp-123" "antigravity-cli")]
+        env (cli/build-clean-env host-env "/tmp/ahs-exp-123" "antigravity-cli")
+        env-extra (cli/build-clean-env host-env "/tmp/ahs-exp-123" "opencode"
+                                       {:extra-env {"OPENCODE_CONFIG_DIR" "/tmp/ahs-exp-123/custom"}
+                                        :hook-log-file "/tmp/ahs-exp-123/hook-events.jsonl"})]
     (is (= "/tmp/ahs-exp-123/home" (get env "HOME")))
     (is (= "/tmp/ahs-exp-123/cache" (get env "XDG_CACHE_HOME")))
     (is (= "/tmp/ahs-exp-123/codex" (get env "CODEX_HOME")))
@@ -32,7 +35,91 @@
     (is (nil? (get env "OTEL_EXPORTER_OTLP_ENDPOINT")))
     (is (nil? (get env "AGY_SESSION_ID")))
     (is (nil? (get env "OPENCODE_SERVER")))
-    (is (nil? (get env "XAI_API_KEY")))))
+    (is (nil? (get env "XAI_API_KEY")))
+    (is (= "/tmp/ahs-exp-123/custom" (get env-extra "OPENCODE_CONFIG_DIR")))
+    (is (= "/tmp/ahs-exp-123/hook-events.jsonl" (get env-extra "HOOK_LOG_FILE")))))
+
+(deftest llm-credential-forwarding-policy-test
+  (let [host-env {"ANTHROPIC_API_KEY" "sk-ant-test"
+                  "OPENAI_API_KEY" "sk-openai-test"
+                  "XAI_API_KEY" "xai-test"}]
+    (testing "never forwards credentials when allow-llm? is false"
+      (is (= {:env {} :copy-files [] :seed-files []}
+             (cli/plan-llm-credentials "antigravity-cli" "/real/home" host-env "/tmp/exp" false)))
+      (is (= {:env {} :copy-files [] :seed-files []}
+             (cli/plan-llm-credentials "claude-code" "/real/home" host-env "/tmp/exp" false))))
+
+    (testing "copies OAuth token read-only for antigravity-cli only when allow-llm? is true"
+      (let [plan (cli/plan-llm-credentials "antigravity-cli" "/real/home" host-env "/tmp/exp" true)]
+        (is (= {} (:env plan)))
+        (is (= [{:src "/real/home/.gemini/antigravity-cli/antigravity-oauth-token"
+                 :dest "/tmp/exp/home/.gemini/antigravity-cli/antigravity-oauth-token"
+                 :mode :readonly}]
+               (:copy-files plan)))
+        (is (= "/tmp/exp/home/.gemini/antigravity-cli/settings.json"
+               (:dest (first (:seed-files plan)))))))
+
+    (testing "forwards provider API keys strictly for matching harness when allow-llm? is true"
+      (is (= {"ANTHROPIC_API_KEY" "sk-ant-test"}
+             (:env (cli/plan-llm-credentials "claude-code" "/real/home" host-env "/tmp/exp" true))))
+      (is (= {"OPENAI_API_KEY" "sk-openai-test"}
+             (:env (cli/plan-llm-credentials "codex" "/real/home" host-env "/tmp/exp" true))))
+      (is (= {"XAI_API_KEY" "xai-test"}
+             (:env (cli/plan-llm-credentials "grok-build" "/real/home" host-env "/tmp/exp" true)))))))
+
+(deftest cli-flags-and-domain-filtering-test
+  (let [opts (cli/parse-cli-args ["--domain" "plugins" "--domain" "discovery"
+                                  "--harness" "codex" "--experiment" "plugins/plugin-hooks-path"
+                                  "--dry-run" "--allow-llm" "--update-ledger"
+                                  "--root" "/tmp/repo" "--bin" "codex=/opt/codex"])]
+    (is (= #{"plugins" "discovery"} (:domains opts)))
+    (is (= #{"codex"} (:harnesses opts)))
+    (is (= #{"plugins/plugin-hooks-path"} (:experiments opts)))
+    (is (true? (:dry-run? opts)))
+    (is (true? (:allow-llm? opts)))
+    (is (true? (:update-ledger? opts)))
+    (is (= "/tmp/repo" (:root opts)))
+    (is (= {"codex" "/opt/codex"} (:bins opts))))
+
+  (let [entries [{:slug "plugins/a" :spec {"domain" "plugins"}}
+                 {:slug "discovery/b" :spec {"domain" "discovery"}}
+                 {:slug "lifecycle/c" :spec {"domain" "lifecycle"}}]]
+    (is (= ["plugins/a"]
+           (mapv :slug (cli/filter-specs entries {:domains #{"plugins"} :experiments #{}}))))
+    (is (= ["discovery/b"]
+           (mapv :slug (cli/filter-specs entries {:domains #{"plugins" "discovery"}
+                                                  :experiments #{"discovery/b"}}))))))
+
+(deftest staging-planner-test
+  (let [env (cli/build-clean-env {} "/tmp/exp" "codex")
+        vars (cli/plan-workspace-vars "/tmp/exp" env true)
+        spec {"fixtures" ["agent-plugins-minimal/plugin.json"]
+              "symlinks" [{"link" "shared-link" "target" "$TMP_ROOT/outside"}]
+              "readonly_paths" ["$TMP_ROOT/ro-store"]
+              "git_init" false}
+        probe {"fixtures" [{"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true}]
+               "symlinks" [{"link" "skills/inroot" "target" "../shared"}]
+               "readonly_paths" ["ro-plugin" "$TMP_ROOT/ro-store"]
+               "git_init" true
+               "cwd" "$WORK_DIR/sub"}
+        plan (cli/plan-staging spec probe vars)]
+    (is (= "/tmp/exp/hook-events.jsonl" (get vars "$HOOK_LOG_FILE")))
+    (is (= [{:src "agent-plugins-minimal/plugin.json"
+             :dest "/tmp/exp/work/plugin.json"
+             :obs-key "plugin.json"
+             :executable? false}
+            {:src "hook-echo.sh"
+             :dest "/tmp/exp/home/bin/hook.sh"
+             :obs-key "$HOME/bin/hook.sh"
+             :executable? true}]
+           (:fixtures plan)))
+    (is (= [{:link "/tmp/exp/work/shared-link" :target "/tmp/exp/outside"}
+            {:link "/tmp/exp/work/skills/inroot" :target "../shared"}]
+           (:symlinks plan)))
+    (is (= ["/tmp/exp/ro-store" "/tmp/exp/work/ro-plugin"]
+           (:readonly-paths plan)))
+    (is (true? (:git-init? plan)))
+    (is (= "/tmp/exp/work/sub" (:cwd plan)))))
 
 (deftest harness-launch-and-probe-command-test
   (is (= ["agy-unwrapped" "--no-server" "--version"]
@@ -54,6 +141,11 @@
                                   {"args" ["plugin" "validate" "$WORK_DIR"]
                                    "use_base_args" true}
                                   {"$WORK_DIR" "/tmp/work"})))
+  (is (= {"CODEX_HOME" "/tmp/exp/custom" "HOOK_LOG_FILE" "/tmp/exp/h.jsonl"}
+         (ledger/expand-env-map {"CODEX_HOME" "$TMP_ROOT/custom"
+                                 "HOOK_LOG_FILE" "$HOOK_LOG_FILE"}
+                                {"$TMP_ROOT" "/tmp/exp"
+                                 "$HOOK_LOG_FILE" "/tmp/exp/h.jsonl"})))
   (is (= "2.5.1" (ledger/normalize-version "opencode v2.5.1\n")))
   (is (= "2.1.358" (ledger/normalize-version "2.1.358 (Claude Code)")))
   (is (= "0.180.0" (ledger/normalize-version "codex-cli 0.180.0")))
@@ -74,7 +166,7 @@
   (is (not (:applicable? (ledger/version-in-range? "1.4.9" {"since" "1.5.0"}))))
   (is (not (:applicable? (ledger/version-in-range? "2.0.0" {"changed_in" "2.0.0"})))))
 
-(deftest json-path-null-vs-missing-and-exit-code-test
+(deftest assertions-extended-kinds-test
   (testing "lookup-dot-path distinguishes explicit null from missing keys"
     (is (= {:found? true :value nil}
            (ledger/lookup-dot-path {"manifest" nil} "manifest")))
@@ -94,6 +186,52 @@
       (is (= :changed
              (:status (ledger/evaluate-assertion assertion "2.1.358"
                                                  {:files {"validate_output" {:exists? true :data {}}}}))))))
+
+  (testing "json_count checks array and map sizes"
+    (let [assertion {"id" "one_hook"
+                     "kind" "json_count"
+                     "target" "validate_output#provides.hooks"
+                     "expect" 1}]
+      (is (= :confirmed
+             (:status (ledger/evaluate-assertion assertion "2.1.358"
+                                                 {:files {"validate_output" {:exists? true :data {"provides" {"hooks" [{"event" "SessionStart"}]}}}}}))))
+      (is (= :changed
+             (:status (ledger/evaluate-assertion assertion "2.1.358"
+                                                 {:files {"validate_output" {:exists? true :data {"provides" {"hooks" []}}}}}))))))
+
+  (testing "pane_not_regex verifies absence cleanly"
+    (let [assertion {"id" "no_claude_md"
+                     "kind" "pane_not_regex"
+                     "target" "prompt_input"
+                     "expect" "CLAUDE_MARKER"}]
+      (is (= :confirmed (:status (ledger/evaluate-assertion assertion "0.180.0" {:panes {"prompt_input" "AGENTS_MARKER"}}))))
+      (is (= :changed (:status (ledger/evaluate-assertion assertion "0.180.0" {:panes {"prompt_input" "CLAUDE_MARKER"}}))))
+      (is (= :inconclusive (:status (ledger/evaluate-assertion assertion "0.180.0" {:panes {}}))))))
+
+  (testing "hook_event_log parses JSONL events and handles empty vs missing logs"
+    (let [events (ledger/parse-jsonl "{\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Bash\"}\n\nnot-json\n")
+          assertion {"id" "saw_pre_tool"
+                     "kind" "hook_event_log"
+                     "target" "hook_event_name"
+                     "expect" "PreToolUse"}]
+      (is (= 2 (count events)))
+      (is (true? (get-in events [1 "_parse_error"])))
+      (is (= :confirmed (:status (ledger/evaluate-assertion assertion "2.1.358" {:hooks events}))))
+      (is (= :changed (:status (ledger/evaluate-assertion assertion "2.1.358" {:hooks []}))))
+      (is (= :inconclusive (:status (ledger/evaluate-assertion assertion "2.1.358" {}))))))
+
+  (testing "sqlite_query supports 1x1 scalar unwrap and multi-row #dot.path lookup"
+    (let [rows (ledger/parse-sqlite-json "[{\"cnt\":3}]")
+          multi (ledger/parse-sqlite-json "[{\"id\":\"s1\",\"parent_id\":\"p0\"}]")]
+      (is (= :confirmed
+             (:status (ledger/evaluate-assertion {"id" "count_rows" "kind" "sqlite_query" "target" "q1" "expect" 3}
+                                                 "2.5.1" {:sqlite {"q1" rows}}))))
+      (is (= :confirmed
+             (:status (ledger/evaluate-assertion {"id" "parent_link" "kind" "sqlite_query" "target" "q2#0.parent_id" "expect" "p0"}
+                                                 "2.5.1" {:sqlite {"q2" multi}}))))
+      (is (= :changed
+             (:status (ledger/evaluate-assertion {"id" "parent_link" "kind" "sqlite_query" "target" "q2#0.parent_id" "expect" "p1"}
+                                                 "2.5.1" {:sqlite {"q2" multi}}))))))
 
   (testing "exit_code assertion evaluates confirmed, changed, and inconclusive"
     (let [assertion {"id" "exit_zero"
@@ -135,7 +273,13 @@
         (is (= "inconclusive" (:outcome res)))
         (is (some #(string/includes? (get % "text") "version_out_of_range") (:reasons res)))))))
 
-(deftest merge-ledger-and-exit-codes-test
+(deftest merge-ledger-persistence-policy-and-exit-codes-test
+  (testing "should-persist-ledger? never persists uninstalled binaries or dry runs"
+    (is (true? (ledger/should-persist-ledger? {:update-ledger? true :dry-run? false :executed? true :binary-found? true})))
+    (is (false? (ledger/should-persist-ledger? {:update-ledger? true :dry-run? false :executed? false :binary-found? false})))
+    (is (false? (ledger/should-persist-ledger? {:update-ledger? true :dry-run? true :executed? false :binary-found? true})))
+    (is (false? (ledger/should-persist-ledger? {:update-ledger? false :dry-run? false :executed? true :binary-found? true}))))
+
   (let [e1 {"observed_at" "2026-12-28T00:00:00Z"
             "outcome" "confirmed"
             "artifact_hashes" {"validate_output" (ledger/sha256-utf8 "ok")}

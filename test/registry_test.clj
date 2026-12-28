@@ -62,7 +62,7 @@
                                  "tier" "zero_llm"
                                  "canary_target" "harnesses/claude-code/tools.yaml#tools.tool.shell"}))))
 
-  (testing "ExperimentSpec requires declarative probes and accepts exit_code assertions"
+  (testing "ExperimentSpec validates declarative staging, capture, tmux_steps, and rejects invalid paths"
     (let [valid-spec {"schema_version" 1
                       "id" "agent-plugins-layout"
                       "domain" "plugins"
@@ -71,15 +71,44 @@
                       "harnesses" ["claude-code"]
                       "canary_targets" ["harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard"]
                       "witness_id" "shared/exp-agent-plugins-layout"
+                      "fixtures" ["agent-plugins-minimal/plugin.json"
+                                  {"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true}]
+                      "symlinks" [{"link" "skills/inroot" "target" "../shared"}]
+                      "readonly_paths" ["$TMP_ROOT/ro-store"]
+                      "git_init" true
                       "probes" {"claude-code" {"args" ["plugin" "validate" "$WORK_DIR" "--json"]
+                                               "pre_commands" [["plugin" "list"]]
+                                               "cwd" "$WORK_DIR"
+                                               "env" {"CLAUDE_CONFIG_DIR" "$TMP_ROOT/cfg"}
+                                               "hook_log" true
+                                               "read_files" ["$HOME/.claude.json"]
+                                               "sqlite_queries" {"sessions" {"db" "$XDG_DATA_HOME/opencode/opencode.db"
+                                                                             "sql" "SELECT COUNT(*) FROM session_v2"}}
+                                               "tmux_steps" [{"action" "wait_pane" "regex" "Ready" "timeout_ms" 5000}
+                                                             {"action" "send_keys" "keys" ["hello" "Enter"]}
+                                                             {"action" "wait_file" "path" "$HOOK_LOG_FILE" "contains" "SessionStart"}
+                                                             {"action" "sleep_ms" "ms" 250}]
                                                "artifact" "validate_output"
                                                "capture_format" "json"}}
                       "assertions" [{"id" "exit_zero"
                                      "kind" "exit_code"
                                      "target" "validate_output"
-                                     "expect" 0}]}]
+                                     "expect" 0}
+                                    {"id" "one_hook"
+                                     "kind" "json_count"
+                                     "target" "validate_output#provides.hooks"
+                                     "expect" 1}
+                                    {"id" "no_noise"
+                                     "kind" "pane_not_regex"
+                                     "target" "validate_output"
+                                     "expect" "FORBIDDEN"}]}]
       (is (:ok? (schemas/validate :ahs/ExperimentSpec valid-spec)))
-      (is (not (:ok? (schemas/validate :ahs/ExperimentSpec (dissoc valid-spec "probes"))))))))
+      (is (not (:ok? (schemas/validate :ahs/ExperimentSpec (dissoc valid-spec "probes")))))
+      (is (not (:ok? (schemas/validate :ahs/ExperimentSpec
+                                       (assoc valid-spec "readonly_paths" ["/Users/alice/bad"])))))
+      (is (not (:ok? (schemas/validate :ahs/ExperimentSpec
+                                       (assoc-in valid-spec ["probes" "claude-code" "tmux_steps"]
+                                                 [{"action" "bogus"}]))))))))
 
 (deftest malli-identifier-and-constraint-test
   (testing "trait_id format"
@@ -470,7 +499,7 @@
                           "tier" "zero_llm"
                           "harnesses" ["claude-code"]
                           "canary_targets" ["harnesses/claude-code/missing.yaml#x"]
-                          "probes" {}
+                          "probes" {"codex" {"args" ["--version"]}}
                           "assertions" [{"id" "ok" "kind" "exit_code" "target" "stdout" "expect" 0}]})
                   (assoc "experiments/plugins/orphan/results.yaml"
                          {"schema_version" 1
@@ -484,6 +513,7 @@
                                                  "canary_target" "harnesses/claude-code/plugins.yaml#x"}}]}))
           errs (refs/check-all bad)]
       (is (some #(string/includes? % "missing probe definition for harness claude-code") errs))
+      (is (some #(string/includes? % "probe declared for unlisted harness codex") errs))
       (is (some #(string/includes? % "canary_target references missing file harnesses/claude-code/missing.yaml") errs))
       (is (some #(string/includes? % "missing sibling spec experiments/plugins/orphan/spec.yaml") errs))
       (is (some #(string/includes? % "unknown ledger harness unknown-harness") errs))

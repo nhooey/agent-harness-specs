@@ -1,0 +1,60 @@
+schema_version: 1
+ledger_id: discovery/symlink-and-readonly-store
+description: Symlinked read-only store (`chmod -R a-w`) discovery tolerance
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    observed_at: "2026-12-28T12:42:04Z"
+    outcome: confirmed
+    artifact_hashes:
+      list_output: sha256:562cb1f23f61fecad49f70a059d8360b3d0296894ee7b0da677614e805a0c6bd
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: zero_llm
+      canary_target: harnesses/antigravity-cli/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    witness_ids:
+      - shared/exp-discovery-symlink-readonly
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    observed_at: "2026-12-28T12:42:05Z"
+    outcome: confirmed
+    artifact_hashes:
+      mcp_output: sha256:a0d94fd03538ec2ea4bac9edba213f5dfad3e619242f1b8b3a6965d1af409472
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    witness_ids:
+      - shared/exp-discovery-symlink-readonly
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    observed_at: "2026-12-28T12:42:05Z"
+    outcome: confirmed
+    artifact_hashes:
+      prompt_input: sha256:e882cda2c4a04c016c5e29debd0aadf7eeff2e9df327ce42d425f6abfc26211b
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    witness_ids:
+      - shared/exp-discovery-symlink-readonly
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    observed_at: "2026-12-28T12:42:06Z"
+    outcome: confirmed
+    artifact_hashes:
+      paths_output: sha256:8a4fc4383bfa389f8cf556564fe277b4644f8986b1a0c986bf57a9c8efb26ceb
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: zero_llm
+      canary_target: harnesses/opencode/discovery.yaml#symlinks.tolerates_readonly_store_paths
+    witness_ids:
+      - shared/exp-discovery-symlink-readonly
+    max_age_days: 90

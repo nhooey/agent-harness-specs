@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "user-cfg-srv": {
+      "type": "stdio",
+      "command": "/bin/echo",
+      "args": [
+        "from-cfg-dir"
+      ]
+    }
+  }
+}

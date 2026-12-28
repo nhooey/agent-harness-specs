@@ -1,0 +1,18 @@
+schema_version: 1
+ledger_id: discovery/rules-and-skill-precedence
+description: Rule file discovery and personal vs. project skill collision semantics
+entries:
+  - id: codex@0.180.0
+    subject: harnesses/codex/discovery.yaml#artifacts.artifact.rules
+    observed_at: "2026-12-28T12:42:03Z"
+    outcome: confirmed
+    artifact_hashes:
+      prompt_input: sha256:b8d3a12f18b8c1ddc189e2ecf44a019d2689fb0fb5887d7acfe4ee324e7fa9b5
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/discovery.yaml#artifacts.artifact.rules
+    witness_ids:
+      - shared/exp-discovery-rules-skill-precedence
+    max_age_days: 90

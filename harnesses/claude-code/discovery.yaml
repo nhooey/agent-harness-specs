@@ -12,6 +12,9 @@ root_env_overrides:
       - source_id: claude-code/docs-settings
         mode: cite
         notes: Find or create your settings files section.
+      - source_id: shared/exp-discovery-root-env-overrides
+        mode: cite
+        notes: Clean-room `claude mcp get` probe on 2.1.358 loads user-scope `.claude.json` from a relocated `CLAUDE_CONFIG_DIR`.
 artifacts:
   artifact.skills:
     precedence: [scope.org, scope.personal, scope.project, scope.builtin]
@@ -606,14 +609,22 @@ symlinks:
     notes: Rule symlinks that resolve outside the working directory wait for external-import approval; plugin components may not link outside the plugin root.
   follows_file_symlinks:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: claude-code/docs-memory
         mode: cite
         notes: Exclude specific CLAUDE.md files section covers file-level rule symlinks.
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `claude mcp get` probe on 2.1.358 reads a file-symlinked `chmod -R a-w` `.mcp.json`.
   tolerates_readonly_store_paths:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `claude mcp get` probe on 2.1.358 reads a symlinked `chmod -R a-w` `.mcp.json` without write errors.
+    notes: Confirmed for symlinked read-only `.mcp.json` and plugin validation; live session skill directory loading from a read-only store remains untested.
   resolves_realpath_in_logs:
     value: null
     verification_status: unverified

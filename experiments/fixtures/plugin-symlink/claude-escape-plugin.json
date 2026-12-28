@@ -1,0 +1,8 @@
+{
+  "name": "probe-escape",
+  "version": "0.1.0",
+  "description": "Escaping symlink plugin fixture for Claude Code.",
+  "author": {
+    "name": "agent-harness-specs"
+  }
+}

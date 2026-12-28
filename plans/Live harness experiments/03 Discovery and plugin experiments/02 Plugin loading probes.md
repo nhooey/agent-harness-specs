@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: d01dc6f
 needs:
   - observation-ledger-emitter
   - Harness specification registry/plugin-capabilities-goal
@@ -17,7 +17,8 @@ touches:
 
 ## Observed state
 
-`agent-plugins-nix/scripts/harness-integration-test.sh` validates Nix-built fixture plugins headlessly, while `agent-harness-specs` has no standalone plugin experiment suite verifying packaging invariants (symlink-free plugin directories, root `hooks.json`, manifest discovery, and live plugin activation in `tmux`).
+Zero-LLM probes under `experiments/plugins/{agent-plugins-layout,plugin-hooks-path,plugin-symlink-escape,plugin-readonly-store}/` verify portable Agent Plugins layout handling, root `hooks.json` vs. `hooks/hooks.json` invariants, symlink escape confinement, and `chmod -R a-w` read-only store validation and installation across installed harnesses.
+Live `tmux` plugin activation probes launching a fixture plugin with a `SessionStart` marker hook and marker skill remain pending.
 
 ## Desired state
 

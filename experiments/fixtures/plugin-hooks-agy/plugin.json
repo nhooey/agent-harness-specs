@@ -1,0 +1,5 @@
+{
+  "name": "probe-hooks-path",
+  "version": "0.1.0",
+  "description": "Antigravity CLI root vs nested hooks.json validation fixture."
+}

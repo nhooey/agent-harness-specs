@@ -1,0 +1,46 @@
+schema_version: 1
+ledger_id: plugins/plugin-symlink-escape
+description: Plugin symlink confinement and escape rejection
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.symlink_tolerance
+    observed_at: "2026-12-28T12:42:10Z"
+    outcome: confirmed
+    artifact_hashes:
+      install_output: sha256:b22b358453f5feb36699a9783b59088f9bcb90a09517ce81d2d89dc61384cdff
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: zero_llm
+      canary_target: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.symlink_tolerance
+    witness_ids:
+      - shared/exp-plugin-symlink-escape
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/plugins.yaml#packaging.packaging.symlink_tolerance
+    observed_at: "2026-12-28T12:42:11Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:85599304344074b1d4b4da12c6e35fa23539edfb49b3c8f44e0f4b29fdb9407e
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/plugins.yaml#packaging.packaging.symlink_tolerance
+    witness_ids:
+      - shared/exp-plugin-symlink-escape
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/plugins.yaml#packaging.packaging.symlink_tolerance
+    observed_at: "2026-12-28T12:42:11Z"
+    outcome: confirmed
+    artifact_hashes:
+      install_output: sha256:c7caae0d04a140a1acc3067506dac29f34c71024c5ce00f48d8303673b178f63
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/plugins.yaml#packaging.packaging.symlink_tolerance
+    witness_ids:
+      - shared/exp-plugin-symlink-escape
+    max_age_days: 90

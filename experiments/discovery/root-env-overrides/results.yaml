@@ -1,0 +1,46 @@
+schema_version: 1
+ledger_id: discovery/root-env-overrides
+description: Root configuration directory environment variable overrides
+entries:
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/discovery.yaml#root_env_overrides.CLAUDE_CONFIG_DIR
+    observed_at: "2026-12-28T12:42:01Z"
+    outcome: confirmed
+    artifact_hashes:
+      override_output: sha256:3601e4284e4cd4cac62d50f2c44baccaf7362bffdf1b829bb059c3a2bbe86661
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/discovery.yaml#root_env_overrides.CLAUDE_CONFIG_DIR
+    witness_ids:
+      - shared/exp-discovery-root-env-overrides
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/discovery.yaml#root_env_overrides.CODEX_HOME
+    observed_at: "2026-12-28T12:42:02Z"
+    outcome: confirmed
+    artifact_hashes:
+      override_output: sha256:96da84d997d4432a1dbdaf7549c540e3c00f0e05f4a5c3d9da99453ef5a92416
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/discovery.yaml#root_env_overrides.CODEX_HOME
+    witness_ids:
+      - shared/exp-discovery-root-env-overrides
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/discovery.yaml#root_env_overrides.OPENCODE_CONFIG_DIR
+    observed_at: "2026-12-28T12:42:03Z"
+    outcome: confirmed
+    artifact_hashes:
+      override_output: sha256:adcce35bacb0a8d42219db135fc34ffdd6600b6f8393ab63909d7f47ac14650b
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: zero_llm
+      canary_target: harnesses/opencode/discovery.yaml#root_env_overrides.OPENCODE_CONFIG_DIR
+    witness_ids:
+      - shared/exp-discovery-root-env-overrides
+    max_age_days: 90

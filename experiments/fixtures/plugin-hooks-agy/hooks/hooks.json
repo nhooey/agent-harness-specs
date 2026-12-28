@@ -1,0 +1,9 @@
+{
+  "nested-hook": {
+    "SessionStart": [
+      {
+        "command": "true"
+      }
+    ]
+  }
+}

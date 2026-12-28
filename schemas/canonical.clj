@@ -179,10 +179,97 @@
      ["compaction_retention" [:ref :ahs/Definitions]]
      ["capture_priorities" [:ref :ahs/Definitions]]])
 
+   :ahs/FixturePath
+   [:re {:json-schema/description "Fixture path relative to experiments/fixtures/."}
+    #"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"]
+
+   :ahs/WorkspacePath
+   [:re {:json-schema/description "Clean-room path relative to $WORK_DIR or anchored at a runner placeholder ($WORK_DIR, $TMP_ROOT, $HOME, $CODEX_HOME, $XDG_CONFIG_HOME, $XDG_DATA_HOME, $XDG_STATE_HOME, $GROK_HOME, $HOOK_LOG_FILE)."}
+    #"^(?:\$(?:WORK_DIR|TMP_ROOT|HOME|CODEX_HOME|XDG_CONFIG_HOME|XDG_DATA_HOME|XDG_STATE_HOME|GROK_HOME|HOOK_LOG_FILE)(?:/[A-Za-z0-9._@-]+)*|(?:(?:\.\./)+|\./)?[A-Za-z0-9._@-]+(?:/[A-Za-z0-9._@-]+)*)$"]
+
+   :ahs/FixtureMapping
+   (c/closed-map
+    {:json-schema/description "Structured fixture placement from experiments/fixtures/<src> into a clean-room destination path."}
+    [["src" [:ref :ahs/FixturePath]]
+     ["dest" [:ref :ahs/WorkspacePath]]
+     ["executable" {:optional true :json-schema/description "Mark the staged file executable (chmod +x)."}
+      :boolean]])
+
+   :ahs/FixtureEntry
+   [:or [:ref :ahs/FixturePath] [:ref :ahs/FixtureMapping]]
+
+   :ahs/SymlinkSpec
+   (c/closed-map
+    {:json-schema/description "Declarative symlink created during clean-room staging."}
+    [["link" [:ref :ahs/WorkspacePath]]
+     ["target" [:ref :ahs/WorkspacePath]]])
+
+   :ahs/SqliteQuerySpec
+   (c/closed-map
+    {:json-schema/description "Read-only SQLite query executed via sqlite3 after probe exit."}
+    [["db" [:ref :ahs/WorkspacePath]]
+     ["sql" [:ref :ahs/Text]]])
+
+   :ahs/EnvMap
+   (c/map-of {:min 1} [:re #"^[A-Za-z_][A-Za-z0-9_]*$"] [:ref :ahs/Text])
+
+   :ahs/TmuxSendKeysStep
+   (c/closed-map
+    [["action" [:= "send_keys"]]
+     ["keys" [:vector {:min 1} [:ref :ahs/Text]]]
+     ["literal" {:optional true} :boolean]])
+
+   :ahs/TmuxWaitFileStep
+   (c/closed-map
+    [["action" [:= "wait_file"]]
+     ["path" [:ref :ahs/WorkspacePath]]
+     ["contains" {:optional true} [:ref :ahs/Text]]
+     ["timeout_ms" {:optional true} [:int {:min 100}]]])
+
+   :ahs/TmuxWaitPaneStep
+   (c/closed-map
+    [["action" [:= "wait_pane"]]
+     ["regex" [:ref :ahs/Text]]
+     ["timeout_ms" {:optional true} [:int {:min 100}]]])
+
+   :ahs/TmuxSleepStep
+   (c/closed-map
+    [["action" [:= "sleep_ms"]]
+     ["ms" [:int {:min 10 :max 60000}]]])
+
+   :ahs/TmuxStep
+   [:or
+    [:ref :ahs/TmuxSendKeysStep]
+    [:ref :ahs/TmuxWaitFileStep]
+    [:ref :ahs/TmuxWaitPaneStep]
+    [:ref :ahs/TmuxSleepStep]]
+
    :ahs/ExperimentProbe
    (c/closed-map
-    {:json-schema/description "Declarative per-harness probe command and artifact capture configuration."}
+    {:json-schema/description "Declarative per-harness probe command, workspace staging, and artifact capture configuration."}
     [["args" [:vector {:min 1} [:ref :ahs/Text]]]
+     ["pre_commands" {:optional true :json-schema/description "Optional harness CLI commands run sequentially before the main probe."}
+      [:vector {:min 1} [:vector {:min 1} [:ref :ahs/Text]]]]
+     ["cwd" {:optional true :json-schema/description "Working directory for the probe (defaults to $WORK_DIR)."}
+      [:ref :ahs/WorkspacePath]]
+     ["env" {:optional true :json-schema/description "Extra environment variables merged onto the clean-room env after placeholder expansion."}
+      [:ref :ahs/EnvMap]]
+     ["fixtures" {:optional true :json-schema/description "Per-harness fixtures staged after spec-level fixtures."}
+      (c/unique-vec {:min 1} [:ref :ahs/FixtureEntry])]
+     ["symlinks" {:optional true :json-schema/description "Per-harness symlinks created after spec-level symlinks."}
+      [:vector {:min 1} [:ref :ahs/SymlinkSpec]]]
+     ["readonly_paths" {:optional true :json-schema/description "Per-harness paths marked read-only (chmod -R a-w) after staging."}
+      (c/unique-vec {:min 1} [:ref :ahs/WorkspacePath])]
+     ["git_init" {:optional true :json-schema/description "Initialize a clean Git repository in $WORK_DIR before probing."}
+      :boolean]
+     ["hook_log" {:optional true :json-schema/description "Capture JSONL hook events from $HOOK_LOG_FILE (`true` uses $TMP_ROOT/hook-events.jsonl, or provide a path)."}
+      [:or :boolean [:ref :ahs/WorkspacePath]]]
+     ["read_files" {:optional true :json-schema/description "Clean-room paths captured into observations[:files] after probe exit."}
+      (c/unique-vec {:min 1} [:ref :ahs/WorkspacePath])]
+     ["sqlite_queries" {:optional true :json-schema/description "Named sqlite3 queries executed after probe exit into observations[:sqlite]."}
+      (c/map-of {:min 1} [:ref :ahs/SnakeId] [:ref :ahs/SqliteQuerySpec])]
+     ["tmux_steps" {:optional true :json-schema/description "Interactive tmux steps (launches probe attached to live PTY)."}
+      [:vector {:min 1} [:ref :ahs/TmuxStep]]]
      ["artifact" {:optional true :json-schema/description "Captured artifact name (defaults to `stdout`)."}
       [:ref :ahs/SnakeId]]
      ["capture_format" {:optional true :json-schema/description "Stdout parsing mode (`text` or `json`, defaults to `text`)."}
@@ -194,7 +281,7 @@
    :ahs/ExperimentAssertion
    (c/closed-map
     [["id" [:ref :ahs/SnakeId]]
-     ["kind" [:enum "file_exists" "json_path" "yaml_path" "sqlite_query" "pane_regex" "hook_event_log" "exit_code"]]
+     ["kind" [:enum "file_exists" "json_path" "json_count" "yaml_path" "sqlite_query" "pane_regex" "pane_not_regex" "hook_event_log" "exit_code"]]
      ["target" [:ref :ahs/Text]]
      ["expect" [:or :string number? :boolean :nil]]
      ["harnesses" {:optional true} (c/unique-vec {:min 1} [:ref :ahs/HarnessId])]
@@ -215,8 +302,14 @@
       (c/unique-vec {:min 1} [:ref :ahs/CanaryTarget])]
      ["witness_id" {:optional true :json-schema/description "Optional sources.yaml experiment witness ID emitted into ledger entries."}
       [:ref :ahs/SourceId]]
-     ["fixtures" {:optional true :json-schema/description "Experiment-relative fixture paths."}
-      (c/unique-vec [:re #"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"])]
+     ["fixtures" {:optional true :json-schema/description "Shared fixtures staged before per-harness fixtures."}
+      (c/unique-vec {:min 1} [:ref :ahs/FixtureEntry])]
+     ["symlinks" {:optional true :json-schema/description "Shared symlinks created during clean-room staging."}
+      [:vector {:min 1} [:ref :ahs/SymlinkSpec]]]
+     ["readonly_paths" {:optional true :json-schema/description "Shared paths marked read-only (chmod -R a-w) after staging."}
+      (c/unique-vec {:min 1} [:ref :ahs/WorkspacePath])]
+     ["git_init" {:optional true :json-schema/description "Initialize a clean Git repository in $WORK_DIR before probing."}
+      :boolean]
      ["probes" {:json-schema/description "Per-harness declarative probe commands keyed by harness ID."}
       (c/map-of {:min 1} [:ref :ahs/HarnessId] [:ref :ahs/ExperimentProbe])]
      ["assertions" [:vector {:min 1} [:ref :ahs/ExperimentAssertion]]]

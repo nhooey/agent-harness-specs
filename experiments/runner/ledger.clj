@@ -1,7 +1,8 @@
 (ns ledger
   "Pure-core assertion evaluation, UTF-8 artifact hashing, privacy scrubbing,
-  release-range gating, and deterministic YAML 1.2 observation ledger merges."
+  placeholder expansion, release-range gating, and deterministic YAML 1.2 observation ledger merges."
   (:require
+   [cheshire.core :as json]
    [clojure.string :as string])
   (:import
    [java.nio.charset StandardCharsets]
@@ -53,16 +54,68 @@
              (re-find #"v?(\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?)")
              second)))
 
+(defn expand-template
+  "Pure longest-key-first placeholder replacement in `text` using `vars`."
+  [text vars]
+  (let [ordered (sort-by (comp - count key) (remove (comp nil? val) vars))]
+    (reduce (fn [s [k v]]
+              (string/replace s (str k) (str v)))
+            (str text)
+            ordered)))
+
 (defn expand-probe-args
   "Pure placeholder expansion over declarative probe argument vectors."
   [args vars]
-  (let [ordered (sort-by (comp - count key) vars)]
-    (mapv (fn [arg]
-            (reduce (fn [s [k v]]
-                      (string/replace s (str k) (str v)))
-                    (str arg)
-                    ordered))
-          args)))
+  (mapv #(expand-template % vars) args))
+
+(defn expand-env-map
+  "Pure placeholder expansion over declarative probe environment variable maps."
+  [env-map vars]
+  (into {}
+        (map (fn [[k v]] [(str k) (expand-template v vars)]))
+        env-map))
+
+(defn resolve-workspace-path
+  "Expands placeholders in `raw-path`; relative paths without a leading placeholder or `/`
+  resolve beneath `(get vars \"$WORK_DIR\")`."
+  [raw-path vars]
+  (let [expanded (expand-template raw-path vars)]
+    (if (string/starts-with? expanded "/")
+      expanded
+      (str (get vars "$WORK_DIR") "/" expanded))))
+
+(defn resolve-symlink-target
+  "Expands placeholder-anchored or absolute symlink targets while preserving relative
+  symlink targets (such as `../shared`) verbatim."
+  [raw-target vars]
+  (let [s (str raw-target)]
+    (if (or (string/starts-with? s "$") (string/starts-with? s "/"))
+      (expand-template s vars)
+      s)))
+
+(defn parse-jsonl
+  "Pure JSONL parser over `text`. Blank lines are ignored; unparseable lines yield
+  `{\"_raw\" line \"_parse_error\" true}` so assertions can inspect malformed hook output."
+  [text]
+  (if (or (nil? text) (string/blank? text))
+    []
+    (into []
+          (comp (map string/trim)
+                (remove string/blank?)
+                (map (fn [line]
+                       (try
+                         (json/parse-string line)
+                         (catch Exception _
+                           {"_raw" line "_parse_error" true})))))
+          (string/split-lines text))))
+
+(defn parse-sqlite-json
+  "Pure parser over `sqlite3 -json` stdout. Returns a vector of row maps (empty when no rows)."
+  [text]
+  (if (or (nil? text) (string/blank? text))
+    []
+    (let [parsed (json/parse-string text)]
+      (if (sequential? parsed) (vec parsed) [parsed]))))
 
 (defn parse-version
   "Parses a leading numeric dotted version (for example `v2.1.352` or `0.179.0-beta.1`)
@@ -132,6 +185,12 @@
             {:found? true :value data}
             segments)))
 
+(defn- unwrap-sqlite-scalar
+  [raw]
+  (if (and (sequential? raw) (= 1 (count raw)) (map? (first raw)) (= 1 (count (first raw))))
+    (first (vals (first raw)))
+    raw))
+
 (defn evaluate-assertion
   "Evaluates a single declarative assertion map against captured `observations`
   (`{:files {path {:exists? bool :data any}} :panes {name string} :exit-codes {name long} :hooks [map] :sqlite {query any}}`).
@@ -173,6 +232,31 @@
                 {:id aid :status :changed
                  :reason (str aid ": expected " target "=" (pr-str expect) ", got " (pr-str (:value lookup)))}))))
 
+        "json_count"
+        (let [[file-part path-part] (string/split target #"#" 2)
+              entry (get-in observations [:files file-part])]
+          (if-not (and (map? entry) (contains? entry :data) (some? (:data entry)))
+            {:id aid :status :inconclusive
+             :reason (str aid ": missing parsed document for " file-part)}
+            (let [lookup (if (seq path-part)
+                           (lookup-dot-path (:data entry) path-part)
+                           {:found? true :value (:data entry)})]
+              (cond
+                (not (:found? lookup))
+                {:id aid :status :changed
+                 :reason (str aid ": path " target " not found (expected count " (pr-str expect) ")")}
+
+                (not (or (sequential? (:value lookup)) (map? (:value lookup))))
+                {:id aid :status :changed
+                 :reason (str aid ": target " target " is not a collection")}
+
+                (= (count (:value lookup)) expect)
+                {:id aid :status :confirmed}
+
+                :else
+                {:id aid :status :changed
+                 :reason (str aid ": expected count(" target ")=" (pr-str expect) ", got " (count (:value lookup)))}))))
+
         "pane_regex"
         (let [pane-text (get-in observations [:panes target])]
           (if (nil? pane-text)
@@ -182,6 +266,16 @@
               {:id aid :status :confirmed}
               {:id aid :status :changed
                :reason (str aid ": pane " target " did not match /" expect "/")})))
+
+        "pane_not_regex"
+        (let [pane-text (get-in observations [:panes target])]
+          (if (nil? pane-text)
+            {:id aid :status :inconclusive
+             :reason (str aid ": missing captured pane " target)}
+            (if-not (re-find (re-pattern (str expect)) pane-text)
+              {:id aid :status :confirmed}
+              {:id aid :status :changed
+               :reason (str aid ": pane " target " unexpectedly matched /" expect "/")})))
 
         "exit_code"
         (let [actual (get-in observations [:exit-codes target])]
@@ -208,14 +302,29 @@
                  :reason (str aid ": no hook event matched " target "=" (pr-str expect))}))))
 
         "sqlite_query"
-        (let [actual (get-in observations [:sqlite target])]
-          (if (nil? actual)
+        (let [[query-id path-part] (string/split target #"#" 2)
+              raw (get-in observations [:sqlite query-id])]
+          (if (nil? raw)
             {:id aid :status :inconclusive
-             :reason (str aid ": sqlite query result missing for " target)}
-            (if (= actual expect)
-              {:id aid :status :confirmed}
-              {:id aid :status :changed
-               :reason (str aid ": sqlite query " target " expected " (pr-str expect) ", got " (pr-str actual))})))
+             :reason (str aid ": sqlite query result missing for " query-id)}
+            (if (seq path-part)
+              (let [lookup (lookup-dot-path raw path-part)]
+                (cond
+                  (not (:found? lookup))
+                  {:id aid :status :changed
+                   :reason (str aid ": sqlite path " target " not found (expected " (pr-str expect) ")")}
+
+                  (= (:value lookup) expect)
+                  {:id aid :status :confirmed}
+
+                  :else
+                  {:id aid :status :changed
+                   :reason (str aid ": sqlite " target " expected " (pr-str expect) ", got " (pr-str (:value lookup)))}))
+              (let [actual (unwrap-sqlite-scalar raw)]
+                (if (= actual expect)
+                  {:id aid :status :confirmed}
+                  {:id aid :status :changed
+                   :reason (str aid ": sqlite query " target " expected " (pr-str expect) ", got " (pr-str actual))})))))
 
         {:id aid :status :inconclusive
          :reason (str aid ": unsupported assertion kind " (pr-str kind))}))))
@@ -245,6 +354,12 @@
         {:outcome outcome
          :reasons reasons
          :results results}))))
+
+(defn should-persist-ledger?
+  "Pure predicate governing `--update-ledger` writes: never emits rows for dry runs,
+  uninstalled binaries (`0.0.0`), missing probes, or skipped `single_turn_llm` probes."
+  [{:keys [update-ledger? dry-run? executed? binary-found?]}]
+  (boolean (and update-ledger? (not dry-run?) executed? binary-found?)))
 
 (defn merge-ledger-entry
   "Upserts `new-entry` into `existing-ledger` keyed by `(harness, harness_version, canary_target)`

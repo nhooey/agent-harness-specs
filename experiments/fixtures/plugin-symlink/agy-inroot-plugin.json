@@ -1,0 +1,5 @@
+{
+  "name": "probe-inroot",
+  "version": "0.1.0",
+  "description": "In-root symlink plugin fixture."
+}

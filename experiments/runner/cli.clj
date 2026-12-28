@@ -47,28 +47,110 @@
     :base-args ["--standalone"]
     :version-args ["--version"]}})
 
+(def ^:private llm-credential-profiles
+  "Data-driven opt-in credential forwarding rules used ONLY when `--allow-llm` is passed.
+  Source files under `$REAL_HOME` are strictly read-only inputs copied into `$TMP_ROOT` with mode 0400."
+  {"antigravity-cli"
+   {:env-keys []
+    :copy-files [{:src-rel ".gemini/antigravity-cli/antigravity-oauth-token"
+                  :dest-rel "home/.gemini/antigravity-cli/antigravity-oauth-token"}]
+    :seed-json-if-absent [{:dest-rel "home/.gemini/antigravity-cli/settings.json"
+                           :content "{}\n"}]}
+
+   "claude-code"
+   {:env-keys ["ANTHROPIC_API_KEY"]
+    :copy-files []
+    :seed-json-if-absent []}
+
+   "codex"
+   {:env-keys ["OPENAI_API_KEY"]
+    :copy-files [{:src-rel ".codex/auth.json"
+                  :dest-rel "codex/auth.json"}]
+    :seed-json-if-absent []}
+
+   "grok-build"
+   {:env-keys ["XAI_API_KEY"]
+    :copy-files []
+    :seed-json-if-absent []}
+
+   "opencode"
+   {:env-keys ["ANTHROPIC_API_KEY" "OPENAI_API_KEY"]
+    :copy-files [{:src-rel ".local/share/opencode/auth.json"
+                  :dest-rel "data/opencode/auth.json"}]
+    :seed-json-if-absent []}})
+
+(defn plan-llm-credentials
+  "Pure clean-room credential forwarding planner.
+  Returns empty plans whenever `allow-llm?` is false; never writes to `real-home`."
+  [harness real-home host-env tmp-root allow-llm?]
+  (if-not allow-llm?
+    {:env {} :copy-files [] :seed-files []}
+    (let [spec (get llm-credential-profiles harness)
+          forwarded-env (into {}
+                              (keep (fn [k]
+                                      (when-let [v (get host-env k)]
+                                        [k v])))
+                              (:env-keys spec))
+          copies (if (string/blank? real-home)
+                   []
+                   (mapv (fn [{:keys [src-rel dest-rel]}]
+                           {:src (str real-home "/" src-rel)
+                            :dest (str tmp-root "/" dest-rel)
+                            :mode :readonly})
+                         (:copy-files spec)))
+          seeds (mapv (fn [{:keys [dest-rel content]}]
+                        {:dest (str tmp-root "/" dest-rel)
+                         :content content})
+                      (:seed-json-if-absent spec))]
+      {:env forwarded-env
+       :copy-files copies
+       :seed-files seeds})))
+
+(defn plan-workspace-vars
+  "Pure placeholder map for clean-room path, argument, and environment expansion."
+  ([tmp-root env]
+   (plan-workspace-vars tmp-root env nil))
+  ([tmp-root env hook-log-spec]
+   (let [base {"$WORK_DIR" (str tmp-root "/work")
+               "$TMP_ROOT" (str tmp-root)
+               "$HOME" (get env "HOME")
+               "$XDG_CONFIG_HOME" (get env "XDG_CONFIG_HOME")
+               "$XDG_DATA_HOME" (get env "XDG_DATA_HOME")
+               "$XDG_STATE_HOME" (get env "XDG_STATE_HOME")
+               "$CODEX_HOME" (get env "CODEX_HOME")
+               "$GROK_HOME" (get env "GROK_HOME")}
+         hook-log-path (cond
+                         (true? hook-log-spec) (str tmp-root "/hook-events.jsonl")
+                         (string? hook-log-spec) (ledger/resolve-workspace-path hook-log-spec base)
+                         :else nil)]
+     (cond-> base
+       hook-log-path (assoc "$HOOK_LOG_FILE" hook-log-path)))))
+
 (defn build-clean-env
   "Pure clean-room `env -i` allowlist builder.
   Explicitly omits `TMUX`, `TMUX_PANE`, `CLAUDECODE`, `CLAUDE_CODE_*`, `ANTHROPIC_*`,
   `OTEL_*`, `AGY_*`, `OPENCODE_*`, `GROK_*`, and `XAI_*` from the parent environment."
-  [host-env tmp-root harness]
-  (let [profile (get harness-profiles harness)
-        kept (into {}
-                   (keep (fn [k]
-                           (when-let [v (get host-env k)]
-                             [k v])))
-                   env-allowlist)
-        isolated {"HOME" (str tmp-root "/home")
-                  "XDG_CONFIG_HOME" (str tmp-root "/config")
-                  "XDG_DATA_HOME" (str tmp-root "/data")
-                  "XDG_CACHE_HOME" (str tmp-root "/cache")
-                  "XDG_STATE_HOME" (str tmp-root "/state")
-                  "CODEX_HOME" (str tmp-root "/codex")
-                  "GROK_HOME" (str tmp-root "/grok")
-                  "TMPDIR" (str tmp-root "/tmp")
-                  "TERM" (or (get kept "TERM") "xterm-256color")
-                  "LANG" (or (get kept "LANG") "en_US.UTF-8")}]
-    (merge kept isolated (:extra-env profile))))
+  ([host-env tmp-root harness]
+   (build-clean-env host-env tmp-root harness nil))
+  ([host-env tmp-root harness {:keys [extra-env hook-log-file llm-env]}]
+   (let [profile (get harness-profiles harness)
+         kept (into {}
+                    (keep (fn [k]
+                            (when-let [v (get host-env k)]
+                              [k v])))
+                    env-allowlist)
+         isolated {"HOME" (str tmp-root "/home")
+                   "XDG_CONFIG_HOME" (str tmp-root "/config")
+                   "XDG_DATA_HOME" (str tmp-root "/data")
+                   "XDG_CACHE_HOME" (str tmp-root "/cache")
+                   "XDG_STATE_HOME" (str tmp-root "/state")
+                   "CODEX_HOME" (str tmp-root "/codex")
+                   "GROK_HOME" (str tmp-root "/grok")
+                   "TMPDIR" (str tmp-root "/tmp")
+                   "TERM" (or (get kept "TERM") "xterm-256color")
+                   "LANG" (or (get kept "LANG") "en_US.UTF-8")}]
+     (cond-> (merge kept isolated (:extra-env profile) llm-env extra-env)
+       hook-log-file (assoc "HOOK_LOG_FILE" hook-log-file)))))
 
 (defn harness-launch-command
   "Pure command builder for launching `harness` with `binary` and extra `args`."
@@ -84,6 +166,42 @@
       (harness-launch-command harness binary expanded)
       (into [binary] expanded))))
 
+(defn- normalize-fixture-entry
+  [entry vars]
+  (if (string? entry)
+    (let [parts (string/split entry #"/")
+          rel-dest (if (> (count parts) 1)
+                     (string/join "/" (rest parts))
+                     entry)]
+      {:src entry
+       :dest (str (get vars "$WORK_DIR") "/" rel-dest)
+       :obs-key rel-dest
+       :executable? false})
+    (let [raw-dest (get entry "dest")]
+      {:src (get entry "src")
+       :dest (ledger/resolve-workspace-path raw-dest vars)
+       :obs-key raw-dest
+       :executable? (boolean (get entry "executable"))})))
+
+(defn plan-staging
+  "Pure workspace staging planner merging spec-level and probe-level fixtures, symlinks,
+  read-only paths, git initialization, and working directory."
+  [spec probe-spec vars]
+  (let [raw-fixtures (concat (get spec "fixtures") (get probe-spec "fixtures"))
+        raw-symlinks (concat (get spec "symlinks") (get probe-spec "symlinks"))
+        raw-readonly (concat (get spec "readonly_paths") (get probe-spec "readonly_paths"))]
+    {:fixtures (mapv #(normalize-fixture-entry % vars) raw-fixtures)
+     :symlinks (mapv (fn [s]
+                       {:link (ledger/resolve-workspace-path (get s "link") vars)
+                        :target (ledger/resolve-symlink-target (get s "target") vars)})
+                     raw-symlinks)
+     :readonly-paths (vec (distinct (map #(ledger/resolve-workspace-path % vars) raw-readonly)))
+     :git-init? (boolean (or (true? (get spec "git_init"))
+                             (true? (get probe-spec "git_init"))))
+     :cwd (if-let [c (get probe-spec "cwd")]
+            (ledger/resolve-workspace-path c vars)
+            (get vars "$WORK_DIR"))}))
+
 (defn parse-cli-args
   "Pure CLI flag parser."
   [args]
@@ -91,6 +209,7 @@
          opts {:dry-run? false
                :allow-llm? false
                :update-ledger? false
+               :domains #{}
                :harnesses #{}
                :experiments #{}
                :bins {}
@@ -102,12 +221,22 @@
           "--dry-run" (recur more (assoc opts :dry-run? true))
           "--allow-llm" (recur more (assoc opts :allow-llm? true))
           "--update-ledger" (recur more (assoc opts :update-ledger? true))
+          "--domain" (recur (rest more) (update opts :domains conj (first more)))
           "--harness" (recur (rest more) (update opts :harnesses conj (first more)))
           "--experiment" (recur (rest more) (update opts :experiments conj (first more)))
           "--root" (recur (rest more) (assoc opts :root (first more)))
           "--bin" (let [[h p] (string/split (str (first more)) #"=" 2)]
                     (recur (rest more) (assoc-in opts [:bins h] p)))
           (throw (ex-info (str "Unknown flag: " flag) {:flag flag})))))))
+
+(defn filter-specs
+  "Pure experiment filter over discovered `{:slug :spec}` entries by `:domains` and `:experiments`."
+  [entries {:keys [domains experiments]}]
+  (->> entries
+       (filter (fn [{:keys [slug spec]}]
+                 (and (or (empty? domains) (contains? domains (get spec "domain")))
+                      (or (empty? experiments) (contains? experiments slug)))))
+       vec))
 
 (defn- parse-yaml-1-2!
   [path]
@@ -135,6 +264,8 @@
 
 (defn- detect-version-isolated!
   [harness binary tmp-root]
+  (doseq [sub ["home" "config" "data" "cache" "state" "codex" "grok" "tmp"]]
+    (fs/create-dirs (fs/path tmp-root sub)))
   (let [env (build-clean-env (into {} (System/getenv)) tmp-root harness)
         args (get-in harness-profiles [harness :version-args])
         {:keys [exit out err]} (apply proc/shell {:env env :out :string :err :string :continue true}
@@ -142,82 +273,242 @@
     (when (zero? exit)
       (ledger/normalize-version (str out "\n" err)))))
 
+(defn- stage-llm-credentials!
+  [cred-plan]
+  (doseq [{:keys [src dest]} (:copy-files cred-plan)
+          :when (fs/regular-file? src)]
+    (fs/create-dirs (fs/parent dest))
+    (fs/copy src dest {:replace-existing true})
+    (proc/shell {:out :string :err :string :continue true} "chmod" "0400" dest))
+  (doseq [{:keys [dest content]} (:seed-files cred-plan)
+          :when (not (fs/exists? dest))]
+    (fs/create-dirs (fs/parent dest))
+    (spit dest content)))
+
 (defn- stage-clean-room!
-  [root tmp-root harness spec]
+  [root tmp-root harness env spec probe-spec vars cred-plan]
   (doseq [sub ["home" "config" "data" "cache" "state" "codex" "grok" "tmp" "work"]]
     (fs/create-dirs (fs/path tmp-root sub)))
   (when (get-in harness-profiles [harness :seed-claude-onboarding?])
     (let [onboarding (fs/path root "experiments" "fixtures" "claude-onboarding.json")]
       (when (fs/regular-file? onboarding)
         (fs/copy onboarding (fs/path tmp-root "home" ".claude.json") {:replace-existing true}))))
-  (let [staged-paths
-        (vec
-         (for [rel (get spec "fixtures")]
-           (let [src (fs/path root "experiments" "fixtures" rel)
-                 ;; Strip leading fixture directory prefix so e.g. agent-plugins-minimal/plugin.json -> work/plugin.json
-                 rel-parts (fs/components rel)
-                 dest-rel (if (> (count rel-parts) 1)
-                            (apply fs/path (rest rel-parts))
-                            (fs/path rel))
-                 dest (fs/path tmp-root "work" dest-rel)]
-             (fs/create-dirs (fs/parent dest))
-             (fs/copy src dest {:replace-existing true})
-             (str dest-rel))))]
-    {:work-dir (str (fs/path tmp-root "work"))
-     :staged-paths staged-paths}))
+  (stage-llm-credentials! cred-plan)
+  (let [{:keys [fixtures symlinks readonly-paths git-init? cwd]} (plan-staging spec probe-spec vars)]
+    (doseq [{:keys [src dest executable?]} fixtures
+            :let [src-path (fs/path root "experiments" "fixtures" src)]]
+      (when-not (fs/regular-file? src-path)
+        (throw (ex-info (str "Missing fixture file: " src-path) {:src src})))
+      (fs/create-dirs (fs/parent dest))
+      (fs/copy src-path dest {:replace-existing true})
+      (when (or executable? (fs/executable? src-path))
+        (proc/shell {:out :string :err :string :continue true} "chmod" "+x" dest)))
+    (doseq [{:keys [link target]} symlinks]
+      (fs/create-dirs (fs/parent link))
+      (when (fs/exists? link {:nofollow-links true})
+        (fs/delete-tree link))
+      (fs/create-sym-link link target))
+    (when git-init?
+      (let [{:keys [exit err]} (proc/shell {:dir (get vars "$WORK_DIR")
+                                            :env env
+                                            :out :string :err :string :continue true}
+                                           "git" "init" "-q")]
+        (when-not (zero? exit)
+          (throw (ex-info (str "git init failed: " err) {:exit exit})))))
+    (fs/create-dirs cwd)
+    (doseq [ro readonly-paths]
+      (when (fs/exists? ro {:nofollow-links true})
+        (let [{:keys [exit err]} (proc/shell {:out :string :err :string :continue true}
+                                             "chmod" "-R" "a-w" ro)]
+          (when-not (zero? exit)
+            (throw (ex-info (str "chmod -R a-w failed for " ro ": " err) {:path ro}))))))
+    {:work-dir (get vars "$WORK_DIR")
+     :cwd cwd
+     :staged-fixtures fixtures}))
 
 (defn- shell-quote
   [s]
   (str "'" (string/replace (str s) "'" "'\\''") "'"))
 
+(defn- execute-tmux-steps!
+  [sock env steps vars]
+  (loop [remaining steps]
+    (if (empty? remaining)
+      {:ok? true}
+      (let [step (first remaining)
+            action (get step "action")]
+        (case action
+          "sleep_ms"
+          (do (Thread/sleep (long (get step "ms")))
+              (recur (rest remaining)))
+
+          "send_keys"
+          (let [keys-vec (ledger/expand-probe-args (get step "keys") vars)
+                cmd (cond-> ["tmux" "-L" sock "send-keys"]
+                      (true? (get step "literal")) (conj "-l")
+                      true (into keys-vec))]
+            (apply proc/shell {:env env :out :string :err :string :continue true} cmd)
+            (recur (rest remaining)))
+
+          "wait_file"
+          (let [path (ledger/resolve-workspace-path (get step "path") vars)
+                contains-re (some-> (get step "contains") re-pattern)
+                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))]
+            (let [matched?
+                  (loop []
+                    (cond
+                      (and (fs/regular-file? path)
+                           (or (nil? contains-re)
+                               (boolean (re-find contains-re (slurp path)))))
+                      true
+
+                      (>= (System/currentTimeMillis) deadline)
+                      false
+
+                      :else
+                      (do (Thread/sleep 50) (recur))))]
+              (if matched?
+                (recur (rest remaining))
+                {:ok? false :reason (str "tmux wait_file timed out for " (get step "path"))})))
+
+          "wait_pane"
+          (let [pat (re-pattern (str (get step "regex")))
+                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))]
+            (let [matched?
+                  (loop []
+                    (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                                    "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+                      (cond
+                        (and out (re-find pat out)) true
+                        (>= (System/currentTimeMillis) deadline) false
+                        :else (do (Thread/sleep 100) (recur)))))]
+              (if matched?
+                (recur (rest remaining))
+                {:ok? false :reason (str "tmux wait_pane timed out waiting for /" (get step "regex") "/")})))
+
+          {:ok? false :reason (str "unknown tmux step action: " action)})))))
+
 (defn- run-in-isolated-tmux!
-  [tmp-root work-dir env cmd-vec timeout-ms]
+  [tmp-root cwd env cmd-vec timeout-ms tmux-steps vars]
   (let [sock (str "agent-harness-exp-" (.pid (java.lang.ProcessHandle/current)) "-" (rand-int 100000))
         out-file (str (fs/path tmp-root "probe.out"))
         err-file (str (fs/path tmp-root "probe.err"))
         done-file (str (fs/path tmp-root "done.rc"))
         escaped (string/join " " (map shell-quote cmd-vec))
-        shell-cmd (str escaped
-                       " > " (shell-quote out-file)
-                       " 2> " (shell-quote err-file)
-                       "; rc=$?; cat " (shell-quote out-file) " " (shell-quote err-file)
-                       "; printf '%s' \"$rc\" > " (shell-quote done-file))]
+        interactive? (boolean (seq tmux-steps))
+        shell-cmd (if interactive?
+                    (str escaped "; rc=$?; printf '%s' \"$rc\" > " (shell-quote done-file))
+                    (str escaped
+                         " > " (shell-quote out-file)
+                         " 2> " (shell-quote err-file)
+                         "; rc=$?; cat " (shell-quote out-file) " " (shell-quote err-file)
+                         "; printf '%s' \"$rc\" > " (shell-quote done-file)))]
     (try
       (proc/shell {:env env :out :string :err :string :continue true}
                   "tmux" "-L" sock "-f" "/dev/null"
-                  "new-session" "-d" "-x" "120" "-y" "40" "-c" work-dir
+                  "new-session" "-d" "-x" "120" "-y" "40" "-c" cwd
                   "sh" "-c" shell-cmd)
-      (let [deadline (+ (System/currentTimeMillis) timeout-ms)]
-        (loop []
-          (if (or (fs/regular-file? done-file) (>= (System/currentTimeMillis) deadline))
-            (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
-                                            "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
-              {:pane (or out "")
-               :stdout (if (fs/regular-file? out-file) (slurp out-file) "")
-               :stderr (if (fs/regular-file? err-file) (slurp err-file) "")
-               :timed-out? (not (fs/regular-file? done-file))
-               :exit-code (when (fs/regular-file? done-file)
-                            (parse-long (string/trim (slurp done-file))))})
-            (do (Thread/sleep 50) (recur)))))
+      (let [step-res (if interactive?
+                       (execute-tmux-steps! sock env tmux-steps vars)
+                       {:ok? true})
+            deadline (+ (System/currentTimeMillis) timeout-ms)]
+        (if-not (:ok? step-res)
+          (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                          "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+            {:pane (or out "")
+             :stdout ""
+             :stderr ""
+             :timed-out? true
+             :timeout-reason (:reason step-res)
+             :exit-code nil})
+          (loop []
+            (if (or (fs/regular-file? done-file) (>= (System/currentTimeMillis) deadline))
+              (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                              "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+                {:pane (or out "")
+                 :stdout (if (fs/regular-file? out-file) (slurp out-file) "")
+                 :stderr (if (fs/regular-file? err-file) (slurp err-file) "")
+                 :timed-out? (not (fs/regular-file? done-file))
+                 :exit-code (when (fs/regular-file? done-file)
+                              (parse-long (string/trim (slurp done-file))))})
+              (do (Thread/sleep 50) (recur))))))
       (finally
         (proc/shell {:env env :out :string :err :string :continue true}
                     "tmux" "-L" sock "kill-server")))))
 
-(defn- load-staged-file-observations
-  [work-dir staged-paths]
+(defn- read-observed-file!
+  [abs-path scrub-roots]
+  (let [exists? (fs/exists? abs-path)]
+    (if-not (and exists? (fs/regular-file? abs-path))
+      {:exists? exists?}
+      (let [lower (string/lower-case (str abs-path))
+            scrubbed (ledger/scrub-text (slurp (str abs-path)) scrub-roots)
+            parsed (cond
+                     (string/ends-with? lower ".json")
+                     (try (json/parse-string scrubbed) (catch Exception _ nil))
+
+                     (string/ends-with? lower ".jsonl")
+                     (ledger/parse-jsonl scrubbed)
+
+                     (or (string/ends-with? lower ".yaml") (string/ends-with? lower ".yml"))
+                     (try (parse-yaml-1-2! abs-path) (catch Exception _ nil))
+
+                     :else scrubbed)]
+        (cond-> {:exists? true :text scrubbed}
+          (some? parsed) (assoc :data parsed))))))
+
+(defn- capture-file-observations!
+  [staged-fixtures read-files vars scrub-roots]
+  (let [staged-map
+        (into {}
+              (map (fn [{:keys [dest obs-key]}]
+                     [obs-key (read-observed-file! dest scrub-roots)]))
+              staged-fixtures)
+        explicit-map
+        (into {}
+              (map (fn [raw-path]
+                     [raw-path (read-observed-file! (ledger/resolve-workspace-path raw-path vars) scrub-roots)]))
+              read-files)]
+    (merge staged-map explicit-map)))
+
+(defn- capture-hook-log!
+  [vars scrub-roots]
+  (when-let [hook-path (get vars "$HOOK_LOG_FILE")]
+    (if (fs/regular-file? hook-path)
+      (let [scrubbed (ledger/scrub-text (slurp hook-path) scrub-roots)]
+        {:events (ledger/parse-jsonl scrubbed)
+         :scrubbed scrubbed})
+      {:events [] :scrubbed ""})))
+
+(defn- capture-sqlite-observations!
+  [sqlite-queries vars]
   (into {}
-        (map (fn [rel]
-               (let [p (fs/path work-dir rel)
-                     exists? (fs/regular-file? p)
-                     parsed (when (and exists? (string/ends-with? rel ".json"))
-                              (try (json/parse-string (slurp (str p)))
-                                   (catch Exception _ nil)))]
-                 [rel (cond-> {:exists? exists?}
-                        (some? parsed) (assoc :data parsed))])))
-        staged-paths))
+        (keep (fn [[qid qspec]]
+                (let [db-path (ledger/resolve-workspace-path (get qspec "db") vars)
+                      sql (get qspec "sql")]
+                  (when (fs/regular-file? db-path)
+                    (let [{:keys [exit out]} (proc/shell {:out :string :err :string :continue true}
+                                                         "sqlite3" "-json" db-path sql)]
+                      (when (zero? exit)
+                        [qid (ledger/parse-sqlite-json out)]))))))
+        sqlite-queries))
+
+(defn- run-pre-commands!
+  [binary pre-commands cwd env vars scrub-roots]
+  (loop [remaining pre-commands]
+    (if (empty? remaining)
+      {:ok? true}
+      (let [cmd-args (ledger/expand-probe-args (first remaining) vars)
+            {:keys [exit out err]} (apply proc/shell {:dir cwd :env env :out :string :err :string :continue true}
+                                          binary cmd-args)]
+        (if (zero? exit)
+          (recur (rest remaining))
+          {:ok? false
+           :reason (str "pre_command failed (exit " exit "): "
+                        (string/trim (ledger/scrub-text (if (not (string/blank? err)) err out) scrub-roots)))})))))
 
 (defn- discover-specs
-  [root exp-filter]
+  [root opts]
   (->> (fs/glob root "experiments/*/*/spec.yaml")
        (filter fs/regular-file?)
        sort
@@ -225,9 +516,7 @@
               (let [spec (parse-yaml-1-2! p)
                     slug (str (get spec "domain") "/" (get spec "id"))]
                 {:path p :slug slug :spec spec})))
-       (filter (fn [{:keys [slug]}]
-                 (or (empty? exp-filter) (contains? exp-filter slug))))
-       vec))
+       (#(filter-specs % opts))))
 
 (defn- now-iso-seconds
   []
@@ -267,105 +556,139 @@
         canary-target (or (first (filter #(string/starts-with? % (str "harnesses/" harness "/"))
                                          (get spec "canary_targets")))
                           (first (get spec "canary_targets")))
-        probe-spec (get-in spec ["probes" harness])]
+        probe-spec (get-in spec ["probes" harness])
+        host-env (into {} (System/getenv))]
     (try
       (let [binary (resolve-binary harness (:bins opts))]
         (cond
           (nil? binary)
-          (let [reasons [{"audience" "maintainer" "text" (str "binary not found for " harness)}]
-                entry (build-ledger-entry {:harness harness :ver "0.0.0" :tier tier
-                                           :canary-target canary-target :observed-at observed-at
-                                           :outcome "inconclusive" :artifact-hashes {}
-                                           :reasons reasons :spec spec})]
-            (println (str "  [inconclusive] " slug " | " harness " (binary not found)"))
-            {:outcome "inconclusive" :entry entry})
+          (do
+            (println (str "  [inconclusive] " slug " | " harness " (binary not found; skipped ledger write)"))
+            {:outcome "inconclusive" :executed? false :binary-found? false})
 
           (nil? probe-spec)
-          (let [ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")
-                reasons [{"audience" "maintainer" "text" (str "missing probe definition for " harness)}]
-                entry (build-ledger-entry {:harness harness :ver ver :tier tier
-                                           :canary-target canary-target :observed-at observed-at
-                                           :outcome "inconclusive" :artifact-hashes {}
-                                           :reasons reasons :spec spec})]
+          (let [ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")]
             (println (str "  [inconclusive] " slug " | " harness " (" ver ") missing probe"))
-            {:outcome "inconclusive" :entry entry})
+            {:outcome "inconclusive" :executed? false :binary-found? true})
 
           (and (= tier "single_turn_llm") (not (:allow-llm? opts)))
-          (let [ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")
-                reasons [{"audience" "maintainer" "text" "requires --allow-llm"}]
-                entry (build-ledger-entry {:harness harness :ver ver :tier tier
-                                           :canary-target canary-target :observed-at observed-at
-                                           :outcome "inconclusive" :artifact-hashes {}
-                                           :reasons reasons :spec spec})]
+          (let [ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")]
             (println (str "  [inconclusive] " slug " | " harness " (" ver ") requires --allow-llm"))
-            {:outcome "inconclusive" :entry entry})
+            {:outcome "inconclusive" :executed? false :binary-found? true})
 
           (:dry-run? opts)
           (let [ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")
                 cmd (build-probe-command harness binary probe-spec
-                                         {"$WORK_DIR" "$WORK_DIR" "$TMP_ROOT" "$TMP_ROOT" "$HOME" "$HOME"})]
+                                         {"$WORK_DIR" "$WORK_DIR" "$TMP_ROOT" "$TMP_ROOT"
+                                          "$HOME" "$HOME" "$CODEX_HOME" "$CODEX_HOME"
+                                          "$XDG_CONFIG_HOME" "$XDG_CONFIG_HOME"
+                                          "$HOOK_LOG_FILE" "$HOOK_LOG_FILE"})]
             (println (str "  [dry-run] " slug " | " harness " (" ver ") -> " (string/join " " cmd)))
-            {:outcome "confirmed" :dry-run? true})
+            {:outcome "confirmed" :dry-run? true :executed? false :binary-found? true})
 
           :else
-          (let [{:keys [work-dir staged-paths]} (stage-clean-room! root tmp-root harness spec)
+          (let [base-env (build-clean-env host-env tmp-root harness)
+                vars (plan-workspace-vars tmp-root base-env (get probe-spec "hook_log"))
+                cred-plan (plan-llm-credentials harness (get host-env "HOME") host-env tmp-root (:allow-llm? opts))
+                extra-env (ledger/expand-env-map (get probe-spec "env") vars)
+                env (build-clean-env host-env tmp-root harness
+                                     {:extra-env extra-env
+                                      :hook-log-file (get vars "$HOOK_LOG_FILE")
+                                      :llm-env (:env cred-plan)})
+                {:keys [cwd staged-fixtures]} (stage-clean-room! root tmp-root harness env spec probe-spec vars cred-plan)
                 ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")
-                env (build-clean-env (into {} (System/getenv)) tmp-root harness)
-                vars {"$WORK_DIR" work-dir
-                      "$TMP_ROOT" tmp-root
-                      "$HOME" (get env "HOME")}
-                cmd (build-probe-command harness binary probe-spec vars)
+                pre-res (run-pre-commands! binary (get probe-spec "pre_commands") cwd env vars scrub-roots)
                 artifact (get probe-spec "artifact" "stdout")
                 capture-format (get probe-spec "capture_format" "text")
                 timeout-ms (get probe-spec "timeout_ms" 15000)
-                {:keys [pane stdout stderr timed-out? exit-code]}
-                (run-in-isolated-tmux! tmp-root work-dir env cmd timeout-ms)
-                raw-output (if (not (string/blank? stdout)) stdout (if (not (string/blank? stderr)) stderr pane))
-                scrubbed-output (ledger/scrub-text raw-output scrub-roots)
-                parsed-json (when (= capture-format "json")
-                              (try (json/parse-string scrubbed-output)
-                                   (catch Exception _ nil)))
-                staged-files (load-staged-file-observations work-dir staged-paths)
-                artifact-file (cond-> {:exists? (not (string/blank? scrubbed-output))}
-                                (some? parsed-json) (assoc :data parsed-json))
-                observations {:files (assoc staged-files artifact artifact-file)
-                              :panes {artifact scrubbed-output
-                                      "pane" (ledger/scrub-text pane scrub-roots)}
-                              :exit-codes {artifact exit-code
-                                           "probe" exit-code}}
-                eval-res (cond
-                           timed-out?
-                           {:outcome "inconclusive"
-                            :reasons [{"audience" "maintainer" "text" "tmux probe timed out"}]}
+                tmux-steps (get probe-spec "tmux_steps")]
+            (if-not (:ok? pre-res)
+              (let [reasons [{"audience" "maintainer" "text" (:reason pre-res)}]
+                    entry (build-ledger-entry
+                           {:harness harness :ver ver :tier tier
+                            :canary-target canary-target :observed-at observed-at
+                            :outcome "inconclusive" :artifact-hashes {}
+                            :reasons reasons :spec spec})]
+                (when (ledger/should-persist-ledger? {:update-ledger? (:update-ledger? opts)
+                                                      :dry-run? (:dry-run? opts)
+                                                      :executed? true
+                                                      :binary-found? true})
+                  (persist-ledger! path slug spec entry))
+                (println (str "  [inconclusive] " slug " | " harness " (" ver ") — " (:reason pre-res)))
+                {:outcome "inconclusive" :entry entry})
+              (let [cmd (build-probe-command harness binary probe-spec vars)
+                    {:keys [pane stdout stderr timed-out? timeout-reason exit-code]}
+                    (run-in-isolated-tmux! tmp-root cwd env cmd timeout-ms tmux-steps vars)
+                    raw-output (if (not (string/blank? stdout))
+                                 stdout
+                                 (if (not (string/blank? stderr)) stderr pane))
+                    scrubbed-output (ledger/scrub-text raw-output scrub-roots)
+                    scrubbed-stdout (ledger/scrub-text stdout scrub-roots)
+                    scrubbed-stderr (ledger/scrub-text stderr scrub-roots)
+                    scrubbed-pane (ledger/scrub-text pane scrub-roots)
+                    parsed-json (when (= capture-format "json")
+                                  (try (json/parse-string scrubbed-output)
+                                       (catch Exception _ nil)))
+                    captured-files (capture-file-observations! staged-fixtures (get probe-spec "read_files") vars scrub-roots)
+                    hook-capture (capture-hook-log! vars scrub-roots)
+                    sqlite-obs (capture-sqlite-observations! (get probe-spec "sqlite_queries") vars)
+                    artifact-file (cond-> {:exists? (not (string/blank? scrubbed-output))
+                                           :text scrubbed-output}
+                                    (some? parsed-json) (assoc :data parsed-json))
+                    file-panes (into {}
+                                     (keep (fn [[k v]] (when (:text v) [k (:text v)])))
+                                     captured-files)
+                    observations (cond-> {:files (assoc captured-files artifact artifact-file)
+                                          :panes (merge file-panes
+                                                        {artifact scrubbed-output
+                                                         "stdout" scrubbed-stdout
+                                                         "stderr" scrubbed-stderr
+                                                         "pane" scrubbed-pane})
+                                          :exit-codes {artifact exit-code
+                                                       "probe" exit-code}
+                                          :sqlite sqlite-obs}
+                                   (some? hook-capture) (assoc :hooks (:events hook-capture)))
+                    eval-res (cond
+                               timed-out?
+                               {:outcome "inconclusive"
+                                :reasons [{"audience" "maintainer"
+                                           "text" (or timeout-reason "tmux probe timed out")}]}
 
-                           (and (= capture-format "json") (nil? parsed-json))
-                           {:outcome "inconclusive"
-                            :reasons [{"audience" "maintainer"
-                                       "text" (str "failed to parse JSON artifact " artifact)}]}
+                               (and (= capture-format "json") (nil? parsed-json))
+                               {:outcome "inconclusive"
+                                :reasons [{"audience" "maintainer"
+                                           "text" (str "failed to parse JSON artifact " artifact)}]}
 
-                           :else
-                           (ledger/evaluate-experiment spec harness ver observations))
-                entry (build-ledger-entry
-                       {:harness harness :ver ver :tier tier
-                        :canary-target canary-target :observed-at observed-at
-                        :outcome (:outcome eval-res)
-                        :artifact-hashes {artifact (ledger/sha256-utf8 scrubbed-output)}
-                        :reasons (:reasons eval-res)
-                        :spec spec})]
-            (when (:update-ledger? opts)
-              (persist-ledger! path slug spec entry))
-            (println (str "  [" (:outcome eval-res) "] " slug " | " harness " (" ver ")"
-                          (when-let [rs (seq (:reasons eval-res))]
-                            (str " — " (string/join "; " (map #(get % "text") rs))))))
-            {:outcome (:outcome eval-res) :entry entry})))
+                               :else
+                               (ledger/evaluate-experiment spec harness ver observations))
+                    artifact-hashes (cond-> {artifact (ledger/sha256-utf8 scrubbed-output)}
+                                      (and hook-capture (not (string/blank? (:scrubbed hook-capture))))
+                                      (assoc "hook_log" (ledger/sha256-utf8 (:scrubbed hook-capture))))
+                    entry (build-ledger-entry
+                           {:harness harness :ver ver :tier tier
+                            :canary-target canary-target :observed-at observed-at
+                            :outcome (:outcome eval-res)
+                            :artifact-hashes artifact-hashes
+                            :reasons (:reasons eval-res)
+                            :spec spec})]
+                (when (ledger/should-persist-ledger? {:update-ledger? (:update-ledger? opts)
+                                                      :dry-run? (:dry-run? opts)
+                                                      :executed? true
+                                                      :binary-found? true})
+                  (persist-ledger! path slug spec entry))
+                (println (str "  [" (:outcome eval-res) "] " slug " | " harness " (" ver ")"
+                              (when-let [rs (seq (:reasons eval-res))]
+                                (str " — " (string/join "; " (map #(get % "text") rs))))))
+                {:outcome (:outcome eval-res) :entry entry})))))
       (finally
+        (proc/shell {:out :string :err :string :continue true} "chmod" "-R" "u+w" tmp-root)
         (fs/delete-tree tmp-root)))))
 
 (defn -main
   [& args]
   (let [opts (parse-cli-args args)
         root (str (fs/canonicalize (:root opts)))
-        specs (discover-specs root (:experiments opts))]
+        specs (discover-specs root opts)]
     (if (empty? specs)
       (do
         (println "No matching experiment specs found.")

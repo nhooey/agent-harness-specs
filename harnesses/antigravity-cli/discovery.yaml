@@ -481,7 +481,7 @@ artifacts:
 symlinks:
   follows_directory_symlinks:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/changelog
         mode: cite
@@ -489,9 +489,12 @@ symlinks:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.6.1 fixes symlinked and Windows NTFS-junctioned skills and rules under `~/.gemini/config/` and `~/.gemini/antigravity-cli/skills` and confines workspace/cached plugin symlinks to their allowed root.
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `agy plugin list --json` probe on 1.6.4 loads a directory-symlinked `chmod -R a-w` plugin under `$HOME/.gemini/config/plugins/`.
   follows_file_symlinks:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/changelog
         mode: cite
@@ -499,9 +502,12 @@ symlinks:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.5.32 saves `settings.json` and `keybindings.json` through resolved symlinks and blocks workspace-escaping rule `@` includes; CLI 1.6.1 stops symlinked `hooks.json` from hard-denying; CLI 1.6.2 deduplicates global `AGENTS.md` symlinked to a workspace rule.
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `agy agents` probe on 1.6.4 loads a file-symlinked `chmod -R a-w` agent under `$HOME/.gemini/config/agents/`.
   tolerates_readonly_store_paths:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
@@ -509,7 +515,10 @@ symlinks:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.5.32 stops rewriting valid `settings.json` on read, avoiding failures on read-only files.
-    notes: Read-only plugin roots load; `/nix/store` targets specifically are untested in public docs.
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `agy plugin list --json` and `agy agents` probes on 1.6.4 load symlinked `chmod -R a-w` plugin and agent targets cleanly.
+    notes: Symlinked `chmod -R a-w` plugin and agent targets load without write errors.
   resolves_realpath_in_logs:
     value: null
     verification_status: unverified

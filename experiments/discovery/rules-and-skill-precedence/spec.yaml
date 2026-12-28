@@ -1,0 +1,65 @@
+schema_version: 1
+id: rules-and-skill-precedence
+domain: discovery
+title: Rule file discovery and personal vs. project skill collision semantics
+description: Verifies zero-LLM rule selection (`AGENTS.override.md` shadowing `AGENTS.md` while ignoring `CLAUDE.md` and `GEMINI.md`) and same-name skill collision handling in Codex.
+tier: zero_llm
+harnesses:
+  - codex
+canary_targets:
+  - harnesses/codex/discovery.yaml#artifacts.artifact.rules
+witness_id: shared/exp-discovery-rules-skill-precedence
+probes:
+  codex:
+    fixtures:
+      - src: discovery-rules-skills/personal-collide-skill/SKILL.md
+        dest: $HOME/.agents/skills/collide-skill/SKILL.md
+      - src: discovery-rules-skills/project-collide-skill/SKILL.md
+        dest: .agents/skills/collide-skill/SKILL.md
+      - src: discovery-rules-skills/AGENTS.md
+        dest: AGENTS.md
+      - src: discovery-rules-skills/AGENTS.override.md
+        dest: AGENTS.override.md
+      - src: discovery-rules-skills/CLAUDE.md
+        dest: CLAUDE.md
+      - src: discovery-rules-skills/GEMINI.md
+        dest: GEMINI.md
+    git_init: true
+    args: [debug, prompt-input]
+    artifact: prompt_input
+    capture_format: json
+assertions:
+  - id: codex_exit_zero
+    kind: exit_code
+    target: prompt_input
+    expect: 0
+    harnesses: [codex]
+  - id: codex_loads_agents_override
+    kind: pane_regex
+    target: prompt_input
+    expect: 'OVERRIDE_AGENTS_MARKER'
+    harnesses: [codex]
+    notes: Confirms `AGENTS.override.md` loads in the project root.
+  - id: codex_override_shadows_agents_md
+    kind: pane_not_regex
+    target: prompt_input
+    expect: 'BASE_AGENTS_MARKER'
+    harnesses: [codex]
+    notes: Confirms `AGENTS.override.md` suppresses sibling `AGENTS.md` in the same directory.
+  - id: codex_ignores_claude_md
+    kind: pane_not_regex
+    target: prompt_input
+    expect: 'CLAUDE_MARKER_BETA'
+    harnesses: [codex]
+  - id: codex_ignores_gemini_md
+    kind: pane_not_regex
+    target: prompt_input
+    expect: 'GEMINI_MARKER_GAMMA'
+    harnesses: [codex]
+  - id: codex_retains_both_colliding_skills
+    kind: pane_regex
+    target: prompt_input
+    expect: '(?s)collide-skill: \(file: r[0-9]+/collide-skill/SKILL\.md\).*collide-skill: \(file: r[0-9]+/collide-skill/SKILL\.md\)'
+    harnesses: [codex]
+    notes: Confirms same-name skills in personal and project scopes both appear in Codex without shadowing.
+max_age_days: 90

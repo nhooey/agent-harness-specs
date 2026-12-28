@@ -1,0 +1,32 @@
+schema_version: 1
+ledger_id: plugins/plugin-hooks-path
+description: Root vs. nested plugin hooks.json path invariant
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.hook_file_path
+    observed_at: "2026-12-28T12:42:08Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:ae32879d60d5f5d17a945533010d588aa6384af21bbaf4ab5c08738ec4fdf951
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: zero_llm
+      canary_target: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.hook_file_path
+    witness_ids:
+      - shared/exp-plugin-hooks-path
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/plugins.yaml#packaging.packaging.hook_file_path
+    observed_at: "2026-12-28T12:42:08Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:8933751c6ff9d5fac9a1dc9225541182c3c8c9cafff4da1857d0332b7a59ed6c
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/plugins.yaml#packaging.packaging.hook_file_path
+    witness_ids:
+      - shared/exp-plugin-hooks-path
+    max_age_days: 90

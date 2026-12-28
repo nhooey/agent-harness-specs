@@ -1,0 +1,8 @@
+{
+  "name": "probe-ro",
+  "version": "0.1.0",
+  "description": "Read-only plugin root fixture for Claude Code.",
+  "author": {
+    "name": "agent-harness-specs"
+  }
+}

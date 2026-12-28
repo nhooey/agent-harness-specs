@@ -1,0 +1,115 @@
+schema_version: 1
+id: plugin-readonly-store
+domain: plugins
+title: Read-only plugin store (`chmod -R a-w`) validation and install tolerance
+description: Marks staged plugin roots strictly read-only (`chmod -R a-w`) before running native validators and installs to verify `/nix/store`-style read-only plugin handling.
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+canary_targets:
+  - harnesses/antigravity-cli/plugins.yaml#packaging.packaging.readonly_store
+  - harnesses/claude-code/plugins.yaml#packaging.packaging.readonly_store
+  - harnesses/codex/plugins.yaml#packaging.packaging.readonly_store
+witness_id: shared/exp-plugin-readonly-store
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: plugin-readonly/agy-plugin.json
+        dest: ro-plugin/plugin.json
+      - src: plugin-readonly/agy-hooks.json
+        dest: ro-plugin/hooks.json
+      - src: plugin-readonly/skills/s1/SKILL.md
+        dest: ro-plugin/skills/s1/SKILL.md
+    readonly_paths:
+      - ro-plugin
+    args: [plugin, validate, $WORK_DIR/ro-plugin, --strict, --json]
+    artifact: validate_output
+    capture_format: json
+  claude-code:
+    fixtures:
+      - src: plugin-readonly/claude-plugin.json
+        dest: ro-plugin/.claude-plugin/plugin.json
+      - src: plugin-readonly/claude-hooks.json
+        dest: ro-plugin/hooks/hooks.json
+      - src: plugin-readonly/skills/s1/SKILL.md
+        dest: ro-plugin/skills/s1/SKILL.md
+    readonly_paths:
+      - ro-plugin
+    args: [plugin, validate, $WORK_DIR/ro-plugin, --strict, --json]
+    artifact: validate_output
+    capture_format: json
+  codex:
+    fixtures:
+      - src: plugin-readonly/codex-ro-marketplace.json
+        dest: ro-mkt/.agents/plugins/marketplace.json
+      - src: plugin-readonly/codex-ro-plugin.json
+        dest: ro-mkt/plugins/probe-ro/plugin.json
+      - src: plugin-readonly/skills/s1/SKILL.md
+        dest: ro-mkt/plugins/probe-ro/skills/s1/SKILL.md
+    readonly_paths:
+      - ro-mkt
+    git_init: true
+    pre_commands:
+      - [plugin, marketplace, add, $WORK_DIR/ro-mkt]
+      - [plugin, add, probe-ro@ro-local-mkt, --json]
+    args: [debug, prompt-input]
+    read_files:
+      - $CODEX_HOME/plugins/cache/ro-local-mkt/probe-ro/0.1.0/skills/s1/SKILL.md
+    artifact: prompt_input
+    capture_format: json
+assertions:
+  - id: agy_exit_zero
+    kind: exit_code
+    target: validate_output
+    expect: 0
+    harnesses: [antigravity-cli]
+  - id: agy_reads_readonly_skill
+    kind: json_path
+    target: validate_output#components.skills
+    expect: 1
+    harnesses: [antigravity-cli]
+  - id: agy_reads_readonly_hook
+    kind: json_path
+    target: validate_output#components.hooks
+    expect: 1
+    harnesses: [antigravity-cli]
+  - id: claude_exit_zero
+    kind: exit_code
+    target: validate_output
+    expect: 0
+    harnesses: [claude-code]
+  - id: claude_reports_success
+    kind: json_path
+    target: validate_output#success
+    expect: true
+    harnesses: [claude-code]
+  - id: claude_reads_readonly_skill
+    kind: json_path
+    target: validate_output#provides.skills.0
+    expect: probe-ro:s1
+    harnesses: [claude-code]
+  - id: claude_reads_readonly_hook
+    kind: json_path
+    target: validate_output#provides.hooks.0.event
+    expect: SessionStart
+    harnesses: [claude-code]
+  - id: codex_exit_zero
+    kind: exit_code
+    target: prompt_input
+    expect: 0
+    harnesses: [codex]
+  - id: codex_cached_skill_exists
+    kind: file_exists
+    target: $CODEX_HOME/plugins/cache/ro-local-mkt/probe-ro/0.1.0/skills/s1/SKILL.md
+    expect: true
+    harnesses: [codex]
+    notes: Confirms Codex copied the skill from the read-only marketplace source into `$CODEX_HOME/plugins/cache/`.
+  - id: codex_exposes_plugin_skill_in_prompt
+    kind: pane_regex
+    target: prompt_input
+    expect: 'probe-ro:s1'
+    harnesses: [codex]
+    notes: Confirms the plugin skill installed from a read-only source is exposed to the model prompt catalog.
+max_age_days: 90

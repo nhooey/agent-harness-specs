@@ -1,0 +1,153 @@
+schema_version: 1
+id: symlink-and-readonly-store
+domain: discovery
+title: Symlinked read-only store (`chmod -R a-w`) discovery tolerance
+description: Stages assets under a strictly read-only store outside `$WORK_DIR` (`chmod -R a-w`), symlinks them into each harness's discovery roots, and verifies zero-LLM discovery and symlink path fidelity.
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/discovery.yaml#symlinks.tolerates_readonly_store_paths
+  - harnesses/claude-code/discovery.yaml#symlinks.tolerates_readonly_store_paths
+  - harnesses/codex/discovery.yaml#symlinks.tolerates_readonly_store_paths
+  - harnesses/opencode/discovery.yaml#symlinks.tolerates_readonly_store_paths
+witness_id: shared/exp-discovery-symlink-readonly
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: plugin-readonly/agy-plugin.json
+        dest: $TMP_ROOT/ro-store/ro-plug/plugin.json
+      - src: plugin-readonly/agy-hooks.json
+        dest: $TMP_ROOT/ro-store/ro-plug/hooks.json
+      - src: plugin-readonly/skills/s1/SKILL.md
+        dest: $TMP_ROOT/ro-store/ro-plug/skills/s1/SKILL.md
+      - src: discovery-symlink-ro/ro-agent.md
+        dest: $TMP_ROOT/ro-store/ro-agent.md
+    symlinks:
+      - link: $HOME/.gemini/config/plugins/probe-ro
+        target: $TMP_ROOT/ro-store/ro-plug
+      - link: $HOME/.gemini/config/agents/ro-agent.md
+        target: $TMP_ROOT/ro-store/ro-agent.md
+    readonly_paths:
+      - $TMP_ROOT/ro-store
+    pre_commands:
+      - [agents]
+    args: [plugin, list, --json]
+    artifact: list_output
+    capture_format: json
+  claude-code:
+    fixtures:
+      - src: discovery-symlink-ro/claude-mcp.json
+        dest: $TMP_ROOT/ro-store/claude-mcp.json
+    symlinks:
+      - link: .mcp.json
+        target: $TMP_ROOT/ro-store/claude-mcp.json
+    readonly_paths:
+      - $TMP_ROOT/ro-store
+    args: [mcp, get, probe-srv]
+    artifact: mcp_output
+    capture_format: text
+  codex:
+    fixtures:
+      - src: discovery-symlink-ro/ro-skill/SKILL.md
+        dest: $TMP_ROOT/ro-store/ro-skill/SKILL.md
+      - src: discovery-symlink-ro/AGENTS.md
+        dest: $TMP_ROOT/ro-store/AGENTS.md
+    symlinks:
+      - link: .agents/skills/ro-probe-skill
+        target: $TMP_ROOT/ro-store/ro-skill
+      - link: AGENTS.md
+        target: $TMP_ROOT/ro-store/AGENTS.md
+    readonly_paths:
+      - $TMP_ROOT/ro-store
+    git_init: true
+    args: [debug, prompt-input]
+    artifact: prompt_input
+    capture_format: json
+  opencode:
+    fixtures:
+      - src: discovery-symlink-ro/opencode.json
+        dest: $TMP_ROOT/ro-store/opencode-cfg/opencode.json
+    symlinks:
+      - link: opencode-config-link
+        target: $TMP_ROOT/ro-store/opencode-cfg
+    readonly_paths:
+      - $TMP_ROOT/ro-store
+    env:
+      OPENCODE_CONFIG_DIR: $WORK_DIR/opencode-config-link
+    args: [debug, paths]
+    artifact: paths_output
+    capture_format: text
+assertions:
+  - id: agy_exit_zero
+    kind: exit_code
+    target: list_output
+    expect: 0
+    harnesses: [antigravity-cli]
+  - id: agy_lists_symlinked_readonly_plugin
+    kind: json_path
+    target: list_output#0.name
+    expect: probe-ro
+    harnesses: [antigravity-cli]
+  - id: agy_reads_skill_from_symlinked_readonly_plugin
+    kind: json_path
+    target: list_output#0.skills.0
+    expect: s1
+    harnesses: [antigravity-cli]
+  - id: agy_reads_hook_from_symlinked_readonly_plugin
+    kind: json_path
+    target: list_output#0.hooks.0
+    expect: probe
+    harnesses: [antigravity-cli]
+  - id: claude_exit_zero
+    kind: exit_code
+    target: mcp_output
+    expect: 0
+    harnesses: [claude-code]
+  - id: claude_reads_symlinked_readonly_mcp_name
+    kind: pane_regex
+    target: mcp_output
+    expect: 'probe-srv'
+    harnesses: [claude-code]
+  - id: claude_reads_symlinked_readonly_mcp_command
+    kind: pane_regex
+    target: mcp_output
+    expect: '/bin/echo'
+    harnesses: [claude-code]
+  - id: codex_exit_zero
+    kind: exit_code
+    target: prompt_input
+    expect: 0
+    harnesses: [codex]
+  - id: codex_discovers_symlinked_readonly_skill
+    kind: pane_regex
+    target: prompt_input
+    expect: 'ro-probe-skill: \(file: r[0-9]+/ro-probe-skill/SKILL\.md\)'
+    harnesses: [codex]
+    notes: Confirms Codex traverses a directory symlink to a read-only skill store and records the symlink name in the prompt catalog.
+  - id: codex_preserves_symlink_path_over_realpath
+    kind: pane_not_regex
+    target: prompt_input
+    expect: 'ro-store'
+    harnesses: [codex]
+    notes: Canary trips if Codex starts resolving skill directory symlinks to realpaths inside prompt catalogs.
+  - id: codex_discovers_symlinked_readonly_agents_md
+    kind: pane_regex
+    target: prompt_input
+    expect: 'SYMLINKED_RO_AGENTS_MARKER'
+    harnesses: [codex]
+    notes: Confirms Codex reads a file-symlinked read-only `AGENTS.md`.
+  - id: opencode_exit_zero
+    kind: exit_code
+    target: paths_output
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_accepts_symlinked_readonly_config_dir
+    kind: pane_regex
+    target: paths_output
+    expect: 'config\s+.*opencode-config-link'
+    harnesses: [opencode]
+max_age_days: 90
