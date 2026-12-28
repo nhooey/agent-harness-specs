@@ -47,6 +47,10 @@ root_env_overrides:
     harness: opencode
     replaces: $XDG_CONFIG_HOME/opencode
     description: Relocates the OpenCode configuration directory.
+  GROK_HOME:
+    harness: grok-build
+    replaces: $HOME/.grok
+    description: Relocates Grok Build's personal configuration, sessions, hooks, and plugins root.
 
 artifact_classes:
   artifact.skills:

@@ -146,7 +146,7 @@
    :ahs/UiId [:re #"^ui\.[a-z][a-z0-9_]*$"]
    :ahs/TranscriptElementId [:re #"^transcript\.[a-z][a-z0-9_]*$"]
    :ahs/SourceId [:re {:json-schema/description "Namespaced key into repo-root sources.yaml."}
-                  #"^(claude-code|antigravity-cli|opencode|codex|shared)/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"]
+                  #"^(claude-code|antigravity-cli|opencode|codex|grok-build|shared)/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"]
    :ahs/Iso8601 [:re {:json-schema/anyOf [{:format "date"} {:format "date-time"}]}
                  #"^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$"]
    :ahs/Uri [:re {:json-schema/format "uri"}
@@ -199,7 +199,7 @@
    :ahs/VerificationOverride
    (closed-map {:min-properties 1
                 :json-schema/description "Per-domain provenance overriding harness meta.yaml."}
-               [["verified_local_version" {:optional true} [:ref :ahs/Version]]
+               [["verified_local_version" {:optional true} [:maybe [:ref :ahs/Version]]]
                 ["verified_docs_version" {:optional true} [:ref :ahs/Version]]
                 ["verified_at" {:optional true} [:ref :ahs/Iso8601]]
                 ["source_ids" {:optional true} (unique-vec {:min 1} [:ref :ahs/SourceId])]])

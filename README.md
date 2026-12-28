@@ -1,7 +1,7 @@
 # agent-harness-specs
 
 `agent-harness-specs` is a declarative, data-only specification registry for coding-agent harnesses.
-It maps Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex onto one vendor-neutral vocabulary of tools, lifecycle events, discovery scopes, plugin surfaces, enforcement layers, and observability elements, with every factual claim tied to a cited witness.
+It maps Claude Code, Antigravity CLI, OpenCode, OpenAI Codex, and xAI Grok Build onto one vendor-neutral vocabulary of tools, lifecycle events, discovery scopes, plugin surfaces, enforcement layers, and observability elements, with every factual claim tied to a cited witness.
 
 ## Consumption stages
 
@@ -39,17 +39,17 @@ It maps Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex onto one vendor
 
 Optional traits from [`canonical/traits.yaml`](canonical/traits.yaml), as declared in each `harnesses/<harness>/lifecycle.yaml`; open the leaf for evidence and caveats.
 
-| Trait | `claude-code` | `antigravity-cli` | `opencode` | `codex` |
-| --- | --- | --- | --- | --- |
-| `trait:stop_veto` | verified | verified | partial | verified |
-| `trait:compaction_guard` | partial | unsupported | partial | partial |
-| `trait:permission_intercept` | verified | unsupported | verified | verified |
-| `trait:per_llm_call_transform` | partial | verified | verified | unsupported |
-| `trait:governance_lifecycle` | verified | unsupported | partial | unsupported |
-| `trait:runtime_shaping` | partial | unsupported | verified | unsupported |
-| `trait:native_otel` | verified | unsupported | partial | verified |
-| `trait:post_tool_read_modify_write` | verified | partial | verified | partial |
-| `trait:push_channels` | verified | unsupported | verified | unverified |
+| Trait | `claude-code` | `antigravity-cli` | `opencode` | `codex` | `grok-build` |
+| --- | --- | --- | --- | --- | --- |
+| `trait:stop_veto` | verified | verified | partial | verified | verified |
+| `trait:compaction_guard` | partial | unsupported | partial | partial | partial |
+| `trait:permission_intercept` | verified | unsupported | verified | verified | unsupported |
+| `trait:per_llm_call_transform` | partial | verified | verified | unsupported | unsupported |
+| `trait:governance_lifecycle` | verified | unsupported | partial | unsupported | unsupported |
+| `trait:runtime_shaping` | partial | unsupported | verified | unsupported | unsupported |
+| `trait:native_otel` | verified | unsupported | partial | verified | verified |
+| `trait:post_tool_read_modify_write` | verified | partial | verified | partial | verified |
+| `trait:push_channels` | verified | unsupported | verified | unverified | unsupported |
 
 ## Citations and witnesses
 

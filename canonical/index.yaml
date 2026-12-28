@@ -64,3 +64,5 @@ harnesses:
     meta: harnesses/opencode/meta.yaml
   codex:
     meta: harnesses/codex/meta.yaml
+  grok-build:
+    meta: harnesses/grok-build/meta.yaml

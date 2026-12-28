@@ -49,3 +49,15 @@ watch:
     patterns: [packages/core/src/session/sql.ts, packages/core/src/database/schema.gen.ts]
   - source_id: opencode/src-schema-session-event
     patterns: [packages/schema/src/session-event.ts, packages/schema/src/session-status-event.ts, packages/schema/src/event-manifest.ts]
+  - source_id: grok-build/src-version
+    patterns: [crates/codegen/xai-grok-version/Cargo.toml]
+  - source_id: grok-build/src-agent-config
+    patterns: [crates/codegen/xai-grok-agent/src/config.rs]
+  - source_id: grok-build/src-hooks-event
+    patterns: [crates/codegen/xai-grok-hooks/src/event.rs, crates/codegen/xai-grok-hooks/src/dispatcher.rs, crates/codegen/xai-grok-hooks/src/config.rs]
+  - source_id: grok-build/src-plugins-manifest
+    patterns: [crates/codegen/xai-grok-agent/src/plugins/manifest.rs, crates/codegen/xai-grok-agent/src/plugins/discovery.rs, crates/codegen/xai-grok-agent/src/plugins/registry.rs]
+  - source_id: grok-build/src-sandbox-lib
+    patterns: [crates/codegen/xai-grok-sandbox/src/lib.rs, crates/codegen/xai-grok-sandbox/src/command/mod.rs]
+  - source_id: grok-build/src-compaction-context
+    patterns: [crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs]

@@ -1,0 +1,717 @@
+schema_version: 1
+harness: grok-build
+discovery_layer: raw_harness
+root_env_overrides:
+  GROK_HOME:
+    replaces: $HOME/.grok
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: Environment variables section; relocates personal config, sessions, hooks, skills, and plugins.
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Session storage layout under `$GROK_HOME/sessions/`.
+      - source_id: grok-build/src-config-paths
+        mode: cite
+        notes: '`GROK_HOME` resolution overriding `$HOME/.grok`.'
+artifacts:
+  artifact.skills:
+    precedence: [scope.project, scope.personal, scope.plugin, scope.builtin]
+    collision_mode: shadow
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Discovery locations, precedence, namespace prefixes, and live skill watching sections.
+      - source_id: grok-build/src-skills-discovery
+        mode: cite
+        notes: Directory scan order across `.grok`, `.agents`, `.claude`, `.cursor`, bundled, and plugin skill roots.
+    notes: Colliding bare names resolve by precedence while every copy stays addressable via `local:`, `repo:`, `user:`, or `<plugin>:` prefixes; server-synced org skills also participate; `.gitignore` is ignored during skill scans, and untrusted folders skip project skills.
+    locations:
+      - scope: scope.project
+        path: $CWD/.grok/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Project skills under `.grok/skills/`.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: Walks from working directory up to repository root.
+      - scope: scope.project
+        path: $CWD/.agents/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Cross-harness `.agents/skills/` compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: Repository `.agents/skills` scan entry.
+      - scope: scope.project
+        path: $CWD/.claude/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Claude Code `.claude/skills/` compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: Repository `.claude/skills` scan entry.
+      - scope: scope.project
+        path: $CWD/.cursor/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Cursor `.cursor/skills/` compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: Repository `.cursor/skills` scan entry.
+      - scope: scope.personal
+        path: $GROK_HOME/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Personal Grok skills directory.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: User `$GROK_HOME/skills` scan entry.
+      - scope: scope.personal
+        path: $HOME/.agents/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Shared personal `.agents/skills/` compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: User `$HOME/.agents/skills` scan entry.
+      - scope: scope.personal
+        path: $HOME/.claude/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Personal Claude skills compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: User `$HOME/.claude/skills` scan entry.
+      - scope: scope.personal
+        path: $HOME/.cursor/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Personal Cursor skills compatibility path.
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: User `$HOME/.cursor/skills` scan entry.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Plugin-contributed skills directory.
+          - source_id: grok-build/docs-plugins
+            mode: cite
+            notes: Plugin layout `skills/<name>/SKILL.md`.
+      - scope: scope.builtin
+        path: $GROK_HOME/bundled/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-skills-discovery
+            mode: cite
+            notes: Materialized built-in skills under `$GROK_HOME/bundled/skills/`.
+  artifact.rules:
+    precedence: [scope.project_local, scope.project, scope.personal]
+    collision_mode: append_ordered
+    reload: startup_only
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-rules
+        mode: cite
+        notes: Project instructions (`AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`), rule directories, `.gitignore` filtering, lazy subdirectory discovery, and `[paths] extra_rule_dirs`.
+      - source_id: grok-build/src-agents-md-tracker
+        mode: cite
+        notes: Canonicalized path tracking for discovered instruction files across the repository tree.
+    notes: Startup project rule loading requires folder trust; subdirectories outside the initial repo-root to working-directory chain load lazily when touched by file tools; `[paths] extra_rule_dirs` adds custom rule roots.
+    locations:
+      - scope: scope.personal
+        path: $GROK_HOME/rules/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Global user rules directory.
+      - scope: scope.personal
+        path: $HOME/.claude/rules/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Claude personal rules compatibility directory.
+      - scope: scope.personal
+        path: $HOME/.cursor/rules/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Cursor personal rules compatibility directory.
+      - scope: scope.project
+        path: $CWD/AGENTS.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Also recognizes `Agents.md`, `AGENT.md`, `CLAUDE.md`, `Claude.md`, and `.claude/CLAUDE.md` along the repo-root to working-directory chain.
+          - source_id: grok-build/src-agents-md-tracker
+            mode: cite
+            notes: Instruction file discovery and canonical path tracking.
+      - scope: scope.project_local
+        path: $CWD/CLAUDE.local.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Local untracked per-checkout instructions override.
+      - scope: scope.project
+        path: $PROJECT_ROOT/.grok/rules/*.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-rules
+            mode: cite
+            notes: Project rules under `.grok/rules/`; also scans `.claude/rules/*.md` and `.cursor/rules/*.md` in repository directories.
+  artifact.settings:
+    precedence: [scope.org, scope.project, scope.personal]
+    collision_mode: merge_deep
+    reload: startup_only
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-config
+        mode: cite
+        notes: Configuration precedence across `requirements.toml`, `managed_config.toml`, macOS MDM, `config.toml`, `GROK_CONFIG`/`GROK_CONFIG_PATH`, and project `.grok/config.toml`.
+      - source_id: grok-build/src-config-paths
+        mode: cite
+        notes: System config paths under `/etc/grok/` on both macOS and Linux.
+      - source_id: grok-build/src-config-mdm
+        mode: cite
+        notes: macOS MDM managed preferences domain `ai.x.grok`.
+    notes: Enforced `requirements.toml` and macOS MDM settings clamp all lower layers; user `config.toml` overrides default `managed_config.toml`; `GROK_CONFIG`/`GROK_CONFIG_PATH` overlays an allowlisted key subset; project `.grok/config.toml` contributes only `[mcp_servers]`, `[plugins]`, and `[permission]`.
+    locations:
+      - scope: scope.org
+        path: $LINUX_ETC/grok/requirements.toml
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-config-paths
+            mode: cite
+            notes: Uses `/etc/grok/requirements.toml` on both macOS and Linux.
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: Enforced administrator requirements file.
+      - scope: scope.org
+        path: $LINUX_ETC/grok/managed_config.toml
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-config-paths
+            mode: cite
+            notes: Uses `/etc/grok/managed_config.toml` on both macOS and Linux.
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: Managed enterprise defaults file.
+      - scope: scope.org
+        path: macOS MDM preferences domain ai.x.grok
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-config-mdm
+            mode: cite
+            notes: Reads enforced policy and managed defaults from macOS `CFPreferences` domain `ai.x.grok`.
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-permissions
+            mode: cite
+            notes: Advisory Claude Code managed settings compatibility on macOS.
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/managed-settings.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-permissions
+            mode: cite
+            notes: Advisory Claude Code managed settings compatibility on Linux.
+      - scope: scope.personal
+        path: $GROK_HOME/requirements.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: User-home requirements file alongside system requirements.
+      - scope: scope.personal
+        path: $GROK_HOME/managed_config.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: User-home managed config defaults layer.
+      - scope: scope.personal
+        path: $GROK_HOME/config.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: Primary user configuration file.
+      - scope: scope.project
+        path: $CWD/.grok/config.toml
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-config
+            mode: cite
+            notes: Project configuration restricted to `[mcp_servers]`, `[plugins]`, and `[permission]`.
+      - scope: scope.project_local
+        path: $PROJECT_ROOT/.claude/settings.local.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-permissions
+            mode: cite
+            notes: Reads Claude Code local settings compatibility file for permissions and hooks.
+  artifact.hooks:
+    precedence: [scope.org, scope.personal, scope.project_local, scope.project, scope.plugin]
+    collision_mode: append_ordered
+    reload: on_command
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: Hook config sources, `/hooks` reload (`r`), and folder trust gating.
+      - source_id: grok-build/src-hooks-discovery
+        mode: cite
+        notes: Precedence order and deduplication across policy, global, project, and plugin hook files.
+    notes: Snapshotted at session start and refreshed via `/hooks` Reload (`r`); identical `(event, command, url, matcher)` entries deduplicate keeping the highest-authority copy.
+    locations:
+      - scope: scope.org
+        path: $LINUX_ETC/grok/requirements.toml
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-hooks-discovery
+            mode: cite
+            notes: Enforced policy hooks layer.
+      - scope: scope.org
+        path: $LINUX_ETC/grok/managed_config.toml
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-hooks-discovery
+            mode: cite
+            notes: Managed config hooks layer.
+      - scope: scope.personal
+        path: $GROK_HOME/config.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-hooks-discovery
+            mode: cite
+            notes: User `config.toml` `[hooks]` definitions; also reads `$GROK_HOME/requirements.toml` and `$GROK_HOME/managed_config.toml`.
+      - scope: scope.personal
+        path: $GROK_HOME/hooks/*.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-hooks
+            mode: cite
+            notes: Global hook drop-in JSON files; `$GROK_HOME/hooks-paths` can register extra paths.
+      - scope: scope.personal
+        path: $HOME/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-hooks
+            mode: cite
+            notes: Compatibility read of Claude user settings (`settings.json` and `settings.local.json`) and `$HOME/.cursor/hooks.json`.
+      - scope: scope.project
+        path: $PROJECT_ROOT/.grok/hooks/*.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-hooks
+            mode: cite
+            notes: Project hook files; requires folder trust (`/hooks-trust` or `--trust`).
+      - scope: scope.project
+        path: $PROJECT_ROOT/.claude/settings.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-hooks
+            mode: cite
+            notes: Compatibility read of project Claude hooks and `$PROJECT_ROOT/.cursor/hooks.json`.
+      - scope: scope.project_local
+        path: $PROJECT_ROOT/.claude/settings.local.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-hooks
+            mode: cite
+            notes: Compatibility read of untracked local Claude hooks.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/hooks/hooks.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-plugins
+            mode: cite
+            notes: Plugin-bundled hooks manifest.
+  artifact.mcp_servers:
+    precedence: [scope.project, scope.personal, scope.plugin]
+    collision_mode: shadow
+    reload: on_command
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-mcp
+        mode: cite
+        notes: MCP configuration files, precedence, and `/mcps` refresh (`r`).
+    locations:
+      - scope: scope.project
+        path: $CWD/.grok/config.toml
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-mcp
+            mode: cite
+            notes: Project `[mcp_servers.<name>]` declarations in `.grok/config.toml`.
+      - scope: scope.project
+        path: $PROJECT_ROOT/.mcp.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-mcp
+            mode: cite
+            notes: Claude Code `.mcp.json` compatibility file; also reads `$PROJECT_ROOT/.cursor/mcp.json`.
+      - scope: scope.personal
+        path: $GROK_HOME/config.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-mcp
+            mode: cite
+            notes: Global `[mcp_servers.<name>]` declarations; also reads `$HOME/.claude.json` and `$HOME/.cursor/mcp.json`.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/.mcp.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-plugins
+            mode: cite
+            notes: Plugin-bundled MCP server definitions.
+  artifact.commands:
+    precedence: [scope.project, scope.personal, scope.plugin]
+    collision_mode: shadow
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Custom slash commands loaded alongside skills from `.grok/commands/`, `.agents/commands/`, `.claude/commands/`, and plugin `commands/`.
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Plugin `commands/<name>.md` layout.
+    locations:
+      - scope: scope.project
+        path: $CWD/.grok/commands/<name>.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Project custom commands; also scans `.agents/commands/<name>.md` and `.claude/commands/<name>.md`.
+      - scope: scope.personal
+        path: $GROK_HOME/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-skills
+            mode: cite
+            notes: Personal commands; also scans `$HOME/.claude/commands/<name>.md`.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-plugins
+            mode: cite
+            notes: Plugin-contributed slash commands.
+  artifact.subagents:
+    precedence: [scope.project, scope.personal, scope.plugin, scope.builtin]
+    collision_mode: shadow
+    reload: startup_only
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-subagents
+        mode: cite
+        notes: Built-in subagent types (`general-purpose`, `explore`, `plan`), Markdown agents under `agents/`, TOML personas under `personas/` and `[subagents.personas]`, and roles under `.grok/roles/*.toml`.
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Plugin `agents/<name>.md` definitions.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/.grok/agents/<name>.md
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-subagents
+            mode: cite
+            notes: Project Markdown subagents; personas also load from `$PROJECT_ROOT/.grok/personas/*.toml` and roles from `$PROJECT_ROOT/.grok/roles/*.toml`.
+      - scope: scope.personal
+        path: $GROK_HOME/agents/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-subagents
+            mode: cite
+            notes: Personal Markdown subagents; personas also load from `$GROK_HOME/personas/*.toml` and `$GROK_HOME/config.toml` `[subagents.personas]`.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/agents/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-plugins
+            mode: cite
+            notes: Plugin-bundled agent definitions (stripped of `permissionMode`, `mcpServers`, and hooks).
+      - scope: scope.builtin
+        path: built-in subagent profiles (general-purpose, explore, plan)
+        verification_status: verified
+        citations:
+          - source_id: grok-build/docs-subagents
+            mode: cite
+            notes: Default built-in subagent types.
+  artifact.plugins_registry:
+    precedence: [scope.project, scope.personal]
+    collision_mode: shadow
+    reload: on_command
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Plugin discovery roots, marketplace manifests, and `/plugins` reload (`r`).
+      - source_id: grok-build/src-plugins-discovery
+        mode: cite
+        notes: Local plugin directory scan and Claude compatibility roots.
+      - source_id: grok-build/src-plugins-registry
+        mode: cite
+        notes: Installed plugin registry, marketplaces, and settings state.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/.grok/plugins/<name>/
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-plugins-discovery
+            mode: cite
+            notes: Project local plugins; also scans `$PROJECT_ROOT/.claude/plugins/<name>/` and `$PROJECT_ROOT/.grok-plugin/marketplace.json`.
+      - scope: scope.personal
+        path: $GROK_HOME/plugins/<name>/
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-plugins-discovery
+            mode: cite
+            notes: Personal drop-in plugins directory.
+      - scope: scope.personal
+        path: $GROK_HOME/installed-plugins/
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: $GROK_HOME/settings.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: grok-build/src-plugins-registry
+            mode: cite
+            notes: Marketplace-installed plugins cached under `$GROK_HOME/installed-plugins/` and enabled via `$GROK_HOME/config.toml` `[plugins]` or `$GROK_HOME/settings.json`; also reads `$HOME/.claude/plugins/installed_plugins.json` and `known_marketplaces.json`.
+symlinks:
+  follows_directory_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-skills-discovery
+        mode: cite
+        notes: '`walk_for_skill_md` tests `path.is_dir()`, which traverses symlinked directories.'
+      - source_id: grok-build/src-plugins-discovery
+        mode: cite
+        notes: '`scan_plugin_dir` tests `path.is_dir()`, following symlinked plugin directories.'
+      - source_id: grok-build/src-config-global-hooks
+        mode: cite
+        notes: Global hook protection rejects symlinked `$GROK_HOME` or hook source directories via `symlink_metadata`.
+    notes: Discovery walkers follow directory symlinks for skills and plugins, while sandbox write-deny guards reject symlinked `$GROK_HOME` and global hook directories.
+  follows_file_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-skills-discovery
+        mode: cite
+        notes: Skill file checks use `is_file()`, following file symlinks.
+      - source_id: grok-build/src-config-global-hooks
+        mode: cite
+        notes: Policy and protected global hook slots inspect `symlink_metadata` and reject symlinks.
+    notes: Regular `SKILL.md` and config files follow symlinks, whereas protected policy and global hook sources reject them.
+  tolerates_readonly_store_paths:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: Read-only `$GROK_HOME` mode documents silent skip of session writes and update checks.
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Sandbox read-only roots allow reading immutable directories without failing discovery.
+    notes: Explicitly supported for read-only `$GROK_HOME` in headless runs; arbitrary read-only `/nix/store` plugin/skill targets have not been live-tested.
+  resolves_realpath_in_logs:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-agents-md-tracker
+        mode: cite
+        notes: Canonicalizes tracked `AGENTS.md` paths with `dunce::canonicalize`.
+      - source_id: grok-build/src-skills-discovery
+        mode: cite
+        notes: Canonicalizes discovered skill paths with `dunce::canonicalize`.
+      - source_id: grok-build/src-plugins-discovery
+        mode: cite
+        notes: Canonicalizes discovered plugin roots with `dunce::canonicalize`.
+    notes: Discovery trackers canonicalize paths via `dunce::canonicalize`; whether every OTel log attribute emits the canonical path is not exhaustively verified.

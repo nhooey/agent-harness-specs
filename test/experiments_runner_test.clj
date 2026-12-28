@@ -15,11 +15,14 @@
                   "ANTHROPIC_API_KEY" "sk-secret"
                   "OTEL_EXPORTER_OTLP_ENDPOINT" "http://127.0.0.1:4318"
                   "AGY_SESSION_ID" "host-session"
-                  "OPENCODE_SERVER" "http://127.0.0.1:4096"}
+                  "OPENCODE_SERVER" "http://127.0.0.1:4096"
+                  "GROK_HOME" "/tmp/host-grok"
+                  "XAI_API_KEY" "xai-secret"}
         env (cli/build-clean-env host-env "/tmp/ahs-exp-123" "antigravity-cli")]
     (is (= "/tmp/ahs-exp-123/home" (get env "HOME")))
     (is (= "/tmp/ahs-exp-123/cache" (get env "XDG_CACHE_HOME")))
     (is (= "/tmp/ahs-exp-123/codex" (get env "CODEX_HOME")))
+    (is (= "/tmp/ahs-exp-123/grok" (get env "GROK_HOME")))
     (is (= "/tmp/ahs-exp-123/tmp" (get env "TMPDIR")))
     (is (= "1" (get env "AGY_RAW")))
     (is (nil? (get env "TMUX")))
@@ -28,7 +31,8 @@
     (is (nil? (get env "ANTHROPIC_API_KEY")))
     (is (nil? (get env "OTEL_EXPORTER_OTLP_ENDPOINT")))
     (is (nil? (get env "AGY_SESSION_ID")))
-    (is (nil? (get env "OPENCODE_SERVER")))))
+    (is (nil? (get env "OPENCODE_SERVER")))
+    (is (nil? (get env "XAI_API_KEY")))))
 
 (deftest harness-launch-and-probe-command-test
   (is (= ["agy-unwrapped" "--no-server" "--version"]
@@ -37,6 +41,8 @@
          (cli/harness-launch-command "opencode" "opencode" ["run"])))
   (is (= ["codex" "--no-daemon" "--no-alt-screen" "--dangerously-bypass-hook-trust"]
          (cli/harness-launch-command "codex" "codex" [])))
+  (is (= ["grok" "--no-auto-update" "--version"]
+         (cli/harness-launch-command "grok-build" "grok" ["--version"])))
   (is (= ["claude" "--ax-screen-reader"]
          (cli/harness-launch-command "claude-code" "claude" [])))
   (is (= ["claude" "plugin" "validate" "/tmp/work" "--json"]

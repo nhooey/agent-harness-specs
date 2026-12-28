@@ -97,7 +97,25 @@
     (is (not (:ok? (schemas/validate :ahs/ReleaseRange {}))))
     (is (:ok? (schemas/validate :ahs/ReleaseRange {"since" "1.0.0"})))
     (is (:ok? (schemas/validate :ahs/NonEmptyStrings ["a" "b"])))
-    (is (not (:ok? (schemas/validate :ahs/NonEmptyStrings ["a" "a"]))))))
+    (is (not (:ok? (schemas/validate :ahs/NonEmptyStrings ["a" "a"])))))
+
+  (testing "grok-build source_id namespace and nullable verified_local_version"
+    (is (:ok? (schemas/validate :ahs/SourceId "grok-build/docs-hooks")))
+    (is (:ok? (schemas/validate :ahs/HarnessMeta
+                                {"schema_version" 1
+                                 "harness" "grok-build"
+                                 "display_name" "Grok Build"
+                                 "vendor" "xAI"
+                                 "binary" "grok"
+                                 "verified_local_version" nil
+                                 "verified_docs_version" "1.0.45"
+                                 "verified_at" "2026-12-28"
+                                 "version_source_ids" ["grok-build/src-version"]
+                                 "architecture" {"runtime" "Rust CLI"
+                                                 "summary" "Terminal coding agent."}
+                                 "nav_links" [{"label" "xai-org/grok-build"
+                                               "url" "https://github.com/xai-org/grok-build"
+                                               "kind" "source_code"}]})))))
 
 (defn- collect-refs
   [node]

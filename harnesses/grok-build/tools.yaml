@@ -1,0 +1,298 @@
+schema_version: 1
+harness: grok-build
+mcp_naming:
+  pattern: <server>__<tool>
+  verification_status: verified
+  citations:
+    - source_id: grok-build/docs-mcp
+      mode: cite
+      notes: Tool Naming section; MCP catalog keys use `<server>__<tool>` (up to 256 characters, no `mcp__` prefix) and are invoked via `search_tool` and `use_tool`.
+    - source_id: grok-build/docs-hooks
+      mode: cite
+      notes: Key Fields section; hooks match resolved `<server>__<tool>` names rather than the `use_tool` dispatcher.
+  notes: Permission rules accept both `MCPTool(<server>__<tool>)` and Claude-compatible `mcp__<server>__<tool>` syntax.
+tools:
+  tool.shell:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`bash_tool_config` renames `grok_build::BashTool` (`run_terminal_cmd`) to `run_terminal_command`.'
+      - source_id: grok-build/src-tool-bash
+        mode: cite
+        notes: '`BashToolInput` fields (`command`, `timeout`, `description`, `is_background`, `block_until_ms`).'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Bash` matcher alias resolves to `run_terminal_command`.'
+    mappings:
+      - native_name: run_terminal_command
+        argument_paths:
+          command: command
+          timeout: timeout
+        stability: stable
+        notes: Internal tool ID is `run_terminal_cmd` (used by `--tools` / `--disallowed-tools`); `block_until_ms` (default 30,000 ms) and `is_background` control backgrounding, and `timeout` defaults to 120,000 ms for foreground commands.
+  tool.file_read:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-read-file
+        mode: cite
+        notes: '`ReadFileInput` fields (`target_file`, `offset`, `limit`, `pages`, `format`).'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Read` matcher alias maps to `read_file` and `hashline_read`.'
+    mappings:
+      - native_name: read_file
+        argument_paths:
+          path: target_file
+          start_line: offset
+          end_line: limit
+        stability: stable
+        notes: '`limit` is a line count rather than an end line number; reads PDF, PPTX, notebooks, and images, and returns `SKILL.md` and `AGENTS.md`/`CLAUDE.md` whole under the 25,000-token cap.'
+  tool.file_write:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-search-replace
+        mode: cite
+        notes: '`SearchReplaceInput` creates new files when `old_string` is empty; `empty_old_string_does_not_override` optionally guards non-empty files.'
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`default_grok_build_toolset` uses `search_replace`; `workspace_grok_build_toolset` and `grok_computer_toolset` also include `write` (`OpenCodeWriteTool`).'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Write` matcher alias maps to `write`, `search_replace`, and `hashline_edit`.'
+    mappings:
+      - native_name: search_replace
+        argument_paths:
+          path: file_path
+          content: new_string
+        synthetic_predicate:
+          argument: old_string
+          match: '""'
+        stability: stable
+        notes: Default `grok-build` toolset creates and overwrites files by passing an empty `old_string` to `search_replace`.
+  tool.file_edit:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-search-replace
+        mode: cite
+        notes: '`SearchReplaceInput` fields (`file_path`, `old_string`, `new_string`, `replace_all`).'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Edit`, `MultiEdit`, and `NotebookEdit` matcher aliases map to `search_replace` and `hashline_edit`.'
+    mappings:
+      - native_name: search_replace
+        argument_paths:
+          path: file_path
+          old_text: old_string
+          new_text: new_string
+        stability: stable
+        notes: Also accepts `replace_all` (default `false`); alternative presets expose `hashline_edit` or `apply_patch`.
+  tool.file_search:
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-tool-list-dir
+        mode: cite
+        notes: '`ListDirInput` accepts `target_directory` for budgeted BFS directory listing.'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Glob` matcher alias maps to `list_dir`.'
+    mappings:
+      - native_name: list_dir
+        argument_paths:
+          root: target_directory
+        stability: stable
+        notes: No dedicated path-glob tool in the default toolset; recursive filename searches use `list_dir`, `grep` with `glob`, or `run_terminal_command`.
+  tool.content_search:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-grep
+        mode: cite
+        notes: '`GrepSearchInput` fields (`pattern`, `path`, `glob`, `type`, `-A`, `-B`, `-C`, `-i`, `head_limit`, `multiline`).'
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Grep` matcher alias maps to `grep` and `hashline_grep`.'
+    mappings:
+      - native_name: grep
+        argument_paths:
+          pattern: pattern
+          root: path
+          glob: glob
+        stability: stable
+        notes: Wraps ripgrep (`rg`).
+  tool.web_fetch:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-web-fetch
+        mode: cite
+        notes: '`WebFetchInput` takes `url`; converts HTML to markdown via `htmd` with SSRF protection.'
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`--disable-web-search` disables both web search and web fetch.'
+    mappings:
+      - native_name: web_fetch
+        argument_paths:
+          url: url
+        stability: stable
+        notes: Client-side fetcher with SSRF fail-closed defaults (`[toolset.web_fetch] allow_local = false`), optional `allowed_domains`, and optional `proxy_endpoint`.
+  tool.web_search:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-web-search
+        mode: cite
+        notes: '`WebSearchInput` takes `query` and optional `allowed_domains`.'
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`streaming-messages-json` documents inline backend `web_search` and client-side fallback.'
+    mappings:
+      - native_name: web_search
+        argument_paths:
+          query: query
+        stability: stable
+        notes: Supports both server-side backend web search and client-side Responses API fallback; `[toolset.web_search]` `allowed_domains`/`excluded_domains` overrides model-supplied domains.
+  tool.mcp:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-use-tool
+        mode: cite
+        notes: '`UseToolInput` dispatches inline (`tool_name`, `tool_input`), arguments-file (`tool_name`, `tool_input_file`), or invocation-file (`file`) calls.'
+      - source_id: grok-build/docs-mcp
+        mode: cite
+        notes: Tool Discovery and File-backed MCP arguments sections; `search_tool` discovers schemas and `use_tool` invokes `<server>__<tool>` targets.
+    mappings:
+      - native_name: use_tool
+        argument_paths:
+          tool_name: tool_name
+          pattern_template: <server>__<tool>
+        stability: stable
+        notes: Model discovers MCP tools via `search_tool` and invokes them through `use_tool`; hooks match the resolved `<server>__<tool>` target name rather than `use_tool`.
+  tool.skill:
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-claude-alias
+        mode: cite
+        notes: '`Skill` allowlist entry maps to `ToolKind::Read` because `grok-build` reads `SKILL.md` directly.'
+      - source_id: grok-build/src-tool-read-file
+        mode: cite
+        notes: '`is_skill_markdown` returns `SKILL.md` and markdown files under `skills/` whole under the 25,000-token cap.'
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Using Skills section; explicit `/<skill>` slash commands inline the body directly, while automatic activation reads `SKILL.md`.
+    mappings:
+      - native_name: read_file
+        argument_paths:
+          skill_path: target_file
+        synthetic_predicate:
+          argument: target_file
+          match: '*SKILL.md*'
+        stability: stable
+    notes: No dedicated `Skill` tool in the default `grok-build` toolset; automatic loads appear as whole `read_file` calls on `SKILL.md`, and manual `/<skill>` invocations expand without a tool call.
+  tool.subagent:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`task_tool_config` renames `task` to `spawn_subagent` and `run_in_background` to `background`.'
+      - source_id: grok-build/src-tool-task-types
+        mode: cite
+        notes: '`TaskToolInput` fields (`prompt`, `description`, `subagent_type`, `run_in_background`, `isolation`, `resume_from`, `cwd`).'
+      - source_id: grok-build/docs-subagents
+        mode: cite
+        notes: Spawning Subagents, Isolation (Worktree Mode), Depth Limits (max depth 1), and Sending messages to subagents sections.
+      - source_id: grok-build/src-tool-send-subagent
+        mode: cite
+        notes: '`SEND_SUBAGENT_MESSAGE_TOOL_NAME` (`send_subagent_message`) with `steer`, `queue`, and `interject` delivery.'
+    mappings:
+      - native_name: spawn_subagent
+        argument_paths:
+          role: description
+          agent_type: subagent_type
+          prompt: prompt
+        stability: stable
+        notes: Internal tool ID is `task`; supports `background` (default `true`), `isolation` (`none` or `worktree`), `resume_from`, and `cwd`; max nesting depth is 1; hooks also match `Agent` and `Task`.
+      - native_name: send_subagent_message
+        stability: experimental
+        feature_flag: active_agent_messages
+        notes: Off by default (`[features] active_agent_messages` or `GROK_ACTIVE_AGENT_MESSAGES`); supports `delivery` values `steer`, `queue`, and `interject`.
+  tool.user_prompt:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-ask-user
+        mode: cite
+        notes: '`AskUserQuestionInput` carries `questions[]` with `question` and `options[]`; blocks over ACP `ext_method`.'
+    mappings:
+      - native_name: ask_user_question
+        argument_paths:
+          question: questions[].question
+          options: questions[].options
+        stability: stable
+        notes: Default response wait timeout is 1,800 seconds (`[toolset.ask_user_question]`).
+  tool.todo:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-tool-todo
+        mode: cite
+        notes: '`TodoWriteInput` accepts `todos[]` and optional `merge` (default `true`).'
+    mappings:
+      - native_name: todo_write
+        argument_paths:
+          todos: todos
+        stability: stable
+        notes: 'Merges updates by item `id` when `merge: true` or replaces the full list when `merge: false`.'
+native_only_tools:
+  lsp:
+    description: Code intelligence over configured language servers (`goToDefinition`, `findReferences`, `hover`, `goToImplementation`, `documentSymbol`, `workspaceSymbol`).
+    verification_status: verified
+    feature_flag: lsp_tools
+    citations:
+      - source_id: grok-build/src-tool-lsp
+        mode: cite
+        notes: '`LspTool` registered under `grok_build` namespace and enabled via `[features] lsp_tools`.'
+  search_tool:
+    description: Discovers available MCP integration tools and their input schemas across connected MCP servers.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-mcp
+        mode: cite
+        notes: Tool Discovery section; pairs with `use_tool`.
+  get_command_or_subagent_output:
+    description: Retrieves output or status of a background shell command or subagent (`wait_commands_or_subagents` and `kill_command_or_subagent` are companions).
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`task_output_tool_config`, `wait_tasks_tool_config`, and `kill_task_tool_config`.'
+  workflow:
+    description: Runs host-managed background Rhai workflows discovered from `.grok/workflows/` and `$GROK_HOME/workflows/`.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`grok_build_core_toolset_with` registers `WorkflowTool`.'
+  scheduler_create:
+    description: Schedules interval or one-shot wakeups inside a session (companions `scheduler_delete` and `scheduler_list`).
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`grok_build_core_toolset_with` registers `SchedulerCreateTool`, `SchedulerDeleteTool`, and `SchedulerListTool`.'
+  monitor:
+    description: Watches a streaming shell command and surfaces matching lines as background events.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`grok_build_core_toolset_with` registers `MonitorTool`.'
+  enter_plan_mode:
+    description: Enters interactive plan mode (paired with `exit_plan_mode`).
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`workspace_grok_build_toolset` registers `EnterPlanModeTool` and `ExitPlanModeTool`.'
+  memory_search:
+    description: Searches cross-session memory records (paired with `memory_get` when `[memory] enabled = true`).
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-agent-config
+        mode: cite
+        notes: '`workspace_grok_build_toolset` registers `MemorySearchImpl` and `MemoryGetImpl`.'

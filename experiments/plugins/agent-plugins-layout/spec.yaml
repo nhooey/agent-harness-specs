@@ -8,11 +8,13 @@ harnesses:
   - antigravity-cli
   - claude-code
   - codex
+  - grok-build
   - opencode
 canary_targets:
   - harnesses/antigravity-cli/plugins.yaml#packaging.packaging.agent_plugins_standard
   - harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard
   - harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard
+  - harnesses/grok-build/plugins.yaml#packaging.packaging.agent_plugins_standard
   - harnesses/opencode/plugins.yaml#packaging.packaging.agent_plugins_standard
 witness_id: shared/exp-agent-plugins-layout
 fixtures:
@@ -30,6 +32,10 @@ probes:
     capture_format: json
   codex:
     args: [plugin, --help]
+    artifact: validate_output
+    capture_format: text
+  grok-build:
+    args: [plugin, validate, $WORK_DIR]
     artifact: validate_output
     capture_format: text
   opencode:
