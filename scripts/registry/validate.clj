@@ -43,7 +43,7 @@
 
 (defn evaluate-citena-report
   "Pure evaluation of `citena verify --strict --public-only --graph-only --format json` output.
-  Requires exit code 0, `passed?: true`, `exit_code: 0`, zero top-level errors,
+  Requires exit code 0, `passed: true`, `exit_code: 0`, zero top-level errors,
   zero failures, zero error/warning policy findings, zero unused witnesses, and zero watch gaps."
   [exit-code report]
   (if-not (map? report)
@@ -57,7 +57,7 @@
           watch-gaps (vec (concat (get report "watch_gaps")
                                   (get-in report ["drift" "watch_gaps"])))
           report-exit (get report "exit_code")
-          passed? (true? (get report "passed?"))
+          passed? (true? (get report "passed"))
           reasons (cond-> []
                     (not (zero? exit-code))
                     (conj (str "citena verify exited " exit-code))
@@ -66,7 +66,7 @@
                     (conj (str "citena verify reported exit_code: " report-exit))
 
                     (not passed?)
-                    (conj "citena verify reported passed?: false")
+                    (conj "citena verify reported passed: false")
 
                     has-errors?
                     (conj "citena verify reported top-level errors")
@@ -172,7 +172,7 @@
           (fail! (str rel ": YAML anchors, aliases, and merge keys are forbidden (" (string/trim out) " found)")))))))
 
 (defn- validate-documents!
-  [root citena-schemas work-dir registry-files docs]
+  [root citena-schemas registry-files docs]
   (step! "Malli schema validation (canonical, harness, experiment specs) + external citena schemas")
   (doseq [rel registry-files]
     (let [target (schemas/schema-key-for-path rel)]
@@ -181,13 +181,10 @@
         (fail! (str "no schema pairing for " rel))
 
         (= target :external/citena-config)
-        (when-let [policy-doc (get-in docs [rel "policy"])]
-          (let [policy-path (str (fs/path work-dir "citena-policy.json"))]
-            (spit policy-path (json/generate-string policy-doc))
-            (run-cmd! {:dir root}
-                      "check-jsonschema" "--quiet" "--schemafile"
-                      (str (fs/path citena-schemas "policy.schema.json"))
-                      policy-path)))
+        (run-cmd! {:dir root}
+                  "check-jsonschema" "--quiet" "--schemafile"
+                  (str (fs/path citena-schemas "config.schema.json"))
+                  rel)
 
         (= target :external/sources)
         (run-cmd! {:dir root}
@@ -248,7 +245,7 @@
       (fail! (str (count errs) " referential integrity error(s)")))))
 
 (defn- validate-citena!
-  [root citations-path ledgers]
+  [root citena-schemas work-dir citations-path ledgers]
   (when (fs/regular-file? (fs/path root "citena" "sources.yaml"))
     (step! "citena verify (offline, clockless, strict, public-only, graph-only)")
     (let [args (cond-> ["citena" "verify" "--strict" "--public-only" "--graph-only" "--format" "json"
@@ -261,6 +258,13 @@
                      (json/parse-string out)
                      (catch Exception _ nil)))
           eval-res (evaluate-citena-report exit report)]
+      (when (map? report)
+        (let [report-path (str (fs/path work-dir "verify-report.json"))]
+          (spit report-path out)
+          (run-cmd! {:dir root}
+                    "check-jsonschema" "--quiet" "--schemafile"
+                    (str (fs/path citena-schemas "verify-report.schema.json"))
+                    report-path)))
       (when-not (:ok? eval-res)
         (binding [*out* *err*]
           (when (seq out) (println out))
@@ -293,10 +297,10 @@
               (let [docs (into (sorted-map)
                                (map (fn [rel] [rel (parse-yaml-1-2! root rel)]))
                                registry-files)]
-                (validate-documents! root citena-schemas work-dir registry-files docs)
+                (validate-documents! root citena-schemas registry-files docs)
                 (let [citations-path (validate-citations! root citena-schemas work-dir harness-leaves harness-metas docs)]
                   (validate-refs! docs)
-                  (validate-citena! root citations-path ledgers)))
+                  (validate-citena! root citena-schemas work-dir citations-path ledgers)))
               (step! "registry valid"))))
         (finally
           (fs/delete-tree work-dir))))))

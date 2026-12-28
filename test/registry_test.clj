@@ -567,9 +567,10 @@
   (testing "clean exit 0 graph-only report passes"
     (let [res (validate/evaluate-citena-report
                0
-               {"passed?" true
-                "strict?" true
-                "drift_skipped?" true
+               {"schema_version" 1
+                "passed" true
+                "strict" true
+                "drift_skipped" true
                 "exit_code" 0
                 "failures" []
                 "policy_findings" []
@@ -577,7 +578,7 @@
                 "drift" {"summary" {"total" 0 "watch_gaps" 0}
                          "results" []
                          "watch_gaps" []}
-                "synth" {"fresh?" true "results" [] "outputs" {} "summary" {"total" 0}}
+                "synth" {"fresh" true "results" [] "outputs" {} "summary" {"total" 0}}
                 "ledgers" []})]
       (is (:ok? res))
       (is (= 0 (:unused res)))
@@ -586,11 +587,12 @@
   (testing "non-zero exit or unused witnesses are rejected"
     (let [res (validate/evaluate-citena-report
                1
-               {"passed?" false
-                "strict?" true
-                "drift_skipped?" true
+               {"schema_version" 1
+                "passed" false
+                "strict" true
+                "drift_skipped" true
                 "exit_code" 1
-                "failures" ["unused-witnesses"]
+                "failures" ["unused_witnesses"]
                 "policy_findings" [{"code" "policy/unused-witness"
                                     "severity" "error"
                                     "message" "Unused witness for source shared/orphan"
@@ -614,9 +616,10 @@
   (testing "policy finding errors are rejected even if failures list is empty"
     (let [res (validate/evaluate-citena-report
                1
-               {"passed?" false
-                "strict?" true
-                "drift_skipped?" true
+               {"schema_version" 1
+                "passed" false
+                "strict" true
+                "drift_skipped" true
                 "exit_code" 1
                 "failures" []
                 "policy_findings" [{"code" "policy/non-public-witness"
@@ -633,11 +636,12 @@
   (testing "watch gaps are rejected"
     (let [res (validate/evaluate-citena-report
                1
-               {"passed?" false
-                "strict?" true
-                "drift_skipped?" true
+               {"schema_version" 1
+                "passed" false
+                "strict" true
+                "drift_skipped" true
                 "exit_code" 1
-                "failures" ["watch-gaps"]
+                "failures" ["watch_gaps"]
                 "policy_findings" []
                 "drift" {"summary" {"total" 0 "watch_gaps" 1}
                          "results" []

@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798469553,
-        "narHash": "sha256-CpefhhLi2J4ae0keawFDNjhwAIL4Xn8b3VM7/a+MtAs=",
+        "lastModified": 1798473613,
+        "narHash": "sha256-DYBarYxt8oc5eMn5XfRWxGwgK6dVgcw8WnBAnjWWdIg=",
         "ref": "refs/heads/master",
-        "rev": "d2338a7a8a8a4b3d4de17da1535b34ef83f3ed89",
-        "revCount": 77,
+        "rev": "1ffc9127c5d6bb3d77dd2f577ee7c688a2169fdd",
+        "revCount": 81,
         "type": "git",
         "url": "ssh://git@github.com/nhooey/citena"
       },
