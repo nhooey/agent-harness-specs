@@ -1,0 +1,159 @@
+{ inputs, ... }:
+{
+  imports = [
+    inputs.devshell.flakeModule
+    inputs.treefmt-nix.flakeModule
+  ];
+
+  perSystem =
+    {
+      inputs',
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      citena = inputs'.citena.packages.citena;
+      citenaSchemas = inputs'.citena.packages.schemas;
+      plans = inputs'.declarative-plans.packages.plans;
+      sentencePerLine = inputs'.document-skills.packages.markdown-sentence-per-line;
+
+      malliClasspath = import ../nix/malli-classpath.nix { inherit lib pkgs; };
+
+      sentencePerLineCheck = pkgs.writeShellApplication {
+        name = "check-sentence-per-line";
+        runtimeInputs = [
+          pkgs.babashka
+          sentencePerLine
+        ];
+        text = ''exec bb "${../scripts/check_sentence_per_line.clj}" "$@"'';
+      };
+
+      validationTools = [
+        citena
+        pkgs.babashka
+        pkgs.check-jsonschema
+        pkgs.yamllint
+        pkgs.yq-go
+      ];
+
+      src = lib.fileset.toSource {
+        root = ../.;
+        fileset = lib.fileset.difference ../. (
+          lib.fileset.unions [
+            ../dev
+            ../flake.nix
+            ../flake.lock
+            ../nix
+          ]
+        );
+      };
+
+      srcClasspath = "${src}:${src}/scripts:${src}/experiments/runner:${src}/test:${malliClasspath}";
+    in
+    {
+      checks = {
+        registry = pkgs.runCommand "agent-harness-specs-registry" {
+          inherit src;
+          nativeBuildInputs = validationTools;
+          CITENA_SCHEMAS = citenaSchemas;
+          BABASHKA_CLASSPATH = srcClasspath;
+        } ''bb -m registry.validate "$src" && touch "$out"'';
+
+        tests = pkgs.runCommand "agent-harness-specs-tests" {
+          inherit src;
+          nativeBuildInputs = [ pkgs.babashka ];
+          BABASHKA_CLASSPATH = srcClasspath;
+        } ''bb -m registry-test && bb -m experiments-runner-test && touch "$out"'';
+
+        plans = pkgs.runCommand "agent-harness-specs-plans" {
+          inherit src;
+          nativeBuildInputs = [ plans ];
+        } ''plans -C "$src" check --strict && touch "$out"'';
+      };
+
+      devshells.default = {
+        devshell = {
+          name = "agent-harness-specs";
+          motd = ''
+            {bold}{14}agent-harness-specs{reset}: run {bold}menu{reset} to list commands.
+          '';
+        };
+
+        env = [
+          {
+            name = "BABASHKA_CLASSPATH";
+            eval = ''"$PRJ_ROOT:$PRJ_ROOT/scripts:$PRJ_ROOT/experiments/runner:$PRJ_ROOT/test:${malliClasspath}"'';
+          }
+          {
+            name = "CITENA_SCHEMAS";
+            value = "${citenaSchemas}";
+          }
+        ];
+
+        packages = validationTools ++ [
+          plans
+          sentencePerLine
+          pkgs.bashInteractive
+          pkgs.rumdl
+          pkgs.sqlite
+          pkgs.tmux
+        ];
+
+        commands = [
+          # maintenance
+          {
+            category = "maintenance";
+            name = "update-flake";
+            help = "Update root and dev/ flake.lock inputs";
+            command = "exec sh -c 'nix flake update && nix flake update --flake ./dev'";
+          }
+
+          # validation
+          {
+            category = "validation";
+            name = "export-schemas";
+            help = "Export offline Draft 2020-12 JSON Schemas from Malli";
+            command = ''exec bb -m export-schemas "$@"'';
+          }
+          {
+            category = "validation";
+            name = "plans-check";
+            help = "Validate the declarative plan graph strictly";
+            command = ''exec plans -C "$PRJ_ROOT" check --strict'';
+          }
+          {
+            category = "validation";
+            name = "run-experiments";
+            help = "Run clean-room harness experiments (--dry-run by default recommended)";
+            command = ''exec bb -m cli --root "$PRJ_ROOT" "$@"'';
+          }
+          {
+            category = "validation";
+            name = "tests";
+            help = "Run Babashka unit tests for Malli schemas, validators, and experiment runner";
+            command = "exec sh -c 'bb -m registry-test && bb -m experiments-runner-test'";
+          }
+          {
+            category = "validation";
+            name = "validate";
+            help = "Run offline registry validation (Malli schemas, yamllint, citations, references, citena verify)";
+            command = ''exec bb -m registry.validate "$PRJ_ROOT"'';
+          }
+        ];
+      };
+
+      treefmt = {
+        projectRootFile = "flake.nix";
+        settings.global.excludes = [ ".envrc" ];
+        programs = {
+          nixfmt.enable = true;
+          rumdl-check.enable = true;
+        };
+        settings.formatter.markdown-sentence-per-line = {
+          command = lib.getExe sentencePerLineCheck;
+          includes = [ "*.md" ];
+        };
+      };
+    };
+}
