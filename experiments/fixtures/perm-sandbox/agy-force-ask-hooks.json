@@ -1,0 +1,15 @@
+{
+  "canary-force-ask": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$TMP_ROOT/force-ask-hook.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

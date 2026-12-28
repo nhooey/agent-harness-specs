@@ -90,6 +90,9 @@ rules:
       - source_id: codex/docs-rules
         mode: cite
         notes: Understand rule fields; `forbidden` blocks without prompting and the most restrictive match wins.
+      - source_id: shared/exp-perm-file-deny-and-force-ask
+        mode: cite
+        notes: 'Codex 0.180.0 `execpolicy check` returned `decision: "forbidden"` with rule justification for matching `prefix_rule`.'
   perm.tool_ask:
     native_syntax: 'prefix_rule(pattern = ["gh", "pr", "view"], decision = "prompt")'
     config_paths:
@@ -112,6 +115,9 @@ rules:
       - source_id: codex/docs-permissions
         mode: cite
         notes: Deny reads with exact paths or globs; profiles are beta and enforced by the OS sandbox.
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: Codex 0.180.0 `codex sandbox -P canary_deny` blocked shell reads of `secret-canary.txt` directly and through a symlink with `Operation not permitted`.
     notes: On Linux, WSL, and Windows, deny-read globs snapshot at process start, so files created later stay readable to that process.
   perm.fs_deny_write:
     native_syntax: '[permissions.<name>.filesystem] "<path>" = "read"'
@@ -166,6 +172,9 @@ sandbox:
       - source_id: codex/cli-sandbox-help
         mode: cite
         notes: '`codex sandbox` runs commands under Seatbelt with `--permission-profile` and macOS `--log-denials`.'
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: Codex 0.180.0 `codex sandbox` enforced macOS Seatbelt filesystem, `.git`, symlink, and network boundaries across `:workspace` and custom `canary_deny` profiles.
     notes: Permission profiles (`:read-only`, `:workspace`, `:danger-full-access`, custom `[permissions.<name>]`) replace `sandbox_mode` when `default_permissions` is set; `codex sandbox` runs ad hoc commands under the same policy.
   sandbox.fs_isolation:
     mechanism: Writable roots limited to the workspace, `/tmp`, `--add-dir`, and `sandbox_workspace_write.writable_roots`, with recursive read-only protection for `.git`, `.agents`, `.codex`, and `.aws`.
@@ -186,6 +195,9 @@ sandbox:
       - source_id: codex/cli-help
         mode: cite
         notes: '`--add-dir`.'
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: Codex 0.180.0 allowed workspace writes while blocking writes outside the workspace (`$HOME`) and inside protected `.git`.
   sandbox.network_isolation:
     mechanism: Command network is off by default in `workspace-write`; `features.network_proxy` routes enabled network through a local proxy enforcing domain allow and deny rules plus a private-address guard.
     modes: [read-only, workspace-write]
@@ -200,6 +212,9 @@ sandbox:
       - source_id: codex/docs-permissions
         mode: cite
         notes: Network permissions; domain rules apply only while the proxy runs.
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: Codex 0.180.0 blocked outbound `curl` to `1.1.1.1` inside sandboxed execution.
     notes: The proxy does not cover hosted `web_search`, apps, MCP servers, browser tools, or Codex service traffic.
   sandbox.per_call_escape_hatch:
     mechanism: '`exec_command` accepts `sandbox_permissions: "require_escalated"` with `justification` and optional `prefix_rule`, which runs unsandboxed after approval.'
@@ -222,9 +237,13 @@ bypass_surfaces:
         mode: cite
         notes: Shell wrappers and compound commands; plain `&&`/`||`/`;`/`|` chains split, while redirection, substitution, variables, globs, and control flow evaluate as one `bash -lc` invocation.
   symlink_traversal:
-    applies: null
-    verification_status: unverified
-    notes: '`allow_symlinked_codex_home` opts macOS writable roots under `$CODEX_HOME` into following symlinks; general sandbox symlink behavior is undocumented.'
+    applies: false
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: Codex 0.180.0 macOS Seatbelt denied reading a denied workspace file through a symlink (`link-to-canary.txt -> secret-canary.txt`) with `Operation not permitted`.
+    notes: Verified blocked by macOS Seatbelt for workspace deny-read rules; Linux and Windows symlink traversal plus `allow_symlinked_codex_home` behavior remain unverified.
   subagent_inheritance:
     applies: false
     verification_status: verified

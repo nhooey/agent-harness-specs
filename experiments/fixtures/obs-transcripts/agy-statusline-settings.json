@@ -1,0 +1,7 @@
+{
+  "colorScheme": "terminal",
+  "trustedWorkspaces": ["$WORK_DIR", "$REAL_WORK_DIR"],
+  "statusLine": {
+    "command": "$TMP_ROOT/capture-statusline.sh"
+  }
+}

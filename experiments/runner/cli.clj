@@ -20,7 +20,8 @@
    {:binaries ["agy-unwrapped" "agy"]
     :extra-env {"AGY_RAW" "1"}
     :base-args ["--no-server"]
-    :version-args ["--version"]}
+    :version-args ["--version"]
+    :seed-agy-onboarding? true}
 
    "claude-code"
    {:binaries ["claude"]
@@ -109,11 +110,17 @@
 (defn plan-workspace-vars
   "Pure placeholder map for clean-room path, argument, and environment expansion."
   ([tmp-root env]
-   (plan-workspace-vars tmp-root env nil))
+   (plan-workspace-vars tmp-root env nil nil))
   ([tmp-root env hook-log-spec]
-   (let [base {"$WORK_DIR" (str tmp-root "/work")
+   (plan-workspace-vars tmp-root env hook-log-spec nil))
+  ([tmp-root env hook-log-spec real-tmp-root]
+   (let [real-root (or real-tmp-root tmp-root)
+         base {"$WORK_DIR" (str tmp-root "/work")
+               "$REAL_WORK_DIR" (str real-root "/work")
                "$TMP_ROOT" (str tmp-root)
+               "$REAL_TMP_ROOT" (str real-root)
                "$HOME" (get env "HOME")
+               "$REAL_HOME" (str real-root "/home")
                "$XDG_CONFIG_HOME" (get env "XDG_CONFIG_HOME")
                "$XDG_DATA_HOME" (get env "XDG_DATA_HOME")
                "$XDG_STATE_HOME" (get env "XDG_STATE_HOME")
@@ -132,13 +139,20 @@
   `OTEL_*`, `AGY_*`, `OPENCODE_*`, `GROK_*`, and `XAI_*` from the parent environment."
   ([host-env tmp-root harness]
    (build-clean-env host-env tmp-root harness nil))
-  ([host-env tmp-root harness {:keys [extra-env hook-log-file llm-env]}]
+  ([host-env tmp-root harness {:keys [extra-env hook-log-file llm-env preserve-tmpdir? system-tmpdir]}]
    (let [profile (get harness-profiles harness)
          kept (into {}
                     (keep (fn [k]
                             (when-let [v (get host-env k)]
                               [k v])))
                     env-allowlist)
+         resolved-host-tmp (or (when-not (string/blank? (get host-env "TMPDIR"))
+                                 (get host-env "TMPDIR"))
+                               (when-not (string/blank? system-tmpdir)
+                                 system-tmpdir))
+         tmpdir (if (and preserve-tmpdir? resolved-host-tmp)
+                  resolved-host-tmp
+                  (str tmp-root "/tmp"))
          isolated {"HOME" (str tmp-root "/home")
                    "XDG_CONFIG_HOME" (str tmp-root "/config")
                    "XDG_DATA_HOME" (str tmp-root "/data")
@@ -146,7 +160,7 @@
                    "XDG_STATE_HOME" (str tmp-root "/state")
                    "CODEX_HOME" (str tmp-root "/codex")
                    "GROK_HOME" (str tmp-root "/grok")
-                   "TMPDIR" (str tmp-root "/tmp")
+                   "TMPDIR" tmpdir
                    "TERM" (or (get kept "TERM") "xterm-256color")
                    "LANG" (or (get kept "LANG") "en_US.UTF-8")}]
      (cond-> (merge kept isolated (:extra-env profile) llm-env extra-env)
@@ -167,13 +181,16 @@
       (into [binary] expanded))))
 
 (defn assemble-observations
-  "Pure observation map builder wiring captured files, stdout/stderr/pane text,
-  exit codes, sqlite rows, and optional `hook_log` events, text, and parsed JSONL."
-  [{:keys [artifact artifact-file captured-files file-panes
-           scrubbed-output scrubbed-stdout scrubbed-stderr scrubbed-pane
-           exit-code sqlite-obs hook-capture]}]
-  (let [base-files (assoc captured-files artifact artifact-file)
+  "Pure observation map builder wiring captured files, glob captures, pane snapshots,
+  stdout/stderr/pane text, exit codes, sqlite rows, and optional `hook_log` events,
+  text, and parsed JSONL."
+  [{:keys [artifact artifact-file captured-files glob-obs file-panes
+           scrubbed-snapshots scrubbed-output scrubbed-stdout scrubbed-stderr
+           scrubbed-pane exit-code sqlite-obs hook-capture]}]
+  (let [base-files (merge captured-files (:files glob-obs) {artifact artifact-file})
         base-panes (merge file-panes
+                          (:panes glob-obs)
+                          scrubbed-snapshots
                           {artifact scrubbed-output
                            "stdout" scrubbed-stdout
                            "stderr" scrubbed-stderr
@@ -200,12 +217,14 @@
       {:src entry
        :dest (str (get vars "$WORK_DIR") "/" rel-dest)
        :obs-key rel-dest
-       :executable? false})
+       :executable? false
+       :template? false})
     (let [raw-dest (get entry "dest")]
       {:src (get entry "src")
        :dest (ledger/resolve-workspace-path raw-dest vars)
        :obs-key raw-dest
-       :executable? (boolean (get entry "executable"))})))
+       :executable? (boolean (get entry "executable"))
+       :template? (boolean (get entry "template"))})))
 
 (defn plan-staging
   "Pure workspace staging planner merging spec-level and probe-level fixtures, symlinks,
@@ -317,14 +336,22 @@
     (let [onboarding (fs/path root "experiments" "fixtures" "claude-onboarding.json")]
       (when (fs/regular-file? onboarding)
         (fs/copy onboarding (fs/path tmp-root "home" ".claude.json") {:replace-existing true}))))
+  (when (get-in harness-profiles [harness :seed-agy-onboarding?])
+    (let [onboarding (fs/path root "experiments" "fixtures" "agy-onboarding.json")
+          dest (fs/path tmp-root "home" ".gemini" "antigravity-cli" "cache" "onboarding.json")]
+      (when (fs/regular-file? onboarding)
+        (fs/create-dirs (fs/parent dest))
+        (fs/copy onboarding dest {:replace-existing true}))))
   (stage-llm-credentials! cred-plan)
   (let [{:keys [fixtures symlinks readonly-paths git-init? cwd]} (plan-staging spec probe-spec vars)]
-    (doseq [{:keys [src dest executable?]} fixtures
+    (doseq [{:keys [src dest executable? template?]} fixtures
             :let [src-path (fs/path root "experiments" "fixtures" src)]]
       (when-not (fs/regular-file? src-path)
         (throw (ex-info (str "Missing fixture file: " src-path) {:src src})))
       (fs/create-dirs (fs/parent dest))
-      (fs/copy src-path dest {:replace-existing true})
+      (if template?
+        (spit dest (ledger/expand-template (slurp (str src-path)) vars))
+        (fs/copy src-path dest {:replace-existing true}))
       (when (or executable? (fs/executable? src-path))
         (proc/shell {:out :string :err :string :continue true} "chmod" "+x" dest)))
     (doseq [{:keys [link target]} symlinks]
@@ -354,17 +381,34 @@
   [s]
   (str "'" (string/replace (str s) "'" "'\\''") "'"))
 
+(defn resolve-glob-matches
+  "Resolves a workspace path or glob pattern (including hidden segments such as `.system_generated`)
+  to sorted regular-file paths."
+  [raw-pattern vars]
+  (let [expanded (ledger/resolve-workspace-path raw-pattern vars)]
+    (if (string/includes? expanded "*")
+      (let [[base rel] (ledger/split-glob-pattern expanded)]
+        (if (fs/directory? base)
+          (->> (fs/glob base rel {:hidden true})
+               (filter fs/regular-file?)
+               (map str)
+               sort
+               vec)
+          []))
+      (if (fs/regular-file? expanded) [expanded] []))))
+
 (defn- execute-tmux-steps!
   [sock env steps vars]
-  (loop [remaining steps]
+  (loop [remaining steps
+         snapshots {}]
     (if (empty? remaining)
-      {:ok? true}
+      {:ok? true :snapshots snapshots}
       (let [step (first remaining)
             action (get step "action")]
         (case action
           "sleep_ms"
           (do (Thread/sleep (long (get step "ms")))
-              (recur (rest remaining)))
+              (recur (rest remaining) snapshots))
 
           "send_keys"
           (let [keys-vec (ledger/expand-probe-args (get step "keys") vars)
@@ -372,28 +416,37 @@
                       (true? (get step "literal")) (conj "-l")
                       true (into keys-vec))]
             (apply proc/shell {:env env :out :string :err :string :continue true} cmd)
-            (recur (rest remaining)))
+            (recur (rest remaining) snapshots))
+
+          "snapshot_pane"
+          (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                          "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+            (recur (rest remaining) (assoc snapshots (get step "name") (or out ""))))
 
           "wait_file"
-          (let [path (ledger/resolve-workspace-path (get step "path") vars)
+          (let [raw-path (get step "path")
                 contains-re (some-> (get step "contains") re-pattern)
                 deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))]
             (let [matched?
                   (loop []
-                    (cond
-                      (and (fs/regular-file? path)
-                           (or (nil? contains-re)
-                               (boolean (re-find contains-re (slurp path)))))
-                      true
+                    (let [matches (resolve-glob-matches raw-path vars)]
+                      (cond
+                        (some (fn [p]
+                                (and (fs/regular-file? p)
+                                     (or (nil? contains-re)
+                                         (boolean (re-find contains-re (slurp p))))))
+                              matches)
+                        true
 
-                      (>= (System/currentTimeMillis) deadline)
-                      false
+                        (>= (System/currentTimeMillis) deadline)
+                        false
 
-                      :else
-                      (do (Thread/sleep 50) (recur))))]
+                        :else
+                        (do (Thread/sleep 100) (recur)))))]
               (if matched?
-                (recur (rest remaining))
-                {:ok? false :reason (str "tmux wait_file timed out for " (get step "path"))})))
+                (recur (rest remaining) snapshots)
+                {:ok? false :snapshots snapshots
+                 :reason (str "tmux wait_file timed out for " raw-path)})))
 
           "wait_pane"
           (let [pat (re-pattern (str (get step "regex")))
@@ -407,13 +460,15 @@
                         (>= (System/currentTimeMillis) deadline) false
                         :else (do (Thread/sleep 100) (recur)))))]
               (if matched?
-                (recur (rest remaining))
-                {:ok? false :reason (str "tmux wait_pane timed out waiting for /" (get step "regex") "/")})))
+                (recur (rest remaining) snapshots)
+                {:ok? false :snapshots snapshots
+                 :reason (str "tmux wait_pane timed out waiting for /" (get step "regex") "/")})))
 
-          {:ok? false :reason (str "unknown tmux step action: " action)})))))
+          {:ok? false :snapshots snapshots
+           :reason (str "unknown tmux step action: " action)})))))
 
 (defn- run-in-isolated-tmux!
-  [tmp-root cwd env cmd-vec timeout-ms tmux-steps vars]
+  [tmp-root cwd env cmd-vec timeout-ms tmux-steps terminate-after-steps? vars]
   (let [sock (str "agent-harness-exp-" (.pid (java.lang.ProcessHandle/current)) "-" (rand-int 100000))
         out-file (str (fs/path tmp-root "probe.out"))
         err-file (str (fs/path tmp-root "probe.err"))
@@ -434,22 +489,40 @@
                   "sh" "-c" shell-cmd)
       (let [step-res (if interactive?
                        (execute-tmux-steps! sock env tmux-steps vars)
-                       {:ok? true})
+                       {:ok? true :snapshots {}})
+            snapshots (or (:snapshots step-res) {})
             deadline (+ (System/currentTimeMillis) timeout-ms)]
-        (if-not (:ok? step-res)
+        (cond
+          (not (:ok? step-res))
           (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
                                           "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
             {:pane (or out "")
+             :snapshots snapshots
              :stdout ""
              :stderr ""
              :timed-out? true
              :timeout-reason (:reason step-res)
              :exit-code nil})
+
+          (and interactive? terminate-after-steps?)
+          (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                          "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+            {:pane (or out "")
+             :snapshots snapshots
+             :stdout ""
+             :stderr ""
+             :timed-out? false
+             :exit-code (if (fs/regular-file? done-file)
+                          (parse-long (string/trim (slurp done-file)))
+                          0)})
+
+          :else
           (loop []
             (if (or (fs/regular-file? done-file) (>= (System/currentTimeMillis) deadline))
               (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
                                               "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
                 {:pane (or out "")
+                 :snapshots snapshots
                  :stdout (if (fs/regular-file? out-file) (slurp out-file) "")
                  :stderr (if (fs/regular-file? err-file) (slurp err-file) "")
                  :timed-out? (not (fs/regular-file? done-file))
@@ -495,6 +568,31 @@
               read-files)]
     (merge staged-map explicit-map)))
 
+(defn- capture-glob-observations!
+  [read-globs vars scrub-roots]
+  (reduce-kv
+   (fn [acc alias raw-glob]
+     (let [matches (resolve-glob-matches raw-glob vars)
+           obs-list (mapv #(read-observed-file! % scrub-roots) matches)
+           rel-paths (mapv #(ledger/scrub-text % scrub-roots) matches)]
+       (if (empty? matches)
+         (-> acc
+             (assoc-in [:files alias] {:exists? false})
+             (assoc-in [:files (str alias "_matches")] {:exists? true :data []}))
+         (let [joined-text (string/join "\n" (keep :text obs-list))
+               combined-data (if (= 1 (count obs-list))
+                               (:data (first obs-list))
+                               (if (every? #(sequential? (:data %)) obs-list)
+                                 (vec (mapcat :data obs-list))
+                                 (mapv :data obs-list)))]
+           (-> acc
+               (assoc-in [:files alias] (cond-> {:exists? true :text joined-text}
+                                          (some? combined-data) (assoc :data combined-data)))
+               (assoc-in [:files (str alias "_matches")] {:exists? true :data rel-paths})
+               (assoc-in [:panes alias] joined-text))))))
+   {:files {} :panes {}}
+   read-globs))
+
 (defn- capture-hook-log!
   [vars scrub-roots]
   (when-let [hook-path (get vars "$HOOK_LOG_FILE")]
@@ -508,9 +606,9 @@
   [sqlite-queries vars]
   (into {}
         (keep (fn [[qid qspec]]
-                (let [db-path (ledger/resolve-workspace-path (get qspec "db") vars)
+                (let [db-path (first (resolve-glob-matches (get qspec "db") vars))
                       sql (get qspec "sql")]
-                  (when (fs/regular-file? db-path)
+                  (when (and db-path (fs/regular-file? db-path))
                     (let [{:keys [exit out]} (proc/shell {:out :string :err :string :continue true}
                                                          "sqlite3" "-json" db-path sql)]
                       (when (zero? exit)
@@ -570,6 +668,14 @@
                                           entry)]
     (write-yaml-1-2! ledger-path merged)))
 
+(defn- detect-system-tmpdir!
+  []
+  (let [{:keys [exit out]} (proc/shell {:out :string :err :string :continue true}
+                                       "getconf" "DARWIN_USER_TEMP_DIR")
+        trimmed (string/trim (or out ""))]
+    (when (and (zero? exit) (not (string/blank? trimmed)))
+      trimmed)))
+
 (defn- run-experiment-for-harness!
   [root opts {:keys [path slug spec]} harness]
   (let [tmp-root (str (fs/create-temp-dir {:prefix "ahs-exp-"}))
@@ -611,21 +717,28 @@
             {:outcome "confirmed" :dry-run? true :executed? false :binary-found? true})
 
           :else
-          (let [base-env (build-clean-env host-env tmp-root harness)
-                vars (plan-workspace-vars tmp-root base-env (get probe-spec "hook_log"))
+          (let [preserve-tmpdir? (true? (get probe-spec "preserve_tmpdir"))
+                system-tmpdir (when preserve-tmpdir? (detect-system-tmpdir!))
+                base-env (build-clean-env host-env tmp-root harness
+                                          {:preserve-tmpdir? preserve-tmpdir?
+                                           :system-tmpdir system-tmpdir})
+                vars (plan-workspace-vars tmp-root base-env (get probe-spec "hook_log") real-tmp-root)
                 cred-plan (plan-llm-credentials harness (get host-env "HOME") host-env tmp-root (:allow-llm? opts))
                 extra-env (ledger/expand-env-map (get probe-spec "env") vars)
                 env (build-clean-env host-env tmp-root harness
                                      {:extra-env extra-env
                                       :hook-log-file (get vars "$HOOK_LOG_FILE")
-                                      :llm-env (:env cred-plan)})
+                                      :llm-env (:env cred-plan)
+                                      :preserve-tmpdir? preserve-tmpdir?
+                                      :system-tmpdir system-tmpdir})
                 {:keys [cwd staged-fixtures]} (stage-clean-room! root tmp-root harness env spec probe-spec vars cred-plan)
                 ver (or (detect-version-isolated! harness binary tmp-root) "0.0.0")
                 pre-res (run-pre-commands! binary (get probe-spec "pre_commands") cwd env vars scrub-roots)
                 artifact (get probe-spec "artifact" "stdout")
                 capture-format (get probe-spec "capture_format" "text")
                 timeout-ms (get probe-spec "timeout_ms" 15000)
-                tmux-steps (get probe-spec "tmux_steps")]
+                tmux-steps (get probe-spec "tmux_steps")
+                terminate-after-steps? (true? (get probe-spec "terminate_after_steps"))]
             (if-not (:ok? pre-res)
               (let [reasons [{"audience" "maintainer" "text" (:reason pre-res)}]
                     entry (build-ledger-entry
@@ -641,8 +754,8 @@
                 (println (str "  [inconclusive] " slug " | " harness " (" ver ") — " (:reason pre-res)))
                 {:outcome "inconclusive" :entry entry})
               (let [cmd (build-probe-command harness binary probe-spec vars)
-                    {:keys [pane stdout stderr timed-out? timeout-reason exit-code]}
-                    (run-in-isolated-tmux! tmp-root cwd env cmd timeout-ms tmux-steps vars)
+                    {:keys [pane snapshots stdout stderr timed-out? timeout-reason exit-code]}
+                    (run-in-isolated-tmux! tmp-root cwd env cmd timeout-ms tmux-steps terminate-after-steps? vars)
                     raw-output (if (not (string/blank? stdout))
                                  stdout
                                  (if (not (string/blank? stderr)) stderr pane))
@@ -650,10 +763,14 @@
                     scrubbed-stdout (ledger/scrub-text stdout scrub-roots)
                     scrubbed-stderr (ledger/scrub-text stderr scrub-roots)
                     scrubbed-pane (ledger/scrub-text pane scrub-roots)
+                    scrubbed-snapshots (into {}
+                                             (map (fn [[k v]] [k (ledger/scrub-text v scrub-roots)]))
+                                             snapshots)
                     parsed-json (when (= capture-format "json")
                                   (try (json/parse-string scrubbed-output)
                                        (catch Exception _ nil)))
                     captured-files (capture-file-observations! staged-fixtures (get probe-spec "read_files") vars scrub-roots)
+                    glob-obs (capture-glob-observations! (get probe-spec "read_globs") vars scrub-roots)
                     hook-capture (capture-hook-log! vars scrub-roots)
                     sqlite-obs (capture-sqlite-observations! (get probe-spec "sqlite_queries") vars)
                     artifact-file (cond-> {:exists? (not (string/blank? scrubbed-output))
@@ -666,7 +783,9 @@
                                   {:artifact artifact
                                    :artifact-file artifact-file
                                    :captured-files captured-files
+                                   :glob-obs glob-obs
                                    :file-panes file-panes
+                                   :scrubbed-snapshots scrubbed-snapshots
                                    :scrubbed-output scrubbed-output
                                    :scrubbed-stdout scrubbed-stdout
                                    :scrubbed-stderr scrubbed-stderr
@@ -687,7 +806,19 @@
 
                                :else
                                (ledger/evaluate-experiment spec harness ver observations))
-                    artifact-hashes (cond-> {artifact (ledger/sha256-utf8 scrubbed-output)}
+                    glob-hashes (into {}
+                                      (keep (fn [[k txt]]
+                                              (when (not (string/blank? txt))
+                                                [k (ledger/sha256-utf8 txt)])))
+                                      (:panes glob-obs))
+                    snap-hashes (into {}
+                                      (keep (fn [[k txt]]
+                                              (when (not (string/blank? txt))
+                                                [k (ledger/sha256-utf8 txt)])))
+                                      scrubbed-snapshots)
+                    artifact-hashes (cond-> (merge {artifact (ledger/sha256-utf8 scrubbed-output)}
+                                                   glob-hashes
+                                                   snap-hashes)
                                       (and hook-capture (not (string/blank? (:scrubbed hook-capture))))
                                       (assoc "hook_log" (ledger/sha256-utf8 (:scrubbed hook-capture))))
                     entry (build-ledger-entry

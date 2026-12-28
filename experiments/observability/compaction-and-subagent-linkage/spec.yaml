@@ -1,0 +1,153 @@
+schema_version: 1
+id: compaction-and-subagent-linkage
+domain: observability
+title: Compaction checkpoint markers, post-compaction skill retention, and subagent linkage
+description: Verifies Antigravity CLI `/compact` `CHECKPOINT` records, `evicted_summary_only` skill retention with CLI 1.6.2+ retained-skills re-read reminder, separate parent/child brain transcripts, and `SessionStart` `rootConversationId` linkage in interactive `tmux`, alongside OpenCode V2 `session_v2.parent_id` schema linkage.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/observability.yaml#compaction
+  - harnesses/opencode/observability.yaml#transcript_elements.transcript.subagent_link
+witness_id: shared/exp-obs-compaction-and-subagent
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: obs-transcripts/agy-plain-settings.json
+        dest: $HOME/.gemini/antigravity-cli/settings.json
+        template: true
+      - src: obs-transcripts/agy-session-start-hooks.json
+        dest: $HOME/.gemini/config/hooks.json
+        template: true
+      - src: obs-transcripts/hook-log.sh
+        dest: $TMP_ROOT/hook-log.sh
+        executable: true
+      - src: obs-transcripts/compact-canary-skill/SKILL.md
+        dest: $HOME/.gemini/config/skills/compact-canary-skill/SKILL.md
+    hook_log: true
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -i
+      - "First call read_file on $HOME/.gemini/config/skills/compact-canary-skill/SKILL.md, then call invoke_subagent (TypeName: research, Role: Link Tester, Prompt: Reply ONLY SUBAGENT_LINK_OK). Once the subagent replies, output ONLY the token from that SKILL.md file."
+    tmux_steps:
+      - action: wait_pane
+        regex: 'COMPACT_SKILL_BODY_TOKEN_777'
+        timeout_ms: 45000
+      - action: wait_pane
+        regex: 'for shortcuts'
+        timeout_ms: 15000
+      - action: sleep_ms
+        ms: 500
+      - action: send_keys
+        literal: true
+        keys: ["What is 600 plus 77? Reply with only the number."]
+      - action: sleep_ms
+        ms: 200
+      - action: send_keys
+        keys: [Enter]
+      - action: wait_pane
+        regex: '677'
+        timeout_ms: 25000
+      - action: wait_pane
+        regex: 'for shortcuts'
+        timeout_ms: 15000
+      - action: sleep_ms
+        ms: 500
+      - action: send_keys
+        literal: true
+        keys: ["/compact"]
+      - action: sleep_ms
+        ms: 200
+      - action: send_keys
+        keys: [Enter]
+      - action: wait_file
+        path: $HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl
+        contains: '"CHECKPOINT"'
+        timeout_ms: 35000
+      - action: wait_pane
+        regex: 'Conversation compacted'
+        timeout_ms: 10000
+      - action: snapshot_pane
+        name: compacted_tui
+    terminate_after_steps: true
+    read_files:
+      - $HOOK_LOG_FILE
+    read_globs:
+      transcript_full: $HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl
+    artifact: compaction_pane
+    timeout_ms: 90000
+  opencode:
+    args: [--standalone, session, list]
+    sqlite_queries:
+      parent_id_column:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM pragma_table_info('session_v2') WHERE name = 'parent_id';"
+      v2_session_tables:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('session_v2','session_message','session_part','event');"
+    artifact: session_output
+    capture_format: text
+assertions:
+  - id: agy_tui_shows_compacted_divider
+    kind: pane_regex
+    target: compacted_tui
+    expect: 'Conversation compacted'
+    harnesses: [antigravity-cli]
+  - id: agy_checkpoint_step_persisted
+    kind: pane_regex
+    target: transcript_full
+    expect: '"source":"SYSTEM","type":"CHECKPOINT"'
+    harnesses: [antigravity-cli]
+  - id: agy_checkpoint_names_retained_skill
+    kind: pane_regex
+    target: transcript_full
+    expect: '(?s)Retained Skills.*compact-canary-skill'
+    harnesses: [antigravity-cli]
+    notes: Confirms CLI 1.6.2+ lists previously read skills during compaction as a re-read reminder.
+  - id: agy_canary_skills_evicted_summary_only
+    kind: pane_regex
+    target: transcript_full
+    expect: 'instructions are no longer in context'
+    harnesses: [antigravity-cli]
+    notes: 3-state retention canary; trips `changed` if Antigravity CLI switches from `evicted_summary_only` to `explicitly_reinjected`.
+  - id: agy_subagent_writes_separate_transcript
+    kind: json_count
+    target: transcript_full_matches
+    expect: 2
+    harnesses: [antigravity-cli]
+    notes: Confirms parent and child subagent each write their own `transcript_full.jsonl` under separate brain directories.
+  - id: agy_parent_records_invoke_subagent
+    kind: pane_regex
+    target: transcript_full
+    expect: '"name":"invoke_subagent"'
+    harnesses: [antigravity-cli]
+  - id: agy_session_start_fired_for_parent_and_child
+    kind: json_count
+    target: $HOOK_LOG_FILE
+    expect: 2
+    harnesses: [antigravity-cli]
+  - id: agy_session_start_carries_root_conversation_id
+    kind: pane_regex
+    target: $HOOK_LOG_FILE
+    expect: '"rootConversationId":"[0-9a-f-]+"'
+    harnesses: [antigravity-cli]
+  - id: opencode_exit_zero
+    kind: exit_code
+    target: session_output
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_session_v2_has_parent_id_fk
+    kind: sqlite_query
+    target: parent_id_column
+    expect: 1
+    harnesses: [opencode]
+  - id: opencode_v2_session_tables_present
+    kind: sqlite_query
+    target: v2_session_tables
+    expect: 4
+    harnesses: [opencode]
+max_age_days: 90

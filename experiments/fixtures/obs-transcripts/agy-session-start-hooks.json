@@ -1,0 +1,10 @@
+{
+  "canary-session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "$TMP_ROOT/hook-log.sh"
+      }
+    ]
+  }
+}

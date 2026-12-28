@@ -1,0 +1,61 @@
+schema_version: 1
+ledger_id: observability/cli-logs-and-statusline
+description: Zero-LLM CLI diagnostic logs and statusLine configuration surfaces
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/observability.yaml#ui.ui.status_line
+    observed_at: "2026-12-28T13:12:18Z"
+    outcome: confirmed
+    artifact_hashes:
+      statusline_pane: sha256:3f2bddc212d4e8201d82aa97c960a99c3ea03486228ba20b2f2f0ad515000445
+      tui_statusline: sha256:ac0da8699502b5d44cb7da2e2fbfd6de63ff3552e26a62e553ce506c03da7aed
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: zero_llm
+      canary_target: harnesses/antigravity-cli/observability.yaml#ui.ui.status_line
+    witness_ids:
+      - shared/exp-obs-cli-logs-and-statusline
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/observability.yaml#telemetry.telemetry.cli_log_file
+    observed_at: "2026-12-28T13:12:21Z"
+    outcome: confirmed
+    artifact_hashes:
+      debug_output: sha256:9d1a7c33f8d28d239e37dc3965e51922cf31f13b4db921a190b1193688f6a6ea
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/observability.yaml#telemetry.telemetry.cli_log_file
+    witness_ids:
+      - shared/exp-obs-cli-logs-and-statusline
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/observability.yaml#ui.ui.status_line
+    observed_at: "2026-12-28T13:12:24Z"
+    outcome: confirmed
+    artifact_hashes:
+      features_output: sha256:d5544db3d02b26c800355f4d601f59d5c65c472a7bea5a4d708bdabfe8675c94
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/observability.yaml#ui.ui.status_line
+    witness_ids:
+      - shared/exp-obs-cli-logs-and-statusline
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/observability.yaml#telemetry.telemetry.cli_log_file
+    observed_at: "2026-12-28T13:12:24Z"
+    outcome: confirmed
+    artifact_hashes:
+      log_output: sha256:edce4241e1196d47e9ca7cd2383b7b4110cb635d3651a9708ace9a4e968904e9
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: zero_llm
+      canary_target: harnesses/opencode/observability.yaml#telemetry.telemetry.cli_log_file
+    witness_ids:
+      - shared/exp-obs-cli-logs-and-statusline
+    max_age_days: 90

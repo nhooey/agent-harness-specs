@@ -1,0 +1,141 @@
+schema_version: 1
+id: cli-logs-and-statusline
+domain: observability
+title: Zero-LLM CLI diagnostic logs and statusLine configuration surfaces
+description: Verifies Antigravity CLI `--log-file` output and `statusLine` JSON stdin schema, Claude Code `--debug-file` diagnostics, Codex `tui_extensions_statusline` stability, and OpenCode structured `$XDG_DATA_HOME/opencode/log/opencode.log` output without invoking any model turn.
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/observability.yaml#ui.ui.status_line
+  - harnesses/claude-code/observability.yaml#telemetry.telemetry.cli_log_file
+  - harnesses/codex/observability.yaml#ui.ui.status_line
+  - harnesses/opencode/observability.yaml#telemetry.telemetry.cli_log_file
+witness_id: shared/exp-obs-cli-logs-and-statusline
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: obs-transcripts/capture-statusline.sh
+        dest: $TMP_ROOT/capture-statusline.sh
+        executable: true
+        template: true
+      - src: obs-transcripts/agy-statusline-settings.json
+        dest: $HOME/.gemini/antigravity-cli/settings.json
+        template: true
+    use_base_args: true
+    args:
+      - --log-file
+      - $TMP_ROOT/agy-cli.log
+    tmux_steps:
+      - action: wait_file
+        path: $TMP_ROOT/statusline-input.json
+        contains: transcript_path
+        timeout_ms: 15000
+      - action: wait_file
+        path: $TMP_ROOT/agy-cli.log
+        contains: 'Language server version:'
+        timeout_ms: 10000
+      - action: snapshot_pane
+        name: tui_statusline
+    terminate_after_steps: true
+    read_files:
+      - $TMP_ROOT/statusline-input.json
+      - $TMP_ROOT/agy-cli.log
+    artifact: statusline_pane
+    timeout_ms: 25000
+  claude-code:
+    args: [--debug-file, $TMP_ROOT/claude-debug.txt, mcp, list]
+    read_files:
+      - $TMP_ROOT/claude-debug.txt
+    artifact: debug_output
+    capture_format: text
+  codex:
+    args: [features, list]
+    artifact: features_output
+    capture_format: text
+  opencode:
+    args: [--standalone, --print-logs, --log-level, info, session, list]
+    read_files:
+      - $XDG_DATA_HOME/opencode/log/opencode.log
+    artifact: log_output
+    capture_format: text
+assertions:
+  - id: agy_statusline_json_written
+    kind: file_exists
+    target: $TMP_ROOT/statusline-input.json
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: agy_statusline_product_field
+    kind: json_path
+    target: $TMP_ROOT/statusline-input.json#product
+    expect: antigravity
+    harnesses: [antigravity-cli]
+  - id: agy_statusline_sandbox_field
+    kind: json_path
+    target: $TMP_ROOT/statusline-input.json#sandbox.enabled
+    expect: false
+    harnesses: [antigravity-cli]
+  - id: agy_statusline_has_transcript_path
+    kind: pane_regex
+    target: $TMP_ROOT/statusline-input.json
+    expect: 'transcript\.jsonl'
+    harnesses: [antigravity-cli]
+  - id: agy_statusline_has_context_window
+    kind: pane_regex
+    target: $TMP_ROOT/statusline-input.json
+    expect: '"context_window":\{'
+    harnesses: [antigravity-cli]
+  - id: agy_cli_log_written
+    kind: file_exists
+    target: $TMP_ROOT/agy-cli.log
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: agy_cli_log_has_version
+    kind: pane_regex
+    target: $TMP_ROOT/agy-cli.log
+    expect: 'Language server version:'
+    harnesses: [antigravity-cli]
+  - id: claude_exit_zero
+    kind: exit_code
+    target: debug_output
+    expect: 0
+    harnesses: [claude-code]
+  - id: claude_debug_file_written
+    kind: file_exists
+    target: $TMP_ROOT/claude-debug.txt
+    expect: true
+    harnesses: [claude-code]
+  - id: claude_debug_file_has_entries
+    kind: pane_regex
+    target: $TMP_ROOT/claude-debug.txt
+    expect: '\[DEBUG\]'
+    harnesses: [claude-code]
+  - id: codex_exit_zero
+    kind: exit_code
+    target: features_output
+    expect: 0
+    harnesses: [codex]
+  - id: codex_statusline_feature_stable
+    kind: pane_regex
+    target: features_output
+    expect: 'tui_extensions_statusline\s+stable\s+true'
+    harnesses: [codex]
+  - id: opencode_exit_zero
+    kind: exit_code
+    target: log_output
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_log_file_written
+    kind: file_exists
+    target: $XDG_DATA_HOME/opencode/log/opencode.log
+    expect: true
+    harnesses: [opencode]
+  - id: opencode_log_has_cli_and_server_roles
+    kind: pane_regex
+    target: $XDG_DATA_HOME/opencode/log/opencode.log
+    expect: '(?s)role=cli.*role=server'
+    harnesses: [opencode]
+max_age_days: 90

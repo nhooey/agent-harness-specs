@@ -1,0 +1,35 @@
+schema_version: 1
+ledger_id: observability/compaction-and-subagent-linkage
+description: Compaction checkpoint markers, post-compaction skill retention, and subagent linkage
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/observability.yaml#compaction
+    observed_at: "2026-12-28T13:15:51Z"
+    outcome: confirmed
+    artifact_hashes:
+      compaction_pane: sha256:072d57c7218c2c947cb2760efc785b12273040250810e334916f752753f6bb57
+      transcript_full: sha256:7a40e4a600cfdf8569078e537db378cf0d13e352068aba4a777ce03297ba03b7
+      compacted_tui: sha256:072d57c7218c2c947cb2760efc785b12273040250810e334916f752753f6bb57
+      hook_log: sha256:58d9b22b4346e0b941b9580ffc88da963c2ae362230472581abf38bc96a5dca0
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/observability.yaml#compaction
+    witness_ids:
+      - shared/exp-obs-compaction-and-subagent
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/observability.yaml#transcript_elements.transcript.subagent_link
+    observed_at: "2026-12-28T13:13:21Z"
+    outcome: confirmed
+    artifact_hashes:
+      session_output: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/observability.yaml#transcript_elements.transcript.subagent_link
+    witness_ids:
+      - shared/exp-obs-compaction-and-subagent
+    max_age_days: 90

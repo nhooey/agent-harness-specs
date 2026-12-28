@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
   - Harness specification registry/permissions-and-sandboxing-goal
@@ -17,7 +17,8 @@ touches:
 
 ## Observed state
 
-Native permission bypass caveats (`permissions.deny` vs. compound shell commands), `PreToolUse` `force_ask` cache bypass, `BypassSandbox`, and Codex sandbox/hook-trust boundaries have no automated `tmux` probes or versioned `results.yaml` ledgers.
+Clean-room probes under `experiments/permissions-sandbox/{os-sandbox-boundaries,file-deny-and-force-ask}/` verify macOS Seatbelt OS sandbox boundaries (workspace write, deny-read, symlink denial, `.git` protection, `~/.ssh` blocking, and network isolation) on `codex` (`0.180.0`) and `antigravity-cli` (`1.6.4`), interactive `tmux` `PreToolUse` `force_ask` overriding `permissions.allow` on `antigravity-cli`, `codex execpolicy check` `forbidden` evaluation, and OpenCode (`2.5.1`) `read` file-deny vs. `shell` bypass behavior.
+Live `single_turn_llm` permission and `sandbox-runtime` `denyRead` probes on `claude-code` remain pending Anthropic API credentials.
 
 ## Desired state
 

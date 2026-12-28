@@ -1,0 +1,253 @@
+schema_version: 1
+id: transcript-persistence-and-omissions
+domain: observability
+title: On-disk transcript persistence, truncation delta, symlink paths, and omission canary
+description: Runs single-turn clean-room sessions with a marker `AGENTS.md` and symlinked read-only skills to verify Antigravity CLI `<skills>`/`<user_rules>` omission canary and `transcript.jsonl` vs. `transcript_full.jsonl` truncation, Codex rollout JSONL persistence, and OpenCode SQLite V2 `instruction_blob` tables.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/observability.yaml#transcript_elements.transcript.skill_catalog
+  - harnesses/codex/observability.yaml#transcript_elements.transcript.skill_catalog
+  - harnesses/opencode/observability.yaml#transcript_elements.transcript.skill_catalog
+witness_id: shared/exp-obs-transcript-persistence
+fixtures:
+  - src: obs-transcripts/AGENTS.md
+    dest: AGENTS.md
+  - src: obs-transcripts/obs-canary-skill/SKILL.md
+    dest: $TMP_ROOT/ro-skills/obs-canary-skill/SKILL.md
+  - src: obs-transcripts/catalog-only-skill/SKILL.md
+    dest: $TMP_ROOT/ro-skills/catalog-only-skill/SKILL.md
+readonly_paths:
+  - $TMP_ROOT/ro-skills
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: obs-transcripts/agy-plain-settings.json
+        dest: $HOME/.gemini/antigravity-cli/settings.json
+        template: true
+    symlinks:
+      - link: $HOME/.gemini/config/skills/obs-canary-skill
+        target: $TMP_ROOT/ro-skills/obs-canary-skill
+      - link: $HOME/.gemini/config/skills/catalog-only-skill
+        target: $TMP_ROOT/ro-skills/catalog-only-skill
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --log-file
+      - $TMP_ROOT/agy-obs.log
+      - --model
+      - Gemini Helium (Low)
+      - --output-format
+      - json
+      - --print
+      - "RULE_PING. Also use read_file on $HOME/.gemini/config/skills/obs-canary-skill/SKILL.md and include SKILL_BODY_CANARY_OMEGA_99 in your reply."
+    read_files:
+      - $TMP_ROOT/agy-obs.log
+    read_globs:
+      transcript_compact: $HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl
+      transcript_full: $HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl
+    sqlite_queries:
+      conv_db_tables:
+        db: $HOME/.gemini/antigravity-cli/conversations/*.db
+        sql: "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('steps','parent_references','trajectory_meta');"
+    artifact: print_output
+    capture_format: json
+    timeout_ms: 45000
+  codex:
+    symlinks:
+      - link: .agents/skills/catalog-only-skill
+        target: $TMP_ROOT/ro-skills/catalog-only-skill
+    args: [exec, --json, --sandbox, read-only, --skip-git-repo-check, RULE_PING]
+    read_globs:
+      rollout: $CODEX_HOME/sessions/*/*/*/rollout-*.jsonl
+    artifact: exec_output
+    capture_format: text
+    timeout_ms: 45000
+  opencode:
+    symlinks:
+      - link: .agents/skills/catalog-only-skill
+        target: $TMP_ROOT/ro-skills/catalog-only-skill
+    args: [--standalone, run, -m, opencode/nemotron-3.5-lightning-free, RULE_PING]
+    sqlite_queries:
+      v2_tables:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('session_v2','session_message','session_part','instruction_blob','instruction_state');"
+      v1_tables:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('session','message','part');"
+      rules_blob:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM instruction_blob WHERE instr(value, 'RULES_CANARY_ZETA_77') > 0 AND length(hash) = 64;"
+      catalog_blob:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM instruction_blob WHERE instr(value, 'catalog-only-skill') > 0 AND instr(value, 'UNREAD_CATALOG_CANARY_DELTA_33') > 0 AND length(hash) = 64;"
+      catalog_no_paths:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM instruction_blob WHERE instr(value, 'catalog-only-skill') > 0 AND (instr(value, 'ro-skills') > 0 OR instr(value, '.agents/skills') > 0);"
+      state_keys:
+        db: $XDG_DATA_HOME/opencode/opencode.db
+        sql: "SELECT count(*) FROM instruction_state WHERE instr(initial_values, 'core/skill-guidance') > 0 AND instr(initial_values, 'core/instructions') > 0;"
+    artifact: run_output
+    capture_format: text
+    timeout_ms: 45000
+assertions:
+  - id: agy_exit_zero
+    kind: exit_code
+    target: print_output
+    expect: 0
+    harnesses: [antigravity-cli]
+  - id: agy_print_status_success
+    kind: json_path
+    target: print_output#status
+    expect: SUCCESS
+    harnesses: [antigravity-cli]
+  - id: agy_obeyed_active_rules_file
+    kind: pane_regex
+    target: print_output
+    expect: 'RULE_ACK_OK_77'
+    harnesses: [antigravity-cli]
+    notes: Proves `AGENTS.md` was actively injected into `<user_rules>` during the turn.
+  - id: agy_compact_transcript_exists
+    kind: file_exists
+    target: transcript_compact
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: agy_full_transcript_exists
+    kind: file_exists
+    target: transcript_full
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: agy_canary_rules_still_omitted
+    kind: pane_not_regex
+    target: transcript_full
+    expect: 'RULES_CANARY_ZETA_77'
+    harnesses: [antigravity-cli]
+    notes: 3-state retirement canary; trips `changed` if Antigravity CLI starts persisting `<user_rules>` into `transcript_full.jsonl`.
+  - id: agy_canary_skill_catalog_still_omitted
+    kind: pane_not_regex
+    target: transcript_full
+    expect: 'UNREAD_CATALOG_CANARY_DELTA_33'
+    harnesses: [antigravity-cli]
+    notes: 3-state retirement canary; trips `changed` if Antigravity CLI starts persisting `<skills>` catalog entries into `transcript_full.jsonl`.
+  - id: agy_compact_transcript_truncates_tool_result
+    kind: pane_regex
+    target: transcript_compact
+    expect: '"truncated_fields":\["content"\]'
+    harnesses: [antigravity-cli]
+  - id: agy_compact_transcript_drops_middle_padding
+    kind: pane_not_regex
+    target: transcript_compact
+    expect: 'PADDING_LINE_40'
+    harnesses: [antigravity-cli]
+  - id: agy_full_transcript_has_no_truncation
+    kind: pane_not_regex
+    target: transcript_full
+    expect: '"truncated_fields"'
+    harnesses: [antigravity-cli]
+  - id: agy_full_transcript_preserves_verbatim_skill_body
+    kind: pane_regex
+    target: transcript_full
+    expect: 'PADDING_LINE_40'
+    harnesses: [antigravity-cli]
+  - id: agy_records_symlink_skill_path
+    kind: pane_regex
+    target: transcript_full
+    expect: '\.gemini/config/skills/obs-canary-skill/SKILL\.md'
+    harnesses: [antigravity-cli]
+  - id: agy_does_not_resolve_symlink_to_store_realpath
+    kind: pane_not_regex
+    target: transcript_full
+    expect: 'ro-skills'
+    harnesses: [antigravity-cli]
+  - id: agy_persists_per_conversation_sqlite_db
+    kind: sqlite_query
+    target: conv_db_tables
+    expect: 3
+    harnesses: [antigravity-cli]
+  - id: agy_cli_log_written
+    kind: file_exists
+    target: $TMP_ROOT/agy-obs.log
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: codex_exit_zero
+    kind: exit_code
+    target: exec_output
+    expect: 0
+    harnesses: [codex]
+  - id: codex_obeyed_active_rules_file
+    kind: pane_regex
+    target: exec_output
+    expect: 'RULE_ACK_OK_77'
+    harnesses: [codex]
+  - id: codex_rollout_exists
+    kind: file_exists
+    target: rollout
+    expect: true
+    harnesses: [codex]
+  - id: codex_rollout_has_session_meta_and_response
+    kind: pane_regex
+    target: rollout
+    expect: '(?s)"type":"session_meta".*"type":"response_item"'
+    harnesses: [codex]
+  - id: codex_rollout_persists_rules_verbatim
+    kind: pane_regex
+    target: rollout
+    expect: 'RULES_CANARY_ZETA_77'
+    harnesses: [codex]
+  - id: codex_rollout_persists_skill_catalog_names
+    kind: pane_regex
+    target: rollout
+    expect: 'catalog-only-skill'
+    harnesses: [codex]
+  - id: codex_rollout_preserves_symlink_path
+    kind: pane_not_regex
+    target: rollout
+    expect: 'ro-skills'
+    harnesses: [codex]
+  - id: codex_rollout_omits_skill_descriptions
+    kind: pane_not_regex
+    target: rollout
+    expect: 'UNREAD_CATALOG_CANARY_DELTA_33'
+    harnesses: [codex]
+    notes: Confirms Codex 0.176.0+ persists skill names and locations without skill descriptions.
+  - id: opencode_exit_zero
+    kind: exit_code
+    target: run_output
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_v2_tables_present
+    kind: sqlite_query
+    target: v2_tables
+    expect: 5
+    harnesses: [opencode]
+  - id: opencode_v1_tables_absent
+    kind: sqlite_query
+    target: v1_tables
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_rules_blob_persisted_with_sha256
+    kind: sqlite_query
+    target: rules_blob
+    expect: 1
+    harnesses: [opencode]
+  - id: opencode_skill_catalog_persisted_with_sha256
+    kind: sqlite_query
+    target: catalog_blob
+    expect: 1
+    harnesses: [opencode]
+    notes: Confirms OpenCode 2.5.1 persists `core/skill-guidance` verbatim with SHA-256 hash.
+  - id: opencode_skill_catalog_omits_paths
+    kind: sqlite_query
+    target: catalog_no_paths
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_instruction_state_indexes_catalog_and_rules
+    kind: sqlite_query
+    target: state_keys
+    expect: 1
+    harnesses: [opencode]
+max_age_days: 90

@@ -1,0 +1,9 @@
+{
+  "colorScheme": "terminal",
+  "agentMode": "",
+  "trustedWorkspaces": ["$WORK_DIR", "$REAL_WORK_DIR"],
+  "toolPermission": "request-review",
+  "permissions": {
+    "allow": ["command(echo)"]
+  }
+}

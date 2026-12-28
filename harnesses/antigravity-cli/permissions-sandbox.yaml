@@ -107,6 +107,9 @@ rules:
       - source_id: antigravity-cli/docs-sandbox
         mode: cite
         notes: CLI permissions integration (denied paths blocked inside the sandbox).
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: CLI 1.6.4 denied `read_file` on `secret-canary.txt` by rule and `--sandbox` denied `cat secret-canary.txt` with `Operation not permitted`.
     notes: Shell commands honor file rules only while the terminal sandbox is on.
   perm.fs_deny_write:
     native_syntax: 'permissions.deny: ["write_file(/path)"]'
@@ -144,6 +147,9 @@ rules:
       - source_id: antigravity-cli/docs-cli-reference
         mode: cite
         notes: 'Configuration keys (`toolPermission: "strict"`).'
+      - source_id: shared/exp-perm-file-deny-and-force-ask
+        mode: cite
+        notes: CLI 1.6.4 `PreToolUse` `force_ask` overrode `permissions.allow` (`command(echo)`) and rendered the interactive approval prompt in `tmux`.
 sandbox:
   sandbox.os_exec:
     mechanism: macOS `sandbox-exec` Seatbelt (SBPL); Linux kernel namespaces; Windows AppContainer process security environments.
@@ -158,6 +164,9 @@ sandbox:
       - source_id: antigravity-cli/cli-help
         mode: cite
         notes: '`--sandbox` flag.'
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: CLI 1.6.4 `--sandbox` allowed workspace `public.txt` while macOS Seatbelt denied `secret-canary.txt`, `~/.ssh/outside-canary.txt`, and outbound network access.
     notes: Off by default outside `auto` mode; Windows needs Windows 11 24H2 with the August 2026 update, and unavailable hosts silently ignore the setting.
   sandbox.fs_isolation:
     mechanism: Workspace folders and `write_file` allow paths mount read-write, `read_file` allow paths mount read-only, denied and sensitive paths (`~/.ssh`, `.env`, user config folders) stay hidden.
@@ -167,6 +176,9 @@ sandbox:
       - source_id: antigravity-cli/docs-sandbox
         mode: cite
         notes: CLI permissions integration.
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: CLI 1.6.4 Seatbelt allowed reading workspace `public.txt` while blocking `permissions.deny` `read_file` target and `$HOME/.ssh/outside-canary.txt`.
     notes: On Windows, folders outside the user profile stay readable.
   sandbox.network_isolation:
     mechanism: No outbound network by default; `read_url` allow domains join the outbound allowlist and `sandboxProxy` sets an HTTP proxy.
@@ -179,6 +191,9 @@ sandbox:
       - source_id: antigravity-cli/docs-cli-reference
         mode: cite
         notes: Configuration keys (`sandboxProxy`).
+      - source_id: shared/exp-perm-os-sandbox-boundaries
+        mode: cite
+        notes: CLI 1.6.4 Seatbelt blocked outbound `curl` to `1.1.1.1` inside `run_command`.
   sandbox.per_call_escape_hatch:
     mechanism: '`run_command` `BypassSandbox: true` requests host execution for one call; outside `auto` mode it needs user approval unless a `command` allow rule matches.'
     determinism: bypassable

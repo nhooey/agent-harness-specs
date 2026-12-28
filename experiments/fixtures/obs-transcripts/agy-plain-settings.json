@@ -1,0 +1,4 @@
+{
+  "colorScheme": "terminal",
+  "trustedWorkspaces": ["$WORK_DIR", "$REAL_WORK_DIR"]
+}

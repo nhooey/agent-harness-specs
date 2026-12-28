@@ -187,12 +187,18 @@
    [:re {:json-schema/description "Clean-room path relative to $WORK_DIR or anchored at a runner placeholder ($WORK_DIR, $TMP_ROOT, $HOME, $CODEX_HOME, $XDG_CONFIG_HOME, $XDG_DATA_HOME, $XDG_STATE_HOME, $GROK_HOME, $HOOK_LOG_FILE)."}
     #"^(?:\$(?:WORK_DIR|TMP_ROOT|HOME|CODEX_HOME|XDG_CONFIG_HOME|XDG_DATA_HOME|XDG_STATE_HOME|GROK_HOME|HOOK_LOG_FILE)(?:/[A-Za-z0-9._@-]+)*|(?:(?:\.\./)+|\./)?[A-Za-z0-9._@-]+(?:/[A-Za-z0-9._@-]+)*)$"]
 
+   :ahs/WorkspaceGlob
+   [:re {:json-schema/description "Clean-room glob path relative to $WORK_DIR or anchored at a runner placeholder (allowing `*` wildcards)."}
+    #"^(?:\$(?:WORK_DIR|TMP_ROOT|HOME|CODEX_HOME|XDG_CONFIG_HOME|XDG_DATA_HOME|XDG_STATE_HOME|GROK_HOME|HOOK_LOG_FILE)(?:/[A-Za-z0-9._@*-]+)*|(?:(?:\.\./)+|\./)?[A-Za-z0-9._@*-]+(?:/[A-Za-z0-9._@*-]+)*)$"]
+
    :ahs/FixtureMapping
    (c/closed-map
     {:json-schema/description "Structured fixture placement from experiments/fixtures/<src> into a clean-room destination path."}
     [["src" [:ref :ahs/FixturePath]]
      ["dest" [:ref :ahs/WorkspacePath]]
      ["executable" {:optional true :json-schema/description "Mark the staged file executable (chmod +x)."}
+      :boolean]
+     ["template" {:optional true :json-schema/description "Expand clean-room placeholders (`$WORK_DIR`, `$REAL_WORK_DIR`, `$TMP_ROOT`, `$HOME`, etc.) inside the staged fixture file."}
       :boolean]])
 
    :ahs/FixtureEntry
@@ -207,7 +213,7 @@
    :ahs/SqliteQuerySpec
    (c/closed-map
     {:json-schema/description "Read-only SQLite query executed via sqlite3 after probe exit."}
-    [["db" [:ref :ahs/WorkspacePath]]
+    [["db" [:or [:ref :ahs/WorkspacePath] [:ref :ahs/WorkspaceGlob]]]
      ["sql" [:ref :ahs/Text]]])
 
    :ahs/EnvMap
@@ -222,7 +228,7 @@
    :ahs/TmuxWaitFileStep
    (c/closed-map
     [["action" [:= "wait_file"]]
-     ["path" [:ref :ahs/WorkspacePath]]
+     ["path" [:or [:ref :ahs/WorkspacePath] [:ref :ahs/WorkspaceGlob]]]
      ["contains" {:optional true} [:ref :ahs/Text]]
      ["timeout_ms" {:optional true} [:int {:min 100}]]])
 
@@ -237,12 +243,18 @@
     [["action" [:= "sleep_ms"]]
      ["ms" [:int {:min 10 :max 60000}]]])
 
+   :ahs/TmuxSnapshotPaneStep
+   (c/closed-map
+    [["action" [:= "snapshot_pane"]]
+     ["name" [:ref :ahs/SnakeId]]])
+
    :ahs/TmuxStep
    [:or
     [:ref :ahs/TmuxSendKeysStep]
     [:ref :ahs/TmuxWaitFileStep]
     [:ref :ahs/TmuxWaitPaneStep]
-    [:ref :ahs/TmuxSleepStep]]
+    [:ref :ahs/TmuxSleepStep]
+    [:ref :ahs/TmuxSnapshotPaneStep]]
 
    :ahs/ExperimentProbe
    (c/closed-map
@@ -266,10 +278,16 @@
       [:or :boolean [:ref :ahs/WorkspacePath]]]
      ["read_files" {:optional true :json-schema/description "Clean-room paths captured into observations[:files] after probe exit."}
       (c/unique-vec {:min 1} [:ref :ahs/WorkspacePath])]
+     ["read_globs" {:optional true :json-schema/description "Named glob patterns captured into observations[:files] and observations[:panes] after probe exit (plus `<name>_matches`)."}
+      (c/map-of {:min 1} [:ref :ahs/SnakeId] [:ref :ahs/WorkspaceGlob])]
      ["sqlite_queries" {:optional true :json-schema/description "Named sqlite3 queries executed after probe exit into observations[:sqlite]."}
       (c/map-of {:min 1} [:ref :ahs/SnakeId] [:ref :ahs/SqliteQuerySpec])]
      ["tmux_steps" {:optional true :json-schema/description "Interactive tmux steps (launches probe attached to live PTY)."}
       [:vector {:min 1} [:ref :ahs/TmuxStep]]]
+     ["preserve_tmpdir" {:optional true :json-schema/description "Preserve host TMPDIR instead of isolating to $TMP_ROOT/tmp when OS Seatbelt profiles require macOS DARWIN_USER_TEMP_DIR."}
+      :boolean]
+     ["terminate_after_steps" {:optional true :json-schema/description "Complete cleanly after tmux_steps succeed without waiting for the interactive process to exit."}
+      :boolean]
      ["artifact" {:optional true :json-schema/description "Captured artifact name (defaults to `stdout`)."}
       [:ref :ahs/SnakeId]]
      ["capture_format" {:optional true :json-schema/description "Stdout parsing mode (`text` or `json`, defaults to `text`)."}
