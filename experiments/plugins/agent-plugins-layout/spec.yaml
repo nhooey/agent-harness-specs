@@ -1,0 +1,33 @@
+schema_version: 1
+id: agent-plugins-layout
+domain: plugins
+title: Portable Agent Plugins 1.0.0 root layout validation
+description: Verifies whether each harness accepts a minimal portable Agent Plugins 1.0.0 package (`plugin.json`, `skills/`, `mcp.json`) without vendor-specific manifest shims.
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/plugins.yaml#packaging.packaging.agent_plugins_standard
+  - harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard
+  - harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard
+  - harnesses/opencode/plugins.yaml#packaging.packaging.agent_plugins_standard
+fixtures:
+  - agent-plugins-minimal/plugin.json
+  - agent-plugins-minimal/skills/probe-skill/SKILL.md
+  - agent-plugins-minimal/mcp.json
+assertions:
+  - id: plugin_manifest_present
+    kind: file_exists
+    target: plugin.json
+    expect: true
+    notes: Baseline sanity check that the clean-room plugin fixture was staged into the workspace.
+  - id: claude_rejects_root_manifest
+    kind: pane_regex
+    target: validate_output
+    expect: 'plugin\.json|invalid|missing'
+    harnesses: [claude-code]
+    notes: Canary detects when Claude Code starts accepting portable root `plugin.json` without `.claude-plugin/plugin.json`.
+max_age_days: 90

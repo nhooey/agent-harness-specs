@@ -138,7 +138,7 @@
             );
           };
 
-          srcClasspath = "${src}:${src}/scripts:${src}/test:${malliClasspath}";
+          srcClasspath = "${src}:${src}/scripts:${src}/experiments/runner:${src}/test:${malliClasspath}";
         in
         {
           packages.schemas = pkgs.runCommand "agent-harness-specs-schemas" {
@@ -159,7 +159,7 @@
               inherit src;
               nativeBuildInputs = [ pkgs.babashka ];
               BABASHKA_CLASSPATH = srcClasspath;
-            } ''bb -m registry-test && touch "$out"'';
+            } ''bb -m registry-test && bb -m experiments-runner-test && touch "$out"'';
 
             plans = pkgs.runCommand "agent-harness-specs-plans" {
               inherit src;
@@ -178,7 +178,7 @@
             env = [
               {
                 name = "BABASHKA_CLASSPATH";
-                eval = ''"$PRJ_ROOT:$PRJ_ROOT/scripts:$PRJ_ROOT/test:${malliClasspath}"'';
+                eval = ''"$PRJ_ROOT:$PRJ_ROOT/scripts:$PRJ_ROOT/experiments/runner:$PRJ_ROOT/test:${malliClasspath}"'';
               }
               {
                 name = "CITENA_SCHEMAS";
@@ -219,9 +219,15 @@
               }
               {
                 category = "validation";
+                name = "run-experiments";
+                help = "Run clean-room harness experiments (--dry-run by default recommended)";
+                command = ''exec bb -m cli --root "$PRJ_ROOT" "$@"'';
+              }
+              {
+                category = "validation";
                 name = "tests";
-                help = "Run Babashka unit tests for Malli schemas and validators";
-                command = "exec bb -m registry-test";
+                help = "Run Babashka unit tests for Malli schemas, validators, and experiment runner";
+                command = "exec sh -c 'bb -m registry-test && bb -m experiments-runner-test'";
               }
               {
                 category = "validation";
