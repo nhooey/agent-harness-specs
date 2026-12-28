@@ -35,3 +35,9 @@ packaging_invariants:
     description: Required location of the hook declaration file inside the plugin.
   packaging.activation_scopes:
     description: Configuration scopes that can install or enable the plugin.
+  packaging.agent_plugins_standard:
+    description: Whether the harness natively loads portable Agent Plugins (`agent-plugins.org`) packages (`plugin.json`, `skills/`, `mcp.json`).
+  packaging.vendor_namespace_dir:
+    description: Reverse-domain extension namespace or vendor directory used for harness-specific plugin metadata and non-portable surfaces.
+  packaging.component_isolation:
+    description: Whether independent plugin components (such as `skills/` and `mcp.json`) degrade cleanly if one component fails to load.

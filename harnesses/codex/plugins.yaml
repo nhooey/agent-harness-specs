@@ -45,7 +45,7 @@ surfaces:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-plugins-packaging
-        mode: cite
+        mode: absence
         notes: Plugin structure enumerates manifest, skills, MCP config, apps mapping, hooks, and assets; no in-process code surface exists.
   plugin.tui:
     verification_status: unverified
@@ -94,3 +94,26 @@ packaging:
       - source_id: codex/docs-config-reference
         mode: cite
         notes: '`plugins._default.enabled` and `plugins.<plugin>.enabled`.'
+  packaging.agent_plugins_standard:
+    value: '1.0.0'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Portable packages use root `plugin.json`, `skills/`, and `mcp.json` matching Agent Plugins 1.0.0; `.codex-plugin/plugin.json` remains a fallback.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 standard layout.
+  packaging.vendor_namespace_dir:
+    value: extensions.com.openai
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Add OpenAI-specific metadata; `extensions.com.openai` in `plugin.json` replaces the `.codex-plugin/plugin.json` overlay.
+      - source_id: shared/spec-agent-plugins-schema
+        mode: cite
+        notes: Reverse-domain `extensions` object in `plugin.schema.json`.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified
