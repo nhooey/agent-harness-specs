@@ -1,5 +1,5 @@
 ---
-state: proposed
+state: implemented
 needs:
   - isolated-harness-runner
   - observation-ledger-emitter
