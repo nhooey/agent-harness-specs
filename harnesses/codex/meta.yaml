@@ -3,9 +3,9 @@ harness: codex
 display_name: OpenAI Codex CLI
 vendor: OpenAI
 binary: codex
-verified_local_version: 0.179.0
-verified_docs_version: 0.179.0
-verified_at: 2026-12-19
+verified_local_version: 0.180.0
+verified_docs_version: 0.180.0
+verified_at: 2026-12-28
 version_source_ids:
   - codex/cli-version
   - codex/release-latest

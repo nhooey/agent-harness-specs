@@ -160,10 +160,13 @@ tools:
     citations:
       - source_id: claude-code/docs-tools-reference
         mode: cite
-        notes: Built-in tools table, `Skill` row; skills run through the `Skill` tool.
+        notes: Built-in tools table, `Skill` row; skills run through the `Skill` tool, including skills from MCP servers.
       - source_id: claude-code/docs-hooks
         mode: cite
         notes: UserPromptExpansion section; typed `/skill` invocations bypass the `Skill` tool.
+      - source_id: claude-code/changelog
+        mode: cite
+        notes: CLI 2.1.353 makes skills from MCP servers generally available.
     mappings:
       - native_name: Skill
         notes: Argument keys are not documented.

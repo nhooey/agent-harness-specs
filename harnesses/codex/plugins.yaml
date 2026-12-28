@@ -104,6 +104,9 @@ packaging:
       - source_id: shared/spec-agent-plugins
         mode: cite
         notes: Agent Plugins 1.0.0 standard layout.
+      - source_id: shared/exp-agent-plugins-layout
+        mode: cite
+        notes: Clean-room `codex plugin --help` probe on 0.180.0 confirms marketplace-driven `add`/`list`/`marketplace`/`remove` CLI without a standalone manifest validator.
   packaging.vendor_namespace_dir:
     value: extensions.com.openai
     verification_status: verified

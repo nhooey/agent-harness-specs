@@ -19,19 +19,50 @@
          (apply str (map #(format "%02x" (bit-and % 0xff)) (.digest digest))))))
 
 (defn scrub-text
-  "Scrubs temporary directories, home paths, and ISO-8601 timestamps from captured
-  probe artifacts so committed `results.yaml` digests and reasons uphold `citena.privacy`."
+  "Scrubs temporary directories (accepting one path or a collection of alias/realpath
+  roots), home paths, and ISO-8601 timestamps from captured probe artifacts so
+  committed `results.yaml` digests and reasons uphold `citena.privacy`."
   ([text] (scrub-text text nil))
-  ([text tmp-root]
-   (let [s (str text)
-         s (if (and tmp-root (not (string/blank? tmp-root)))
-             (string/replace s tmp-root "$TMP_ROOT")
-             s)]
-     (-> s
+  ([text tmp-roots]
+   (let [roots (->> (cond
+                      (nil? tmp-roots) []
+                      (string? tmp-roots) [tmp-roots]
+                      (sequential? tmp-roots) tmp-roots
+                      :else [(str tmp-roots)])
+                    (remove string/blank?)
+                    distinct
+                    (sort-by (comp - count)))
+         scrubbed-roots (reduce (fn [s root] (string/replace s root "$TMP_ROOT"))
+                                (str text)
+                                roots)]
+     (-> scrubbed-roots
          (string/replace #"/Users/[A-Za-z0-9._-]+" (string/re-quote-replacement "$HOME"))
          (string/replace #"/home/[A-Za-z0-9._-]+" (string/re-quote-replacement "$HOME"))
          (string/replace #"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"
                          "<TIMESTAMP>")))))
+
+(defn normalize-version
+  "Extracts a canonical dotted version without a leading `v` from CLI `--version` output
+  (for example `opencode v2.5.1` -> `2.5.1`, `2.1.358 (Claude Code)` -> `2.1.358`)."
+  [text]
+  (when (string? text)
+    (some->> (string/split-lines text)
+             (remove string/blank?)
+             first
+             string/trim
+             (re-find #"v?(\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?)")
+             second)))
+
+(defn expand-probe-args
+  "Pure placeholder expansion over declarative probe argument vectors."
+  [args vars]
+  (let [ordered (sort-by (comp - count key) vars)]
+    (mapv (fn [arg]
+            (reduce (fn [s [k v]]
+                      (string/replace s (str k) (str v)))
+                    (str arg)
+                    ordered))
+          args)))
 
 (defn parse-version
   "Parses a leading numeric dotted version (for example `v2.1.352` or `0.179.0-beta.1`)
@@ -78,21 +109,32 @@
         :else
         {:applicable? true}))))
 
-(defn- lookup-dot-path
+(defn lookup-dot-path
+  "Resolves a dot-delimited key/index path inside `data`, distinguishing explicit `nil`
+  values (`{:found? true :value nil}`) from missing keys (`{:found? false}`)."
   [data path]
   (let [segments (remove string/blank? (string/split (str path) #"\."))]
-    (reduce (fn [acc seg]
-              (cond
-                (map? acc) (get acc seg)
-                (and (sequential? acc) (re-matches #"\d+" seg))
-                (nth acc (parse-long seg) nil)
-                :else nil))
-            data
+    (reduce (fn [{:keys [found? value]} seg]
+              (if-not found?
+                (reduced {:found? false})
+                (cond
+                  (and (map? value) (contains? value seg))
+                  {:found? true :value (get value seg)}
+
+                  (and (sequential? value) (re-matches #"\d+" seg))
+                  (let [idx (parse-long seg)]
+                    (if (< idx (count value))
+                      {:found? true :value (nth value idx)}
+                      (reduced {:found? false})))
+
+                  :else
+                  (reduced {:found? false}))))
+            {:found? true :value data}
             segments)))
 
 (defn evaluate-assertion
   "Evaluates a single declarative assertion map against captured `observations`
-  (`{:files {path {:exists? bool :data any}} :panes {name string} :hooks [map] :sqlite {query any}}`).
+  (`{:files {path {:exists? bool :data any}} :panes {name string} :exit-codes {name long} :hooks [map] :sqlite {query any}}`).
   Returns `{:id string :status (:confirmed|:changed|:inconclusive) :reason string?}`."
   [assertion harness-version observations]
   (let [aid (get assertion "id")
@@ -112,15 +154,24 @@
 
         ("json_path" "yaml_path")
         (let [[file-part path-part] (string/split target #"#" 2)
-              doc (get-in observations [:files file-part :data])]
-          (if (nil? doc)
+              entry (get-in observations [:files file-part])]
+          (if-not (and (map? entry) (contains? entry :data) (some? (:data entry)))
             {:id aid :status :inconclusive
              :reason (str aid ": missing parsed document for " file-part)}
-            (let [actual (if (seq path-part) (lookup-dot-path doc path-part) doc)]
-              (if (= actual expect)
-                {:id aid :status :confirmed}
+            (let [lookup (if (seq path-part)
+                           (lookup-dot-path (:data entry) path-part)
+                           {:found? true :value (:data entry)})]
+              (cond
+                (not (:found? lookup))
                 {:id aid :status :changed
-                 :reason (str aid ": expected " target "=" (pr-str expect) ", got " (pr-str actual))}))))
+                 :reason (str aid ": path " target " not found (expected " (pr-str expect) ")")}
+
+                (= (:value lookup) expect)
+                {:id aid :status :confirmed}
+
+                :else
+                {:id aid :status :changed
+                 :reason (str aid ": expected " target "=" (pr-str expect) ", got " (pr-str (:value lookup)))}))))
 
         "pane_regex"
         (let [pane-text (get-in observations [:panes target])]
@@ -132,12 +183,25 @@
               {:id aid :status :changed
                :reason (str aid ": pane " target " did not match /" expect "/")})))
 
+        "exit_code"
+        (let [actual (get-in observations [:exit-codes target])]
+          (if (nil? actual)
+            {:id aid :status :inconclusive
+             :reason (str aid ": missing exit code for " target)}
+            (if (= actual expect)
+              {:id aid :status :confirmed}
+              {:id aid :status :changed
+               :reason (str aid ": expected exit_code(" target ")=" (pr-str expect) ", got " (pr-str actual))})))
+
         "hook_event_log"
         (let [events (get observations :hooks)]
           (if (nil? events)
             {:id aid :status :inconclusive
              :reason (str aid ": hook event log not captured")}
-            (let [matched? (boolean (some #(= (lookup-dot-path % target) expect) events))]
+            (let [matched? (boolean (some (fn [ev]
+                                            (let [res (lookup-dot-path ev target)]
+                                              (and (:found? res) (= (:value res) expect))))
+                                          events))]
               (if matched?
                 {:id aid :status :confirmed}
                 {:id aid :status :changed

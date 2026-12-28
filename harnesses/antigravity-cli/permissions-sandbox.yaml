@@ -44,13 +44,19 @@ approval_modes:
       - source_id: antigravity-cli/docs-cli-reference
         mode: cite
         notes: Configuration keys (`toolPermission`) and command-line flags.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.3 fixes a startup race so `--dangerously-skip-permissions` cannot override admin controls and `--remote-agent` permission presets take precedence immediately.
   strict:
-    description: '`toolPermission` preset prompting before every tool action, including reads, even when an allow rule matches.'
+    description: '`toolPermission` preset prompting before every tool action, including reads and browser downloads, even when an allow rule matches.'
     verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-cli-reference
         mode: cite
         notes: Configuration keys (`toolPermission`).
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.2 makes `strict` mode prompt for browser downloads even with a saved `allow` rule.
 rules:
   perm.tool_allow:
     native_syntax: 'permissions.allow: ["command(git)", "mcp(linter/*)", "read_url(google.com)"]'
@@ -85,6 +91,9 @@ rules:
       - source_id: antigravity-cli/docs-permissions
         mode: cite
         notes: CLI fine-grained permissions and CLI configuration examples.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.2 enforces that a saved `allow` rule never overrides an `ask` rule for the same target unless approved for the current conversation.
   perm.fs_deny_read:
     native_syntax: 'permissions.deny: ["read_file(/path)"]'
     config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
@@ -119,6 +128,9 @@ rules:
       - source_id: antigravity-cli/docs-permissions
         mode: cite
         notes: Supported CLI actions, cross-platform command matching, and when commands require an exact match.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 expands exact-command matching to inline Mercurial, Perforce, Python, and Bazel/Java launcher environment variables.
     notes: Word-by-word prefix match on POSIX shells, anchored per-token regex with `regex:`, and full-line exact match for substitutions, hijacking environment variables, and all Windows shells.
   perm.bypass_cache:
     native_syntax: '`toolPermission: "strict"` or `PreToolUse` `{"decision": "force_ask"}`'
@@ -208,4 +220,4 @@ bypass_surfaces:
   hook_trust_bypass:
     applies: null
     verification_status: unverified
-    notes: 'No documented flag skips hook trust; `--dangerously-skip-permissions` skips permission prompts, and hook groups disable with `enabled: false`.'
+    notes: 'CLI 1.6.2 adds an interactive hook review step and `needs review` badge in `/plugin` that holds unreviewed plugins disabled until approved; no documented flag skips hook trust, `--dangerously-skip-permissions` skips permission prompts, and hook groups disable with `enabled: false`.'

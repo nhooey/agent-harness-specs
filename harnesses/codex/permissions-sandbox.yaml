@@ -159,7 +159,10 @@ sandbox:
         notes: '`--sandbox` values.'
       - source_id: codex/cli-features-list
         mode: cite
-        notes: '`use_legacy_landlock` is `deprecated`; `use_linux_sandbox_bwrap` is `removed`.'
+        notes: '`use_legacy_landlock` is `deprecated`; `use_linux_sandbox_bwrap` is `removed`; `credential_masking` is `under development`.'
+      - source_id: codex/release-latest
+        mode: cite
+        notes: Codex 0.180.0 adds Linux sandbox credential file masking support behind `credential_masking`.
       - source_id: codex/cli-sandbox-help
         mode: cite
         notes: '`codex sandbox` runs commands under Seatbelt with `--permission-profile` and macOS `--log-denials`.'
