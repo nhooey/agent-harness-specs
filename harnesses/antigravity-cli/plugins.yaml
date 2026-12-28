@@ -100,7 +100,7 @@ packaging:
     notes: Marketplace installs use `<plugin>@antigravity-plugins-official` or `@antigravity-plugins-partners` and need an `agy` sign-in.
   packaging.symlink_tolerance:
     value: inside_root_only
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/changelog
         mode: cite
@@ -108,14 +108,20 @@ packaging:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.6.1 confines workspace and cached plugin directories, `plugin.json`, `mcp_config.json`/`mcp.json`, and `auth.json` to their allowed root so escaping symlinks are ignored.
+      - source_id: shared/exp-plugin-symlink-escape
+        mode: cite
+        notes: Clean-room `agy plugin install` probe on 1.6.4 accepts an in-root relative symlink (`../shared`) and rejects an escaping symlink pointing outside the plugin root.
   packaging.readonly_store:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
         notes: Plugin path variables (read-only plugin root plus writable `${PLUGIN_DATA}`).
-    notes: Installed plugin roots are read-only by design; `/nix/store` roots are not tested in public docs.
+      - source_id: shared/exp-plugin-readonly-store
+        mode: cite
+        notes: 'Clean-room `agy plugin validate --strict --json` probe on 1.6.4 validates a `chmod -R a-w` plugin root (`components.skills: 1`, `components.hooks: 1`).'
+    notes: Installed plugin roots are read-only by design and load cleanly from `chmod -R a-w` directories.
   packaging.hook_file_path:
     value: hooks.json
     verification_status: verified
@@ -123,6 +129,9 @@ packaging:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
         notes: Pre-publish checklist (`<plugin-root>/hooks.json`); `hooks/hooks.json` is ignored.
+      - source_id: shared/exp-plugin-hooks-path
+        mode: cite
+        notes: 'Clean-room `agy plugin validate --strict --json` probe on 1.6.4 counts only root `hooks.json` (`components.hooks: 1`) and warns that `hooks/hooks.json` is never loaded.'
   packaging.activation_scopes:
     scopes: [scope.personal, scope.project]
     verification_status: verified

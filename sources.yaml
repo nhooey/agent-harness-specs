@@ -1554,6 +1554,60 @@ sources:
       observed_at: 2026-12-28
       visibility: public
     tags: [plugins, experiment]
+  shared/exp-plugin-hooks-path:
+    witness:
+      witness_id: shared/exp-plugin-hooks-path
+      kind: experiment
+      experiment_id: plugin-hooks-path
+      title: Root vs. nested plugin hooks.json path clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [plugins, experiment]
+  shared/exp-plugin-symlink-escape:
+    witness:
+      witness_id: shared/exp-plugin-symlink-escape
+      kind: experiment
+      experiment_id: plugin-symlink-escape
+      title: Plugin symlink confinement and escape rejection clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [plugins, experiment]
+  shared/exp-plugin-readonly-store:
+    witness:
+      witness_id: shared/exp-plugin-readonly-store
+      kind: experiment
+      experiment_id: plugin-readonly-store
+      title: Read-only plugin store validation and install clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [plugins, experiment]
+  shared/exp-discovery-symlink-readonly:
+    witness:
+      witness_id: shared/exp-discovery-symlink-readonly
+      kind: experiment
+      experiment_id: symlink-and-readonly-store
+      title: Symlinked read-only store discovery tolerance clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, experiment]
+  shared/exp-discovery-rules-skill-precedence:
+    witness:
+      witness_id: shared/exp-discovery-rules-skill-precedence
+      kind: experiment
+      experiment_id: rules-and-skill-precedence
+      title: Rule file discovery and skill collision clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, experiment]
+  shared/exp-discovery-root-env-overrides:
+    witness:
+      witness_id: shared/exp-discovery-root-env-overrides
+      kind: experiment
+      experiment_id: root-env-overrides
+      title: Root configuration directory environment override clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, experiment]
   grok-build/src-version:
     witness:
       witness_id: grok-build/src-version

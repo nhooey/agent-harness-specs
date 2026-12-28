@@ -1,0 +1,9 @@
+{
+  "root-hook": {
+    "SessionStart": [
+      {
+        "command": "true"
+      }
+    ]
+  }
+}

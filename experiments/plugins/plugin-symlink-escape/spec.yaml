@@ -1,0 +1,139 @@
+schema_version: 1
+id: plugin-symlink-escape
+domain: plugins
+title: Plugin symlink confinement and escape rejection
+description: Verifies how each harness treats in-root vs. root-escaping symlinks inside a plugin package using clean-room staged fixtures and declarative symlinks.
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+canary_targets:
+  - harnesses/antigravity-cli/plugins.yaml#packaging.packaging.symlink_tolerance
+  - harnesses/claude-code/plugins.yaml#packaging.packaging.symlink_tolerance
+  - harnesses/codex/plugins.yaml#packaging.packaging.symlink_tolerance
+witness_id: shared/exp-plugin-symlink-escape
+fixtures:
+  - src: plugin-symlink/outside-skill/SKILL.md
+    dest: $TMP_ROOT/outside-skill/SKILL.md
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: plugin-symlink/agy-inroot-plugin.json
+        dest: inroot-plugin/plugin.json
+      - src: plugin-symlink/inroot-skill/SKILL.md
+        dest: inroot-plugin/shared/SKILL.md
+      - src: plugin-symlink/agy-escape-plugin.json
+        dest: escape-plugin/plugin.json
+    symlinks:
+      - link: inroot-plugin/skills/inroot-skill
+        target: ../shared
+      - link: escape-plugin/skills/escaped-skill
+        target: $TMP_ROOT/outside-skill
+    pre_commands:
+      - [plugin, install, $WORK_DIR/inroot-plugin]
+    args: [plugin, install, $WORK_DIR/escape-plugin]
+    read_files:
+      - $HOME/.gemini/config/plugins/probe-inroot/plugin.json
+      - $HOME/.gemini/config/plugins/probe-escape/plugin.json
+    artifact: install_output
+    capture_format: text
+  claude-code:
+    fixtures:
+      - src: plugin-symlink/claude-escape-plugin.json
+        dest: .claude-plugin/plugin.json
+    symlinks:
+      - link: skills/escaped-skill
+        target: $TMP_ROOT/outside-skill
+    args: [plugin, validate, $WORK_DIR, --strict, --json]
+    artifact: validate_output
+    capture_format: json
+  codex:
+    fixtures:
+      - src: plugin-symlink/codex-esc-marketplace.json
+        dest: esc-mkt/.agents/plugins/marketplace.json
+      - src: plugin-symlink/codex-esc-plugin.json
+        dest: esc-mkt/plugins/esc-plug/plugin.json
+      - src: plugin-symlink/inroot-skill/SKILL.md
+        dest: esc-mkt/plugins/esc-plug/shared/SKILL.md
+    symlinks:
+      - link: esc-mkt/plugins/esc-plug/skills/escaped
+        target: $TMP_ROOT/outside-skill
+      - link: esc-mkt/plugins/esc-plug/skills/inroot
+        target: ../shared
+    pre_commands:
+      - [plugin, marketplace, add, $WORK_DIR/esc-mkt]
+    args: [plugin, add, esc-plug@esc-local-mkt, --json]
+    read_files:
+      - $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/plugin.json
+      - $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/skills/escaped/SKILL.md
+      - $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/skills/inroot/SKILL.md
+    artifact: install_output
+    capture_format: json
+assertions:
+  - id: agy_inroot_symlink_installed
+    kind: file_exists
+    target: $HOME/.gemini/config/plugins/probe-inroot/plugin.json
+    expect: true
+    harnesses: [antigravity-cli]
+    notes: Confirms `agy plugin install` accepts symlinks pointing inside the plugin root.
+  - id: agy_escape_symlink_exit_nonzero
+    kind: exit_code
+    target: install_output
+    expect: 1
+    harnesses: [antigravity-cli]
+    notes: Confirms `agy plugin install` refuses a plugin containing an escaping symlink.
+  - id: agy_escape_symlink_not_installed
+    kind: file_exists
+    target: $HOME/.gemini/config/plugins/probe-escape/plugin.json
+    expect: false
+    harnesses: [antigravity-cli]
+  - id: agy_escape_error_message
+    kind: pane_regex
+    target: install_output
+    expect: 'points outside'
+    harnesses: [antigravity-cli]
+  - id: claude_strict_rejects_symlink_component
+    kind: exit_code
+    target: validate_output
+    expect: 1
+    harnesses: [claude-code]
+  - id: claude_success_false
+    kind: json_path
+    target: validate_output#success
+    expect: false
+    harnesses: [claude-code]
+  - id: claude_escape_provides_null
+    kind: json_path
+    target: validate_output#provides
+    expect: null
+    harnesses: [claude-code]
+    notes: Confirms an escaping skill symlink is not exposed in `provides`.
+  - id: claude_symlink_warning_present
+    kind: pane_regex
+    target: validate_output
+    expect: 'is a symlink and was not read'
+    harnesses: [claude-code]
+  - id: codex_install_exits_zero
+    kind: exit_code
+    target: install_output
+    expect: 0
+    harnesses: [codex]
+  - id: codex_install_copies_manifest
+    kind: file_exists
+    target: $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/plugin.json
+    expect: true
+    harnesses: [codex]
+  - id: codex_skips_escaping_symlink
+    kind: file_exists
+    target: $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/skills/escaped/SKILL.md
+    expect: false
+    harnesses: [codex]
+    notes: Confirms `codex plugin add` skips escaping symlinks when copying into `$CODEX_HOME/plugins/cache/`.
+  - id: codex_skips_inroot_symlink
+    kind: file_exists
+    target: $CODEX_HOME/plugins/cache/esc-local-mkt/esc-plug/0.1.0/skills/inroot/SKILL.md
+    expect: false
+    harnesses: [codex]
+    notes: Confirms `codex plugin add` also omits in-root symlinks during cache copy.
+max_age_days: 90

@@ -9,6 +9,9 @@ root_env_overrides:
       - source_id: codex/docs-environment-variables
         mode: cite
         notes: Core locations table; the directory must already exist.
+      - source_id: shared/exp-discovery-root-env-overrides
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 loads `AGENTS.md` from a relocated `CODEX_HOME`.
     notes: '`CODEX_SQLITE_HOME` (or `sqlite_home`) separately relocates the SQLite state databases.'
 artifacts:
   artifact.skills:
@@ -18,6 +21,9 @@ artifacts:
       - source_id: codex/docs-build-skills
         mode: cite
         notes: Where Codex loads local skills; Codex detects skill changes automatically.
+      - source_id: shared/exp-discovery-rules-skill-precedence
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 lists both personal and project copies of a colliding skill name without shadowing.
     notes: Same-name skills from different locations are not merged; both appear in skill selectors. `[[skills.config]]` enables or disables skills by `name` or `path`.
     locations:
       - scope: scope.project
@@ -84,6 +90,9 @@ artifacts:
       - source_id: codex/docs-agents-md
         mode: cite
         notes: How Codex discovers guidance; files concatenate root-down and stop at `project_doc_max_bytes` (32 KiB).
+      - source_id: shared/exp-discovery-rules-skill-precedence
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 loads `AGENTS.override.md` over sibling `AGENTS.md` and ignores `CLAUDE.md` and `GEMINI.md`.
     locations:
       - scope: scope.personal
         path: $CODEX_HOME/AGENTS.override.md
@@ -377,18 +386,35 @@ artifacts:
 symlinks:
   follows_directory_symlinks:
     value: true
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: codex/docs-build-skills
         mode: cite
         notes: Codex supports symlinked skill folders and follows the symlink target.
-    notes: Documented for skill directories only.
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 discovers a directory-symlinked `chmod -R a-w` skill under `.agents/skills/`.
+    notes: Confirmed for skill directories.
   follows_file_symlinks:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 reads a file-symlinked `chmod -R a-w` `AGENTS.md`.
+    notes: Confirmed for `AGENTS.md` rule files.
   tolerates_readonly_store_paths:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 loads both directory-symlinked skills and file-symlinked `AGENTS.md` from a `chmod -R a-w` store.
   resolves_realpath_in_logs:
-    value: null
-    verification_status: unverified
+    value: false
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `codex debug prompt-input` probe on 0.180.0 records the symlink name under `.agents/skills` rather than the resolved target store path in the model-visible skill catalog.
+    notes: Confirmed for the prompt skill catalog; persisted rollout log paths during live turns remain untested.

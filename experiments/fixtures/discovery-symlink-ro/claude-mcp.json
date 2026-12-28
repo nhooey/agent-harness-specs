@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "probe-srv": {
+      "type": "stdio",
+      "command": "/bin/echo",
+      "args": [
+        "hello"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "probe-hooks-path",
+  "version": "0.1.0",
+  "description": "Claude Code nested hooks/hooks.json vs ignored root hooks.json fixture.",
+  "author": {
+    "name": "agent-harness-specs"
+  }
+}

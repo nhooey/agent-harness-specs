@@ -1,0 +1,20 @@
+{
+  "name": "esc-local-mkt",
+  "interface": {
+    "displayName": "Escaping Symlink Local Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "esc-plug",
+      "source": {
+        "source": "local",
+        "path": "./plugins/esc-plug"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

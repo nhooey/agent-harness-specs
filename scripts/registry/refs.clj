@@ -415,6 +415,9 @@
           (for [h harnesses
                 :when (not (contains? probes h))]
             (str path ": missing probe definition for harness " h))
+          (for [h (sort (keys probes))
+                :when (not (some #{h} harnesses))]
+            (str path ": probe declared for unlisted harness " h))
           (for [target (get data "canary_targets")
                 :let [file-part (first (string/split target #"#" 2))]
                 :when (not (contains? docs file-part))]

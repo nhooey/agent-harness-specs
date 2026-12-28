@@ -133,10 +133,18 @@ packaging:
       - source_id: claude-code/docs-plugins-loading
         mode: cite
         notes: Paths that escape the plugin directory section.
-    notes: A symlink that leads outside the plugin root is rejected unless it links plugins within one marketplace; in-root symlink handling is not stated explicitly.
+      - source_id: shared/exp-plugin-symlink-escape
+        mode: cite
+        notes: 'Clean-room `claude plugin validate --strict --json` probe on 2.1.358 exits 1 with `provides: null` and warns that an escaping skill symlink is not read.'
+    notes: A symlink that leads outside the plugin root is rejected unless it links plugins within one marketplace; `claude plugin validate` skips symlinks and warns on them.
   packaging.readonly_store:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-plugin-readonly-store
+        mode: cite
+        notes: 'Clean-room `claude plugin validate --strict --json` probe on 2.1.358 validates a `chmod -R a-w` plugin root (`provides.skills: ["probe-ro:s1"]`, `SessionStart` hook loaded).'
+    notes: Offline validation accepts `chmod -R a-w` plugin directories cleanly; live `--plugin-dir` runtime execution over a read-only store has not been tested separately.
   packaging.hook_file_path:
     value: hooks/hooks.json
     verification_status: verified
@@ -144,6 +152,9 @@ packaging:
       - source_id: claude-code/docs-plugins-manifest
         mode: cite
         notes: Standard layout section.
+      - source_id: shared/exp-plugin-hooks-path
+        mode: cite
+        notes: 'Clean-room `claude plugin validate --strict --json` probe on 2.1.358 loads `SessionStart` from `hooks/hooks.json` and ignores `PreToolUse` in root `hooks.json`.'
   packaging.activation_scopes:
     scopes: [scope.org, scope.personal, scope.project, scope.project_local]
     verification_status: verified

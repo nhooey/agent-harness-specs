@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: d01dc6f
 needs:
   - observation-ledger-emitter
   - Harness specification registry/discovery-and-config-goal
@@ -17,7 +17,8 @@ touches:
 
 ## Observed state
 
-Scope precedence (such as Claude Code personal skills shadowing project skills), symlink following, read-only directory tolerance, and mid-session skill reload behavior are documented from prose notes without reproducible isolated experiments.
+Zero-LLM probes under `experiments/discovery/{symlink-and-readonly-store,rules-and-skill-precedence,root-env-overrides}/` verify symlinked read-only store tolerance across `antigravity-cli`, `claude-code`, `codex`, and `opencode`, Codex rule precedence and skill collision behavior, and root environment overrides (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `OPENCODE_CONFIG_DIR`).
+Interactive `single_turn_llm` probes for cross-harness personal-vs-project skill shadowing, `.agents/rules/` loading, and live `tmux` mid-session skill reload remain pending.
 
 ## Desired state
 

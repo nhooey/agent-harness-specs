@@ -9,6 +9,9 @@ root_env_overrides:
       - source_id: opencode/src-util-global
         mode: cite
         notes: The `Global` layer reads `process.env.OPENCODE_CONFIG_DIR ?? Path.config`.
+      - source_id: shared/exp-discovery-root-env-overrides
+        mode: cite
+        notes: Clean-room `opencode debug paths` probe on 2.5.1 reports the relocated `OPENCODE_CONFIG_DIR` as the active config root.
     notes: Relocates the global config directory wholesale; it does not add a second directory.
 artifacts:
   artifact.skills:
@@ -588,8 +591,13 @@ symlinks:
         mode: cite
         notes: CLAUDE.md fallback section; an `AGENTS.md`/`CLAUDE.md` symlink pair loads once.
   tolerates_readonly_store_paths:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-discovery-symlink-readonly
+        mode: cite
+        notes: Clean-room `opencode debug paths` probe on 2.5.1 accepts a symlinked `chmod -R a-w` directory as `OPENCODE_CONFIG_DIR` without write errors.
+    notes: Confirmed for `opencode debug paths` config root resolution; full standalone server startup against a read-only store remains untested.
   resolves_realpath_in_logs:
     value: null
     verification_status: unverified

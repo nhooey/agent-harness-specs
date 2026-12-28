@@ -1,0 +1,9 @@
+{
+  "probe": {
+    "SessionStart": [
+      {
+        "command": "true"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+schema_version: 1
+id: plugin-hooks-path
+domain: plugins
+title: Root vs. nested plugin hooks.json path invariant
+description: Stages both root `hooks.json` and nested `hooks/hooks.json` inside a minimal plugin and verifies that Antigravity CLI loads only root `hooks.json` (warning on `hooks/hooks.json`) while Claude Code loads only `hooks/hooks.json` (ignoring root `hooks.json`).
+tier: zero_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+canary_targets:
+  - harnesses/antigravity-cli/plugins.yaml#packaging.packaging.hook_file_path
+  - harnesses/claude-code/plugins.yaml#packaging.packaging.hook_file_path
+witness_id: shared/exp-plugin-hooks-path
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: plugin-hooks-agy/plugin.json
+        dest: plugin.json
+      - src: plugin-hooks-agy/hooks.json
+        dest: hooks.json
+      - src: plugin-hooks-agy/hooks/hooks.json
+        dest: hooks/hooks.json
+    args: [plugin, validate, $WORK_DIR, --strict, --json]
+    artifact: validate_output
+    capture_format: json
+  claude-code:
+    fixtures:
+      - src: plugin-hooks-claude/plugin.json
+        dest: .claude-plugin/plugin.json
+      - src: plugin-hooks-claude/hooks.json
+        dest: hooks.json
+      - src: plugin-hooks-claude/hooks/hooks.json
+        dest: hooks/hooks.json
+    args: [plugin, validate, $WORK_DIR, --strict, --json]
+    artifact: validate_output
+    capture_format: json
+assertions:
+  - id: agy_strict_fails_on_nested_hooks_warning
+    kind: exit_code
+    target: validate_output
+    expect: 1
+    harnesses: [antigravity-cli]
+    notes: Strict mode exits 1 because `hooks/hooks.json` triggers a never-loaded warning.
+  - id: agy_loads_root_hooks_only
+    kind: json_path
+    target: validate_output#components.hooks
+    expect: 1
+    harnesses: [antigravity-cli]
+    notes: Confirms root `hooks.json` is parsed and counted as 1 hook component.
+  - id: agy_warns_nested_hooks_ignored
+    kind: json_path
+    target: validate_output#findings.0.file
+    expect: hooks/hooks.json
+    harnesses: [antigravity-cli]
+    notes: Confirms the finding specifically flags nested `hooks/hooks.json`.
+  - id: agy_nested_hooks_message
+    kind: pane_regex
+    target: validate_output
+    expect: 'never loaded: plugin hooks are read only from hooks\.json at the plugin root'
+    harnesses: [antigravity-cli]
+    notes: Canary trips if Antigravity CLI starts loading `hooks/hooks.json`.
+  - id: claude_strict_passes
+    kind: exit_code
+    target: validate_output
+    expect: 0
+    harnesses: [claude-code]
+    notes: Confirms Claude Code validates `.claude-plugin/plugin.json` + `hooks/hooks.json` cleanly in strict mode.
+  - id: claude_reports_success
+    kind: json_path
+    target: validate_output#success
+    expect: true
+    harnesses: [claude-code]
+  - id: claude_loads_single_hook_file
+    kind: json_count
+    target: validate_output#provides.hooks
+    expect: 1
+    harnesses: [claude-code]
+    notes: Confirms only `hooks/hooks.json` is loaded while root `hooks.json` (`PreToolUse`) is ignored.
+  - id: claude_hook_comes_from_nested_file
+    kind: json_path
+    target: validate_output#provides.hooks.0.event
+    expect: SessionStart
+    harnesses: [claude-code]
+    notes: Confirms the loaded hook is `SessionStart` from `hooks/hooks.json`, not `PreToolUse` from root `hooks.json`.
+max_age_days: 90

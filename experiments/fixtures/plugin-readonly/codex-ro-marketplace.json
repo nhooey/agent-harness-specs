@@ -1,0 +1,20 @@
+{
+  "name": "ro-local-mkt",
+  "interface": {
+    "displayName": "Read-Only Local Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "probe-ro",
+      "source": {
+        "source": "local",
+        "path": "./plugins/probe-ro"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

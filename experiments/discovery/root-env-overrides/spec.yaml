@@ -1,0 +1,70 @@
+schema_version: 1
+id: root-env-overrides
+domain: discovery
+title: Root configuration directory environment variable overrides
+description: Verifies that `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `OPENCODE_CONFIG_DIR` relocate each harness's personal configuration root cleanly in isolation.
+tier: zero_llm
+harnesses:
+  - claude-code
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/claude-code/discovery.yaml#root_env_overrides.CLAUDE_CONFIG_DIR
+  - harnesses/codex/discovery.yaml#root_env_overrides.CODEX_HOME
+  - harnesses/opencode/discovery.yaml#root_env_overrides.OPENCODE_CONFIG_DIR
+witness_id: shared/exp-discovery-root-env-overrides
+probes:
+  claude-code:
+    fixtures:
+      - src: discovery-env-overrides/claude-config.json
+        dest: $TMP_ROOT/custom-claude/.claude.json
+    env:
+      CLAUDE_CONFIG_DIR: $TMP_ROOT/custom-claude
+    args: [mcp, get, user-cfg-srv]
+    artifact: override_output
+    capture_format: text
+  codex:
+    fixtures:
+      - src: discovery-env-overrides/codex-agents.md
+        dest: $TMP_ROOT/custom-codex/AGENTS.md
+    env:
+      CODEX_HOME: $TMP_ROOT/custom-codex
+    git_init: true
+    args: [debug, prompt-input]
+    artifact: override_output
+    capture_format: json
+  opencode:
+    fixtures:
+      - src: discovery-symlink-ro/opencode.json
+        dest: $TMP_ROOT/custom-opencode/opencode.json
+    env:
+      OPENCODE_CONFIG_DIR: $TMP_ROOT/custom-opencode
+    args: [debug, paths]
+    artifact: override_output
+    capture_format: text
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: override_output
+    expect: 0
+  - id: claude_reads_relocated_config_dir
+    kind: pane_regex
+    target: override_output
+    expect: 'user-cfg-srv'
+    harnesses: [claude-code]
+  - id: claude_reads_relocated_mcp_args
+    kind: pane_regex
+    target: override_output
+    expect: 'from-cfg-dir'
+    harnesses: [claude-code]
+  - id: codex_reads_relocated_codex_home
+    kind: pane_regex
+    target: override_output
+    expect: 'CODEX_HOME_ENV_MARKER'
+    harnesses: [codex]
+  - id: opencode_reports_relocated_config_dir
+    kind: pane_regex
+    target: override_output
+    expect: 'config\s+.*custom-opencode'
+    harnesses: [opencode]
+max_age_days: 90

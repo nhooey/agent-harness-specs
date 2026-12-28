@@ -71,12 +71,21 @@ packaging:
         mode: cite
         notes: '`codex plugin add` installs from a configured or remote marketplace.'
   packaging.symlink_tolerance:
-    value: null
-    verification_status: unverified
+    value: false
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-plugin-symlink-escape
+        mode: cite
+        notes: Clean-room `codex plugin add` probe on 0.180.0 copies `plugin.json` into `$CODEX_HOME/plugins/cache/` while silently omitting both escaping and in-root symlinked skill directories.
+    notes: Local marketplace installation omits symlinks when copying into `$CODEX_HOME/plugins/cache/`.
   packaging.readonly_store:
-    value: null
-    verification_status: unverified
-    notes: Codex installs a copy under `$CODEX_HOME/plugins/cache/`, so the source root is not loaded in place.
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-plugin-readonly-store
+        mode: cite
+        notes: Clean-room `codex plugin marketplace add`, `codex plugin add`, and `codex debug prompt-input` probe on 0.180.0 installs from a `chmod -R a-w` local marketplace into `$CODEX_HOME/plugins/cache/` and exposes `probe-ro:s1`.
+    notes: Codex installs a copy under `$CODEX_HOME/plugins/cache/`, so read-only source roots install cleanly.
   packaging.hook_file_path:
     value: hooks/hooks.json
     verification_status: verified
