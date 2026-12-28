@@ -1554,3 +1554,553 @@ sources:
       observed_at: 2026-12-28
       visibility: public
     tags: [plugins, experiment]
+  grok-build/src-version:
+    witness:
+      witness_id: grok-build/src-version
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-version/Cargo.toml
+      title: Grok Build lockstepped CLI version crate manifest
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [version]
+  grok-build/docs-readme:
+    witness:
+      witness_id: grok-build/docs-readme
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: README.md
+      title: Grok Build repository README
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [version]
+  grok-build/docs-config:
+    witness:
+      witness_id: grok-build/docs-config
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/05-configuration.md
+      title: Grok Build configuration user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, observability]
+  grok-build/docs-mcp:
+    witness:
+      witness_id: grok-build/docs-mcp
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md
+      title: Grok Build MCP servers user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools, discovery, observability]
+  grok-build/docs-skills:
+    witness:
+      witness_id: grok-build/docs-skills
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md
+      title: Grok Build skills user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools, discovery]
+  grok-build/docs-plugins:
+    witness:
+      witness_id: grok-build/docs-plugins
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md
+      title: Grok Build plugins user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, plugins]
+  grok-build/docs-hooks:
+    witness:
+      witness_id: grok-build/docs-hooks
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md
+      title: Grok Build hooks user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, discovery, permissions-sandbox]
+  grok-build/docs-rules:
+    witness:
+      witness_id: grok-build/docs-rules
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md
+      title: Grok Build project rules user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery]
+  grok-build/docs-headless:
+    witness:
+      witness_id: grok-build/docs-headless
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
+      title: Grok Build headless mode user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools, discovery, permissions-sandbox, observability]
+  grok-build/docs-agent-mode:
+    witness:
+      witness_id: grok-build/docs-agent-mode
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
+      title: Grok Build ACP agent mode user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [plugins, permissions-sandbox, observability]
+  grok-build/docs-subagents:
+    witness:
+      witness_id: grok-build/docs-subagents
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/16-subagents.md
+      title: Grok Build subagents and personas user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools, discovery, permissions-sandbox]
+  grok-build/docs-sessions:
+    witness:
+      witness_id: grok-build/docs-sessions
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/17-sessions.md
+      title: Grok Build session management user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]
+  grok-build/docs-sandbox:
+    witness:
+      witness_id: grok-build/docs-sandbox
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/18-sandbox.md
+      title: Grok Build sandbox mode user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, permissions-sandbox]
+  grok-build/docs-permissions:
+    witness:
+      witness_id: grok-build/docs-permissions
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md
+      title: Grok Build permissions and safety user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, permissions-sandbox]
+  grok-build/docs-monitoring:
+    witness:
+      witness_id: grok-build/docs-monitoring
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/24-monitoring-usage.md
+      title: Grok Build external OpenTelemetry monitoring user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, observability]
+  grok-build/docs-status-line:
+    witness:
+      witness_id: grok-build/docs-status-line
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-pager/docs/user-guide/25-status-line.md
+      title: Grok Build status line user guide
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]
+  grok-build/src-agent-config:
+    witness:
+      witness_id: grok-build/src-agent-config
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-agent/src/config.rs
+      title: Grok Build agent default toolset and tool renames
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-claude-alias:
+    witness:
+      witness_id: grok-build/src-claude-alias
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/types/claude_alias.rs
+      title: Grok Build external tool alias mapping table
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools, lifecycle]
+  grok-build/src-tool-bash:
+    witness:
+      witness_id: grok-build/src-tool-bash
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/bash/mod.rs
+      title: Grok Build bash tool schema and execution
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-read-file:
+    witness:
+      witness_id: grok-build/src-tool-read-file
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/read_file/mod.rs
+      title: Grok Build read_file tool schema and whole-read rules
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-search-replace:
+    witness:
+      witness_id: grok-build/src-tool-search-replace
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/search_replace/mod.rs
+      title: Grok Build search_replace tool schema and file creation
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-list-dir:
+    witness:
+      witness_id: grok-build/src-tool-list-dir
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/list_dir/mod.rs
+      title: Grok Build list_dir tool schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-grep:
+    witness:
+      witness_id: grok-build/src-tool-grep
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/grep/mod.rs
+      title: Grok Build grep tool schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-web-fetch:
+    witness:
+      witness_id: grok-build/src-tool-web-fetch
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_fetch/mod.rs
+      title: Grok Build web_fetch tool schema and SSRF policy
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-web-search:
+    witness:
+      witness_id: grok-build/src-tool-web-search
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_search/mod.rs
+      title: Grok Build web_search tool schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-use-tool:
+    witness:
+      witness_id: grok-build/src-tool-use-tool
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/use_tool/input.rs
+      title: Grok Build use_tool MCP dispatcher input schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-task-types:
+    witness:
+      witness_id: grok-build/src-tool-task-types
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/common/xai-tool-types/src/task.rs
+      title: Grok Build subagent TaskToolInput schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-send-subagent:
+    witness:
+      witness_id: grok-build/src-tool-send-subagent
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/send_subagent_message.rs
+      title: Grok Build send_subagent_message tool implementation
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-ask-user:
+    witness:
+      witness_id: grok-build/src-tool-ask-user
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/ask_user_question/mod.rs
+      title: Grok Build ask_user_question tool schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-todo:
+    witness:
+      witness_id: grok-build/src-tool-todo
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/todo/mod.rs
+      title: Grok Build todo_write tool schema
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-tool-lsp:
+    witness:
+      witness_id: grok-build/src-tool-lsp
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/grok_build/lsp/mod.rs
+      title: Grok Build lsp code intelligence tool
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [tools]
+  grok-build/src-hooks-event:
+    witness:
+      witness_id: grok-build/src-hooks-event
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-hooks/src/event.rs
+      title: Grok Build hook event enum, aliases, and JSON envelope
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle]
+  grok-build/src-hooks-config:
+    witness:
+      witness_id: grok-build/src-hooks-config
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-hooks/src/config.rs
+      title: Grok Build hook handler types, timeouts, and reserved env vars
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle]
+  grok-build/src-hooks-dispatcher:
+    witness:
+      witness_id: grok-build/src-hooks-dispatcher
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-hooks/src/dispatcher.rs
+      title: Grok Build sequential hook dispatcher and decision semantics
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle]
+  grok-build/src-hooks-matcher:
+    witness:
+      witness_id: grok-build/src-hooks-matcher
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-hooks/src/matcher.rs
+      title: Grok Build hook matcher syntax and alias expansion
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle]
+  grok-build/src-hooks-discovery:
+    witness:
+      witness_id: grok-build/src-hooks-discovery
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-hooks/src/discovery.rs
+      title: Grok Build hook discovery and deduplication
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, discovery]
+  grok-build/src-plugins-manifest:
+    witness:
+      witness_id: grok-build/src-plugins-manifest
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-agent/src/plugins/manifest.rs
+      title: Grok Build plugin manifest schema and containment checks
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [plugins]
+  grok-build/src-plugins-discovery:
+    witness:
+      witness_id: grok-build/src-plugins-discovery
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-agent/src/plugins/discovery.rs
+      title: Grok Build plugin discovery roots and trust scopes
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, plugins]
+  grok-build/src-plugins-registry:
+    witness:
+      witness_id: grok-build/src-plugins-registry
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-agent/src/plugins/registry.rs
+      title: Grok Build plugin registry and data directory layout
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [plugins]
+  grok-build/src-config-paths:
+    witness:
+      witness_id: grok-build/src-config-paths
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-config/src/paths.rs
+      title: Grok Build system config paths and CWD session encoding
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery]
+  grok-build/src-config-mdm:
+    witness:
+      witness_id: grok-build/src-config-mdm
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-config/src/macos_managed.rs
+      title: Grok Build macOS MDM managed preferences layer
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery]
+  grok-build/src-config-global-hooks:
+    witness:
+      witness_id: grok-build/src-config-global-hooks
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-config/src/global_hook_sources.rs
+      title: Grok Build global hook sources and symlink rejection
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery, permissions-sandbox]
+  grok-build/src-skills-discovery:
+    witness:
+      witness_id: grok-build/src-skills-discovery
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/implementations/skills/discovery.rs
+      title: Grok Build skill filesystem discovery and canonicalization
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery]
+  grok-build/src-agents-md-tracker:
+    witness:
+      witness_id: grok-build/src-agents-md-tracker
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-tools/src/types/agents_md_tracker.rs
+      title: Grok Build AGENTS.md path tracking and canonicalization
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [discovery]
+  grok-build/src-sandbox-lib:
+    witness:
+      witness_id: grok-build/src-sandbox-lib
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-sandbox/src/lib.rs
+      title: Grok Build process-wide OS sandbox manager
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [permissions-sandbox]
+  grok-build/src-sandbox-command:
+    witness:
+      witness_id: grok-build/src-sandbox-command
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-sandbox/src/command/mod.rs
+      title: Grok Build per-command sandbox backend module
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [permissions-sandbox]
+  grok-build/src-compaction-context:
+    witness:
+      witness_id: grok-build/src-compaction-context
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs
+      title: Grok Build post-compaction system reminder assembly
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]
+  grok-build/src-session-search:
+    witness:
+      witness_id: grok-build/src-session-search
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-session-search/src/lib.rs
+      title: Grok Build local SQLite FTS5 session search index
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]
+  grok-build/src-prompt-context:
+    witness:
+      witness_id: grok-build/src-prompt-context
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-agent/src/prompt/context.rs
+      title: Grok Build PromptContext persistence struct
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]
+  grok-build/src-session-notification:
+    witness:
+      witness_id: grok-build/src-session-notification
+      kind: git_span
+      repo: https://github.com/xai-org/grok-build
+      rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
+      path: crates/codegen/xai-grok-shell/src/extensions/notification.rs
+      title: Grok Build updates.jsonl CompactionCheckpoint and RewindMarker types
+      accessed_at: 2026-12-28
+      visibility: public
+    tags: [observability]

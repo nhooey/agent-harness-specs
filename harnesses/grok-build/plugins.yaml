@@ -1,0 +1,185 @@
+schema_version: 1
+harness: grok-build
+surfaces:
+  plugin.hooks:
+    paths: [hooks/hooks.json, plugin.json]
+    native_name: hooks
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::hooks_path` defaults to `hooks/hooks.json`; manifest `hooks` also supports a relative path override or inline JSON object.'
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: What a plugin contains and Trust and security sections; plugin hooks receive `GROK_PLUGIN_ROOT`, `GROK_PLUGIN_DATA`, and Claude aliases.
+  plugin.skills:
+    paths: [skills/]
+    native_name: skills
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::skill_dirs` defaults to `skills/` and accepts single or multiple relative directories.'
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: What a plugin contains section; colliding skills expose qualified `/<plugin>:<skill>` names.
+  plugin.commands:
+    paths: [commands/]
+    native_name: commands
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::command_dirs` defaults to `commands/` and accepts path overrides.'
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: What a plugin contains section.
+  plugin.mcp_servers:
+    paths: [.mcp.json, plugin.json]
+    native_name: mcpServers
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::mcp_config_path` defaults to `.mcp.json` and also loads inline `mcpServers` alongside a sibling `.mcp.json`.'
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Trust and security and What a plugin contains sections; trusted plugin MCP servers attach to the parent session and inherit to subagents.
+    notes: Plugins also bundle LSP servers via `.lsp.json` or manifest `lspServers` (gated by plugin trust alongside MCP servers).
+  plugin.custom_tools:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: absence
+        notes: '`PluginManifest` declares only `skills`, `commands`, `agents`, `hooks`, `mcpServers`, and `lspServers`; no in-process tool registration API exists.'
+      - source_id: grok-build/docs-plugins
+        mode: absence
+        notes: What a plugin contains enumerates skills, commands, agents, hooks, MCP servers, and LSP servers only.
+  plugin.subagents:
+    paths: [agents/]
+    native_name: agents
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::agent_dirs` defaults to `agents/` and accepts relative directory overrides.'
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: 'Trust and security section; plugin agents (`<plugin>:<agent>`) cannot declare `mcpServers`, hooks, or `permissionMode: bypassPermissions`.'
+  plugin.rules:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: absence
+        notes: '`PluginManifest` has no rules or system-instruction fragment field.'
+      - source_id: grok-build/docs-plugins
+        mode: absence
+        notes: What a plugin contains lists no plugin-level rule surface.
+  plugin.push_channels:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: absence
+        notes: '`PluginManifest` declares no server-to-harness push-channel field.'
+      - source_id: grok-build/docs-plugins
+        mode: absence
+        notes: Plugins distribute static skills, commands, agents, hooks, MCP, and LSP configs without async push channels.
+  plugin.runtime_transforms:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: absence
+        notes: No in-process JS/TS/Rust plugin transform module surface exists.
+      - source_id: grok-build/docs-plugins
+        mode: absence
+        notes: Plugins bundle declarative files and external scripts, not in-process runtime transforms.
+  plugin.tui:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: absence
+        notes: '`PluginManifest` defines no TUI panel, status badge, or theme extension surface.'
+      - source_id: grok-build/docs-plugins
+        mode: absence
+        notes: What a plugin contains lists no UI extension surface.
+packaging:
+  packaging.manifest:
+    value: plugin.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`MANIFEST_PATHS` checks root `plugin.json`, `.grok-plugin/plugin.json`, then `.claude-plugin/plugin.json`; manifests are optional under convention discovery.'
+  packaging.marketplace:
+    value: false
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Install and use a plugin and Where Grok looks for plugins sections; local directories, git URLs, `--plugin-dir`, `_meta.pluginDirs`, and `[plugins].paths` work without a marketplace.
+      - source_id: grok-build/src-plugins-discovery
+        mode: cite
+        notes: '`discover_plugins` loads CLI, project, user, and config-path directories directly in addition to marketplace installs.'
+    notes: Marketplaces (`.grok-plugin/marketplace.json` or `.claude-plugin/marketplace.json`) are supported for browsing, org distribution, and `strict_known_marketplaces` / `require_sha` policy enforcement.
+  packaging.symlink_tolerance:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-plugins-discovery
+        mode: cite
+        notes: '`scan_plugin_dir` filters with `is_dir()` (following symlinks) and `collect_plugin` canonicalizes roots via `dunce::canonicalize`.'
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`is_path_contained` canonicalizes manifest component paths and rejects any symlink or `..` traversal escaping the canonical plugin root.'
+    notes: Symlinked plugin root directories load, while component symlinks pointing outside the canonical plugin root are rejected.
+  packaging.readonly_store:
+    value: null
+    verification_status: unverified
+    notes: Installed plugins write mutable state to `$GROK_HOME/plugin-data/<plugin-id>/` (`LoadedPlugin::data_dir`), while marketplace/local installs copy into `$GROK_HOME/installed-plugins/`; direct read-only store roots via `--plugin-dir` or `[plugins].paths` were not live-tested.
+  packaging.hook_file_path:
+    value: hooks/hooks.json
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: '`PluginManifest::hooks_path` defaults to `hooks/hooks.json` and accepts manifest `hooks` overrides or inline objects.'
+  packaging.activation_scopes:
+    scopes: [scope.org, scope.personal, scope.project]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Turn plugins on or off in config and Distribute across an organization sections (`managed_config.toml`, `requirements.toml`, `~/.grok/config.toml`, `.grok/config.toml`).
+      - source_id: grok-build/src-plugins-registry
+        mode: cite
+        notes: '`PluginRegistry::from_discovered` defaults user and project plugins to disabled until listed in `[plugins].enabled`; CLI `--plugin-dir` and `_meta.pluginDirs` auto-enable for the process or session.'
+      - source_id: grok-build/docs-agent-mode
+        mode: cite
+        notes: ACP `session/new` / `session/load` `_meta.pluginDirs` activates plugins per session.
+  packaging.agent_plugins_standard:
+    value: false
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: Root `plugin.json` and `skills/` load natively and unknown fields are ignored, but the default MCP file is `.mcp.json` rather than portable `mcp.json` and `extensions.*` is not parsed.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 specifies root `plugin.json`, `skills/`, and unprefixed `mcp.json`.
+    notes: 'Portable packages with only `plugin.json` and `skills/` load directly; packages relying on root `mcp.json` require an explicit `"mcpServers": "./mcp.json"` manifest field or `.mcp.json`.'
+  packaging.vendor_namespace_dir:
+    value: .grok-plugin
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-plugins-manifest
+        mode: cite
+        notes: Fallback manifest directory `.grok-plugin/plugin.json` (and `.claude-plugin/plugin.json`).
+      - source_id: grok-build/docs-plugins
+        mode: cite
+        notes: Set up the repository section; marketplace catalogs live under `.grok-plugin/marketplace.json` and `.grok-plugin/plugin-index.json`.
+    notes: Uses `.grok-plugin/` and top-level camelCase manifest keys rather than reverse-domain `extensions.*` objects inside `plugin.json`.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified
+    notes: '`PluginRegistry::from_discovered` loads hooks, MCP servers, and skills independently once `plugin.json` parses, but malformed `plugin.json` drops the entire plugin and end-to-end component isolation was not live-tested.'

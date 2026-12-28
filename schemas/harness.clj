@@ -31,8 +31,8 @@
      ["display_name" [:ref :ahs/Text]]
      ["vendor" [:ref :ahs/Text]]
      ["binary" [:re #"^[a-z][a-z0-9-]*$"]]
-     ["verified_local_version" {:json-schema/description "Installed CLI version reported by the binary."}
-      [:ref :ahs/Version]]
+     ["verified_local_version" {:json-schema/description "Installed CLI version reported by the binary, or null when verified from upstream source/docs without a local CLI install."}
+      [:maybe [:ref :ahs/Version]]]
      ["verified_docs_version" {:json-schema/description "Latest upstream release covered by the cited documentation."}
       [:ref :ahs/Version]]
      ["verified_at" [:ref :ahs/Iso8601]]

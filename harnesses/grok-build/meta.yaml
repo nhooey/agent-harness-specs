@@ -1,0 +1,30 @@
+schema_version: 1
+harness: grok-build
+display_name: Grok Build
+vendor: xAI
+binary: grok
+verified_local_version: null
+verified_docs_version: 1.0.45
+verified_at: 2026-12-28
+version_source_ids:
+  - grok-build/src-version
+  - grok-build/docs-readme
+architecture:
+  runtime: Rust CLI/TUI (`xai-grok-pager` / `xai-grok-shell` / `xai-grok-agent`) with native ACP JSON-RPC agent mode
+  config_formats: [toml, json, markdown]
+  extension_model: Command and HTTP hooks, MCP servers (`search_tool`/`use_tool`), LSP servers, skills, subagents/personas, Rhai workflows, and marketplace plugins under `$GROK_HOME`.
+  summary: Open-source Rust terminal coding agent supporting interactive TUI, headless `-p` scripting, ACP `grok agent stdio`/`serve` embedding, cross-harness `.claude/`/`.cursor/`/`.agents/` discovery, and process-wide OS sandboxing via `nono`.
+nav_links:
+  - label: Grok Build CLI
+    url: https://x.ai/cli
+    kind: homepage
+  - label: Grok Build documentation
+    url: https://docs.grok.com/build/overview
+    kind: official_docs
+  - label: xai-org/grok-build
+    url: https://github.com/xai-org/grok-build
+    kind: source_code
+  - label: Grok Build changelog
+    url: https://x.ai/build/changelog
+    kind: changelog
+notes: Verified against the pinned public `xai-org/grok-build` source tree and embedded user guide at `1.0.45`; the Homebrew `grok-build` binary is the separate Electron desktop editor wrapper rather than the `grok` CLI.

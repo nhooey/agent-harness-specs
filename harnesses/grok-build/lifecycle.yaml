@@ -1,0 +1,622 @@
+schema_version: 1
+harness: grok-build
+execution_model:
+  config_files:
+    - $GROK_HOME/hooks/*.json
+    - $GROK_HOME/config.toml
+    - $GROK_HOME/managed_config.toml
+    - $GROK_HOME/requirements.toml
+    - $LINUX_ETC/grok/managed_config.toml
+    - $LINUX_ETC/grok/requirements.toml
+    - $PROJECT_ROOT/.grok/hooks/*.json
+    - $HOME/.claude/settings.json
+    - $HOME/.claude/settings.local.json
+    - $PROJECT_ROOT/.claude/settings.json
+    - $PROJECT_ROOT/.claude/settings.local.json
+    - $HOME/.cursor/hooks.json
+    - $PROJECT_ROOT/.cursor/hooks.json
+    - $PLUGIN_ROOT/hooks/hooks.json
+  config_shapes: [grouped]
+  handler_types: [command, http]
+  wire_protocol:
+    transport: stdin_stdout
+    input: One JSON object on stdin for `command` handlers or as the HTTP POST body for `http` handlers, carrying camelCase fields (`hookEventName`, `sessionId`, `cwd`, `workspaceRoot`, `timestamp`, `transcriptPath`, `permissionMode`, `promptId`) alongside Claude snake_case aliases (`hook_event_name` in PascalCase, `session_id`, `transcript_path`, `permission_mode`, `tool_name`, `tool_input`, `tool_response`, `tool_use_id`, `duration_ms`, `is_interrupt`).
+    output: One JSON object on stdout or in a 2xx HTTP response body carrying `decision`/`reason`, `continue`/`stopReason`, `systemMessage`, or `hookSpecificOutput` (`permissionDecision`, `permissionDecisionReason`, `updatedInput`, `additionalContext`, `updatedToolOutput`, `updatedMCPToolOutput`).
+    block_signal: Exit code 2 with stderr used as the block reason or model feedback, or JSON `decision`/`permissionDecision` set to `deny` or `block`.
+  fail_policy:
+    default: fail_open
+    notes: Command failures, non-0/2 exits, timeouts, unreachable HTTP hooks, and malformed JSON fail open and annotate scrollback; `PreToolUse` `updatedInput` payloads that fail tool schema validation or retarget `use_tool` fail closed as a denial, and invalid regex matchers compile to a never-matching rule.
+  matcher_model: regex
+  matcher_syntax: Patterns containing only letters, digits, `_`, and `|` match exact names or `|`-separated lists; any other pattern is an unanchored Rust regular expression. Tool matchers automatically expand Claude tool aliases (such as `Bash` to `run_terminal_command`, `Read` to `read_file`, `Edit`/`Write` to `search_replace`, and `Task`/`Agent` to `spawn_subagent`); `*` or empty matches all, and matchers are ignored with a warning on `UserPromptSubmit` and `Stop`.
+  timeout_defaults:
+    default_seconds: 5
+    configurable: true
+    notes: '`PreToolUse`, observe-only events, and HTTP hooks default to 5 s; `UserPromptSubmit` defaults to 30 s; `PostToolUse`, `Stop`, and `SubagentStop` default to 600 s; `SessionEnd` defaults to 1.5 s (configurable via `GROK_SESSION_END_HOOKS_TIMEOUT_MS`, capped at 60 s).'
+  hook_env_vars:
+    GROK_HOOK_EVENT: Canonical snake_case name of the firing hook event.
+    GROK_HOOK_NAME: Matcher or hook identifier label for the firing handler.
+    GROK_SESSION_ID: Active session identifier.
+    GROK_WORKSPACE_ROOT: Workspace root directory of the session.
+    CLAUDE_PROJECT_DIR: Compatibility alias carrying the session workspace root.
+    GROK_PLUGIN_ROOT: Installation directory of the plugin that owns the hook.
+    GROK_PLUGIN_DATA: Persistent data directory for the plugin under `$GROK_HOME/plugin-data/<plugin-id>/`.
+    CLAUDE_PLUGIN_ROOT: Compatibility alias for `GROK_PLUGIN_ROOT`.
+    CLAUDE_PLUGIN_DATA: Compatibility alias for `GROK_PLUGIN_DATA`.
+  multi_hook_semantics:
+    execution_order: Matching hooks run sequentially in precedence order (policy and managed config layers, global hooks, project hooks, then plugin hooks); entries sharing `(canonical_event, command_raw, url_raw, configured_matcher)` are deduplicated keeping the highest-authority copy.
+    decision_precedence: 'First `PreToolUse` `deny` stops the chain; `ask` outranks `defer` and `allow`; `Stop` `continue: false` overrides continuation blocks (capped at 8 continuations per turn); all `additionalContext` values are delivered in order up to 10,000 characters.'
+    mutation_precedence: Last writer wins for `PreToolUse` `updatedInput` and `PostToolUse` `updatedToolOutput`/`updatedMCPToolOutput` (output replacements capped at 64 KiB).
+  verification_status: verified
+  citations:
+    - source_id: grok-build/docs-hooks
+      mode: cite
+      notes: Configuration, Hook events, Input/output format, Matchers, Timeouts, and Execution order sections.
+    - source_id: grok-build/src-hooks-config
+      mode: cite
+      notes: '`HandlerType::{Command, Http}`, timeout defaults, and reserved hook environment variables.'
+    - source_id: grok-build/src-hooks-dispatcher
+      mode: cite
+      notes: Sequential dispatch, decision precedence, `updatedInput` fail-closed validation, and 8-continuation cap.
+    - source_id: grok-build/src-hooks-matcher
+      mode: cite
+      notes: Simple `|`-list vs unanchored Rust regex matcher and Claude alias expansion.
+    - source_id: grok-build/src-hooks-discovery
+      mode: cite
+      notes: Config source discovery order, `$GROK_HOME/hooks-paths` registry, and deduplication key.
+    - source_id: grok-build/src-claude-alias
+      mode: cite
+      notes: Claude-to-Grok tool alias table expanded by matchers.
+  notes: Project hooks under `.grok/`, `.claude/`, and `.cursor/` require folder trust (`/hooks-trust` or `--trust`) unless disabled; `$GROK_HOME/hooks-paths` also registers extra hook files.
+traits:
+  trait:stop_veto:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: Stop and SubagentStop sections.
+      - source_id: grok-build/src-hooks-dispatcher
+        mode: cite
+        notes: '`GateKind::Stop` continuation blocking with 8-continuation cap per turn.'
+    notes: 'Both `Stop` and `SubagentStop` veto completion via `{"decision": "block"}` or exit code 2; `{"continue": false}` overrides continuation blocks.'
+  trait:compaction_guard:
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PreCompact` and `PostCompact` both use `GateKind::Observe`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PreCompact and PostCompact sections; observe-only hooks.
+    notes: '`PreCompact` and `PostCompact` observe compaction (`manual` or `auto`) but cannot block compaction or inject context into the post-compaction turn.'
+  trait:permission_intercept:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` defines observe-only `PermissionDenied` and omits `PermissionRequest`.'
+      - source_id: grok-build/docs-hooks
+        mode: absence
+        notes: Hook events reference has no pre-prompt permission interception event.
+    notes: Policy decisions must be enforced in `PreToolUse` (`allow`, `deny`, `ask`, `defer`).
+  trait:per_llm_call_transform:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no model request, system prompt, or message-history transform events.'
+  trait:governance_lifecycle:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: Only `SubagentStart` is exposed; `ConfigChange`, `InstructionsLoaded`, and worktree lifecycle hooks do not exist.
+  trait:runtime_shaping:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: No per-command shell environment hook or tool-definition transform hook exists; shell environment filtering is static via `[shell_environment_policy]`.
+  trait:native_otel:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: External OpenTelemetry metrics and logs configured via `GROK_EXTERNAL_OTEL=1` or `[telemetry] otel_*`.
+  trait:post_tool_read_modify_write:
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PostToolUse input carries `toolResult`/`tool_response` and output accepts `updatedToolOutput` and `updatedMCPToolOutput`.
+      - source_id: grok-build/src-hooks-dispatcher
+        mode: cite
+        notes: '`GateKind::PostTool` applies output replacements up to `MAX_HOOK_OUTPUT_REPLACEMENT_CHARS`.'
+  trait:push_channels:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: absence
+        notes: Hooks and plugins expose no push-channel surface for delivering asynchronous external events into a running session.
+events:
+  session.start:
+    native_name: SessionStart
+    aliases: [session_start, sessionStart]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Session source string (for example `startup`, `resume`, or `clear`).'
+    input_paths:
+      source: source
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`SessionStart` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: SessionStart section; observe-only hook whose stdout is not injected into model context.
+    gaps:
+      - code: session_start_no_context_injection
+        severity: degraded
+        summary: '`SessionStart` is observe-only and discards stdout rather than injecting context into the first turn.'
+  session.end:
+    native_name: SessionEnd
+    aliases: [session_end, sessionEnd]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: Exit reason string.
+    input_paths:
+      reason: reason
+      subagent_type: subagentType
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`SessionEnd` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: SessionEnd section; 1.5 s default timeout (`GROK_SESSION_END_HOOKS_TIMEOUT_MS`), carries `subagentType` for child sessions.
+  session.setup:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `Setup` event.'
+  session.config_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `ConfigChange` event.'
+  session.cwd_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `CwdChanged` event.'
+  session.directory_added:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `DirectoryAdded` event.'
+  session.instructions_loaded:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `InstructionsLoaded` event.'
+  session.worktree_created:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `WorktreeCreate` event.'
+  session.worktree_removed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `WorktreeRemove` event.'
+  session.file_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `FileChanged` event.'
+  session.shell_env:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no per-command environment transform event.'
+  prompt.before_submit:
+    native_name: UserPromptSubmit
+    aliases: [user_prompt_submit, beforeSubmitPrompt]
+    capabilities: [observe, block]
+    config_shape: grouped
+    matcher: Ignored with a warning; matches every user prompt.
+    input_paths:
+      prompt: prompt
+      prompt_id: promptId
+    decision_encodings:
+      block: 'exit 2 with reason on stderr, or {"decision": "block", "reason": "..."}'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`UserPromptSubmit` uses `GateKind::Prompt` and `MatcherPolicy::Ignored`; block reason is user-facing and never injected into model context.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: UserPromptSubmit section; 30 s default timeout.
+    gaps:
+      - code: prompt_no_mutate_or_inject
+        severity: degraded
+        summary: '`UserPromptSubmit` can observe or block submission, but cannot rewrite the prompt or inject `additionalContext` into the turn.'
+  prompt.before_command_expand:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no slash-command expansion hook.'
+  prompt.after_command_execute:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no post-command execution hook.'
+  model.before_call:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no pre-model-call hook.'
+  model.after_call:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no post-model-call hook.'
+  model.before_switch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no pre-model-switch hook.'
+  model.after_switch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no post-model-switch hook.'
+  model.system_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no system-prompt transform hook.'
+  model.messages_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no message-history transform hook.'
+  model.tool_definition_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no tool-definition transform hook.'
+  tool.before_execute:
+    native_name: PreToolUse
+    aliases: [pre_tool_use, preToolUse, beforeShellExecution, beforeMCPExecution, beforeReadFile]
+    capabilities: [observe, block, ask_user, force_ask, defer, mutate_input, inject_context]
+    config_shape: grouped
+    matcher: Tool name (Grok native name or Claude alias; simple `|`-list or unanchored Rust regex).
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_use_id: tool_use_id
+    decision_encodings:
+      block: 'exit 2 with stderr reason, or {"decision": "deny"} / {"hookSpecificOutput": {"permissionDecision": "deny"}}'
+      ask_user: '{"decision": "ask"} or {"hookSpecificOutput": {"permissionDecision": "ask"}}'
+      force_ask: '{"decision": "ask"} overrides always-approve, auto mode, saved grants, and built-in safe commands'
+      defer: '{"decision": "defer"} falls through to normal permission evaluation'
+      mutate_input: '{"hookSpecificOutput": {"updatedInput": {...}}} (re-validated against the tool schema; fails closed on invalid input or use_tool retargeting)'
+      inject_context: '{"hookSpecificOutput": {"additionalContext": "..."}} delivered after the tool call with batch results'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PreToolUse` aliases and `GateKind::Tool`.'
+      - source_id: grok-build/src-hooks-dispatcher
+        mode: cite
+        notes: Deny, ask (force-prompt), defer, `updatedInput` validation, and `additionalContext` handling.
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PreToolUse section.
+  tool.after_execute:
+    native_name: PostToolUse
+    aliases: [post_tool_use, postToolUse, afterShellExecution, afterMCPExecution, afterFileEdit, afterAgentResponse, afterAgentThought]
+    capabilities: [observe, mutate_output_blind, mutate_output_rmw, inject_context]
+    config_shape: grouped
+    matcher: Tool name (Grok native name or Claude alias).
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_response: tool_response
+      tool_use_id: tool_use_id
+      duration_ms: duration_ms
+    decision_encodings:
+      mutate_output_blind: '{"hookSpecificOutput": {"updatedToolOutput": "..."}} or updatedMCPToolOutput'
+      mutate_output_rmw: 'Read tool_response/toolResult from input and return {"hookSpecificOutput": {"updatedToolOutput": "..."}}'
+      inject_context: 'exit 2 (stderr fed back to model), {"decision": "block", "reason": "..."}, or {"hookSpecificOutput": {"additionalContext": "..."}}'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PostToolUse` aliases and `GateKind::PostTool`.'
+      - source_id: grok-build/src-hooks-dispatcher
+        mode: cite
+        notes: '`updatedToolOutput`, `updatedMCPToolOutput`, and model feedback injection.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PostToolUse section; 600 s default timeout.
+    notes: Original unredacted tool output remains persisted in the session transcript even when `updatedToolOutput` replaces what the model sees.
+  tool.after_failure:
+    native_name: PostToolUseFailure
+    aliases: [post_tool_use_failure, postToolUseFailure]
+    capabilities: [observe, inject_context]
+    config_shape: grouped
+    matcher: Tool name (Grok native name or Claude alias).
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_use_id: tool_use_id
+      error: error
+      is_interrupt: is_interrupt
+    decision_encodings:
+      inject_context: '{"hookSpecificOutput": {"additionalContext": "..."}}'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PostToolUseFailure` aliases and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PostToolUseFailure section; fires on tool dispatch errors and MCP error responses with context-only `additionalContext`.
+  tool.after_batch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no post-batch tool event.'
+  tool.before_skill_shell:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no dedicated pre-skill-shell hook.'
+  permission.before_ask:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `PermissionRequest` pre-prompt hook.'
+  permission.denied:
+    native_name: PermissionDenied
+    aliases: [permission_denied, permissionDenied]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      reason: reason
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PermissionDenied` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PermissionDenied section; observe-only notification after a permission denial.
+  permission.elicitation_before:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no MCP elicitation hooks.'
+  permission.elicitation_after:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no post-elicitation hook.'
+  compaction.before:
+    native_name: PreCompact
+    aliases: [pre_compact, preCompact]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Compaction trigger source: `manual` or `auto`.'
+    input_paths:
+      source: source
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PreCompact` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PreCompact section; observe-only.
+  compaction.after:
+    native_name: PostCompact
+    aliases: [post_compact, postCompact]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Compaction trigger source: `manual` or `auto`.'
+    input_paths:
+      source: source
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`PostCompact` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: PostCompact section; observe-only.
+  subagent.start:
+    native_name: SubagentStart
+    aliases: [subagent_start, subagentStart]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: Subagent type name (`subagentType`).
+    input_paths:
+      subagent_type: subagentType
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`SubagentStart` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: SubagentStart section; observe-only.
+  subagent.stop:
+    native_name: SubagentStop
+    aliases: [subagent_stop, subagentStop, SubagentEnd, subagent_end, subagentEnd]
+    capabilities: [observe, veto_stop]
+    config_shape: grouped
+    matcher: Subagent type name (`subagentType`).
+    input_paths:
+      subagent_type: subagentType
+    decision_encodings:
+      veto_stop: 'exit 2 with stderr feedback, or {"decision": "block", "reason": "..."}'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`SubagentStop` and legacy `SubagentEnd` alias use `GateKind::Stop` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: SubagentStop section; 600 s default timeout.
+  subagent.teammate_idle:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `TeammateIdle` event.'
+  task.created:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `TaskCreated` event.'
+  task.completed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no `TaskCompleted` event.'
+  turn.before_stop:
+    native_name: Stop
+    aliases: [stop]
+    capabilities: [observe, veto_stop, inject_context]
+    config_shape: grouped
+    matcher: Ignored with a warning; matches every turn end.
+    input_paths:
+      reason: reason
+    decision_encodings:
+      veto_stop: 'exit 2 with stderr feedback, or {"decision": "block", "reason": "..."} (capped at 8 continuations per turn; {"continue": false} overrides blocks)'
+      inject_context: '{"hookSpecificOutput": {"additionalContext": "..."}}'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`Stop` uses `GateKind::Stop` and `MatcherPolicy::Ignored`.'
+      - source_id: grok-build/src-hooks-dispatcher
+        mode: cite
+        notes: 'Continuation veto, 8-continuation cap, and `continue: false` override.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: 'Stop section; 600 s default timeout; also fires observe-only at session end with `reason: "channel_closed"` or `"shutdown"`.'
+  turn.idle:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: absence
+        notes: '`HookEventName` has no dedicated turn-idle hook (idle prompts emit through `Notification` with `notificationType: "idle_prompt"`).'
+  turn.error:
+    native_name: StopFailure
+    aliases: [stop_failure, stopFailure]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Error category: `rate_limit`, `authentication_failed`, `invalid_request`, `server_error`, `max_output_tokens`, or `unknown`.'
+    input_paths:
+      error: error
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`StopFailure` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: StopFailure section.
+  turn.interrupt:
+    native_name: StopCancelled
+    aliases: [stop_cancelled, stopCancelled]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Cancellation reason: `user_interrupt`, `permission_rejected`, `permission_cancelled`, `max_turns`, `no_progress`, or `unknown`.'
+    input_paths:
+      reason: reason
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`StopCancelled` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: StopCancelled section.
+  turn.notification:
+    native_name: Notification
+    aliases: [notification]
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: 'Notification type such as `idle_prompt`, `permission_prompt`, or `task_complete`.'
+    input_paths:
+      notification_type: notificationType
+      message: message
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-hooks-event
+        mode: cite
+        notes: '`Notification` uses `GateKind::Observe` and `MatcherPolicy::Tested`.'
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: Notification section.

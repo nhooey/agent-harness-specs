@@ -35,6 +35,12 @@
     :base-args ["--no-daemon" "--no-alt-screen" "--dangerously-bypass-hook-trust"]
     :version-args ["--version"]}
 
+   "grok-build"
+   {:binaries ["grok"]
+    :extra-env {}
+    :base-args ["--no-auto-update"]
+    :version-args ["--version"]}
+
    "opencode"
    {:binaries ["opencode"]
     :extra-env {}
@@ -44,7 +50,7 @@
 (defn build-clean-env
   "Pure clean-room `env -i` allowlist builder.
   Explicitly omits `TMUX`, `TMUX_PANE`, `CLAUDECODE`, `CLAUDE_CODE_*`, `ANTHROPIC_*`,
-  `OTEL_*`, `AGY_*`, and `OPENCODE_*` from the parent environment."
+  `OTEL_*`, `AGY_*`, `OPENCODE_*`, `GROK_*`, and `XAI_*` from the parent environment."
   [host-env tmp-root harness]
   (let [profile (get harness-profiles harness)
         kept (into {}
@@ -58,6 +64,7 @@
                   "XDG_CACHE_HOME" (str tmp-root "/cache")
                   "XDG_STATE_HOME" (str tmp-root "/state")
                   "CODEX_HOME" (str tmp-root "/codex")
+                  "GROK_HOME" (str tmp-root "/grok")
                   "TMPDIR" (str tmp-root "/tmp")
                   "TERM" (or (get kept "TERM") "xterm-256color")
                   "LANG" (or (get kept "LANG") "en_US.UTF-8")}]
@@ -137,7 +144,7 @@
 
 (defn- stage-clean-room!
   [root tmp-root harness spec]
-  (doseq [sub ["home" "config" "data" "cache" "state" "codex" "tmp" "work"]]
+  (doseq [sub ["home" "config" "data" "cache" "state" "codex" "grok" "tmp" "work"]]
     (fs/create-dirs (fs/path tmp-root sub)))
   (when (get-in harness-profiles [harness :seed-claude-onboarding?])
     (let [onboarding (fs/path root "experiments" "fixtures" "claude-onboarding.json")]

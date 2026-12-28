@@ -1,0 +1,280 @@
+schema_version: 1
+harness: grok-build
+approval_modes:
+  default:
+    description: Prompts before file edits, shell commands outside the built-in safe read-only set, and unapproved tool actions.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Permission modes table.
+  auto:
+    description: Classifier-backed mode that auto-approves routine actions while escalating risky operations or matching `ask` rules.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Auto mode section.
+  acceptEdits:
+    description: Auto-approves workspace file edits while still prompting on non-safe shell commands and external actions.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Permission modes table.
+  plan:
+    description: Restricts the agent to read-only inspection and planning before editing.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Permission modes table.
+  dontAsk:
+    description: Non-interactive mode that denies every call that would prompt, allowing only pre-approved or built-in safe operations.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Permission modes table.
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: Headless permission handling without `--always-approve`.
+  bypassPermissions:
+    description: 'Product name `always-approve` (CLI `--always-approve`/`--yolo`, ACP `_meta.yoloMode: true`); skips routine prompts while still honoring `deny` rules, shell `ask` rules, and `PreToolUse` `ask` hooks; lockable via `requirements.toml` `[ui] disable_bypass_permissions_mode = true`.'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Always-approve mode and enterprise lockout via `disable_bypass_permissions_mode`.
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`--always-approve` and `--yolo` CLI flags.'
+      - source_id: grok-build/docs-agent-mode
+        mode: cite
+        notes: ACP `_meta.yoloMode` flag.
+rules:
+  perm.tool_allow:
+    native_syntax: '[permission] allow = ["Bash(git *)", "Read(src/**)"] or { action = "allow", tool = "bash", pattern = "git *" }; CLI --allow'
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $LINUX_ETC/grok/managed_config.toml
+      - $LINUX_ETC/grok/requirements.toml
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Declarative `[permission]` rule syntax, Claude settings compatibility, and CLI `--allow`.
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`--allow` flag in headless runs.'
+    notes: Precedence is `deny` > `ask` > `allow` across all scopes.
+  perm.tool_deny:
+    native_syntax: '[permission] deny = ["Bash(rm -rf *)", "WebFetch"]; CLI --deny'
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $LINUX_ETC/grok/managed_config.toml
+      - $LINUX_ETC/grok/requirements.toml
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: '`deny` rules win over `ask`, `allow`, and `always-approve` across all scopes.'
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`--deny` flag.'
+  perm.tool_ask:
+    native_syntax: '[permission] ask = ["Bash(git push *)"] or { action = "ask", tool = "bash", pattern = "git push *" }'
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $LINUX_ETC/grok/managed_config.toml
+      - $LINUX_ETC/grok/requirements.toml
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Ask rules prompt even for built-in read-only tools and safe commands; under `always-approve`, shell `ask` rules still prompt while non-shell `ask` rules do not.
+  perm.fs_deny_read:
+    native_syntax: '[permission] deny = ["Read(**/.env)"] plus sandbox.toml deny = ["**/.env"]'
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $GROK_HOME/sandbox.toml
+      - $PROJECT_ROOT/.grok/sandbox.toml
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command, symlink_traversal]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: '`Read(...)` deny rules apply to direct file tools and shell commands (including `bash -c`) and resolve in-path symlinks.'
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Kernel-enforced `deny` globs in `sandbox.toml`.
+    notes: Permission-layer `Read(...)` checks are stronger than tool-only filters because they also inspect shell commands, but full OS enforcement requires enabling the sandbox.
+  perm.fs_deny_write:
+    native_syntax: '[permission] deny = ["Edit(config/**)", "Write(config/**)"] plus sandbox.toml read_only/deny'
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $GROK_HOME/sandbox.toml
+      - $PROJECT_ROOT/.grok/sandbox.toml
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command, symlink_traversal]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: '`Edit(...)` and `Write(...)` deny rules map onto `search_replace` and shell write checks.'
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Sandbox `read_only` and `deny` paths plus automatic write-deny protection on `$GROK_HOME/{hooks,hooks-paths,config.toml,trusted_folders.toml,managed_config.toml,requirements.toml,sandbox.toml}`.
+      - source_id: grok-build/src-config-global-hooks
+        mode: cite
+        notes: Protected global hook and config file paths added to sandbox write-deny sets.
+  perm.shell_command_pattern:
+    native_syntax: Bash(prefix), Bash(glob), or Bash(cmd:*)
+    config_paths:
+      - $GROK_HOME/config.toml
+      - $CWD/.grok/config.toml
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Splits compound chains on `&&`, `||`, `;`, `|`, and newlines; peels `timeout`, `nice`, `ionice`, `chrt`, `stdbuf`, `env`, and leading env assignments; applies conjunctive `allow` and disjunctive `deny`/`ask`.
+  perm.bypass_cache:
+    native_syntax: 'PreToolUse {"decision": "ask"} plus built-in dangerous-commands list'
+    config_paths:
+      - $GROK_HOME/hooks/*.json
+      - $PROJECT_ROOT/.grok/hooks/*.json
+      - $GROK_HOME/config.toml
+    determinism: bypassable
+    bypass_surfaces: [hook_trust_bypass]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: '`PreToolUse` `{"decision": "ask"}` overrides always-approve, auto mode, saved grants, and built-in safe commands.'
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Built-in dangerous commands (`rm`, `chmod`, `chown`, `chgrp`, `chattr`, `pkill`, `kill`, `killall`, `git push`) never honor remembered prefix approvals.
+sandbox:
+  sandbox.os_exec:
+    mechanism: Process-wide kernel OS sandbox via `nono` (Landlock 5.13+ and `bwrap` on Linux, Seatbelt on macOS), applied once irreversibly to the `grok` process and all children; off by default; refuses leader delegation.
+    modes: ['off', workspace, devbox, read-only, strict]
+    platforms: [macos, linux]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Built-in sandbox profiles, irreversible process-wide confinement, and custom profiles in `$GROK_HOME/sandbox.toml` and `$PROJECT_ROOT/.grok/sandbox.toml`.
+      - source_id: grok-build/src-sandbox-lib
+        mode: cite
+        notes: Process-wide `nono` Landlock/bwrap/Seatbelt sandbox manager.
+      - source_id: grok-build/src-sandbox-command
+        mode: cite
+        notes: Per-command sandbox helper module inside `xai-grok-sandbox`.
+  sandbox.fs_isolation:
+    mechanism: Kernel-enforced writable roots, `read_only` mounts, `deny` globs (Seatbelt regex on macOS; launch-time `bwrap` bind-over on Linux), and automatic write-deny on `$GROK_HOME` hook and policy files.
+    modes: [workspace, devbox, read-only, strict]
+    platforms: [macos, linux]
+    determinism: deterministic
+    bypass_surfaces: [symlink_traversal]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Filesystem access profiles, `deny` glob mechanics on macOS vs Linux, and `$GROK_HOME` self-protection.
+      - source_id: grok-build/src-config-global-hooks
+        mode: cite
+        notes: Automatic write-deny coverage over global hook and policy sources.
+  sandbox.network_isolation:
+    mechanism: Linux-only child-process network blocking via seccomp (`restrict_network = true`); explicit no-op on macOS; in-process API calls, `web_search`, and `web_fetch` remain allowed.
+    modes: [read-only, strict]
+    platforms: [linux]
+    determinism: deterministic
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Network restriction section; Linux seccomp enforcement and macOS no-op caveat.
+      - source_id: grok-build/src-sandbox-lib
+        mode: cite
+        notes: '`restrict_network` configuration and Linux-only enforcement.'
+    gaps:
+      - code: macos_network_sandbox_noop
+        severity: degraded
+        summary: '`restrict_network` is a no-op on macOS, leaving child processes with outbound network access.'
+  sandbox.per_call_escape_hatch:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/docs-sandbox
+        mode: absence
+        notes: Process-wide sandbox is irreversible for the lifetime of the process and cannot be relaxed per tool call; resuming a session under a different profile fails.
+      - source_id: grok-build/src-sandbox-lib
+        mode: absence
+        notes: Sandbox applies once at process initialization with no per-call opt-out parameter.
+bypass_surfaces:
+  compound_shell_command:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Unpeeled wrappers (such as `sudo`, `xargs`, `nohup`) and complex shell constructs fall back to whole-unit prompts or active mode policy; OS sandbox is required for a kernel boundary.
+  symlink_traversal:
+    applies: true
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-permissions
+        mode: cite
+        notes: Permission-layer `Read`/`Edit`/`Grep` deny and ask rules resolve in-path symlinks.
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Linux `bwrap` `deny` globs expand only at process launch, so files or symlinks created after launch are not covered by those globs.
+      - source_id: grok-build/src-config-global-hooks
+        mode: cite
+        notes: Sandbox hook self-protection refuses symlinked `$GROK_HOME` and global hook sources.
+  subagent_inheritance:
+    applies: false
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sandbox
+        mode: cite
+        notes: Subagents inherit the irreversible process-wide OS sandbox.
+      - source_id: grok-build/docs-subagents
+        mode: cite
+        notes: 'Plugin agents are stripped of `permissionMode: bypassPermissions`, `mcpServers`, and hooks.'
+  hook_trust_bypass:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: '`--trust` trusts the whole folder (hooks, MCP, LSP, rules, skills); `GROK_FOLDER_TRUST=0` or `[folder_trust] enabled = false` disables folder-trust gating globally; `allow_managed_hooks_only = true` restricts execution to enforced policy hooks.'
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: '`--trust` flag behavior in headless mode.'

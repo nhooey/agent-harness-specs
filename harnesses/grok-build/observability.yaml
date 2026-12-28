@@ -1,0 +1,334 @@
+schema_version: 1
+harness: grok-build
+telemetry:
+  telemetry.otel_metrics:
+    native_name: ai.xai.grok_code
+    config:
+      - GROK_EXTERNAL_OTEL=1
+      - OTEL_METRICS_EXPORTER
+      - OTEL_EXPORTER_OTLP_ENDPOINT
+      - OTEL_EXPORTER_OTLP_PROTOCOL
+      - '[telemetry] otel_metrics_exporter'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: External OpenTelemetry metrics stream (`ai.xai.grok_code`), exporters, and `[telemetry]` keys.
+  telemetry.otel_logs:
+    native_name: grok_code.* OTLP logs
+    config:
+      - GROK_EXTERNAL_OTEL=1
+      - OTEL_LOGS_EXPORTER
+      - OTEL_LOG_USER_PROMPTS
+      - OTEL_LOG_ASSISTANT_RESPONSES
+      - OTEL_LOG_TOOL_DETAILS
+      - OTEL_LOG_TOOL_CONTENT
+      - '[telemetry] otel_logs_exporter'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: External OpenTelemetry logs stream (`grok_code.*` events) and opt-in content flags.
+  telemetry.otel_traces:
+    native_name: '[telemetry] trace_upload'
+    config:
+      - '[telemetry] trace_upload'
+      - GROK_TELEMETRY_TRACE_UPLOAD
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: External OTel exports metrics and logs only; there is no customer-facing OTLP trace exporter.
+      - source_id: grok-build/docs-config
+        mode: cite
+        notes: First-party and enterprise `[telemetry] trace_upload` toggle exists separately from external OTel.
+    gaps:
+      - code: no_external_otlp_traces
+        severity: degraded
+        summary: External OpenTelemetry export covers metrics and logs only; customer-configured OTLP trace export is not supported.
+  telemetry.cli_log_file:
+    native_name: unified.jsonl
+    config:
+      - GROK_LOG_FILE
+      - RUST_LOG
+      - --debug
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-config
+        mode: cite
+        notes: Writes `$GROK_HOME/logs/unified.jsonl` controlled by `GROK_LOG_FILE`, `RUST_LOG`, and `--debug`.
+      - source_id: grok-build/docs-mcp
+        mode: cite
+        notes: Per-server stdio MCP stderr logs under `$GROK_HOME/logs/mcp/<server>.stderr.log`.
+  telemetry.internal_event_bus:
+    verification_status: unsupported
+    citations:
+      - source_id: grok-build/docs-agent-mode
+        mode: absence
+        notes: No in-process plugin event bus exists; external consumers subscribe over ACP JSON-RPC `session/update` notifications via `grok agent stdio` or `grok agent serve`.
+      - source_id: grok-build/docs-headless
+        mode: absence
+        notes: Headless automation streams events out of process via `--output-format streaming-json` or `streaming-messages-json`.
+signals:
+  signal.skill_activated:
+    native_name: grok_code.skill_activated
+    channels: [telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: Emits `trigger` (`slash_command`, `skill_md_read`, or `skill_tool`); emits `skill.name` when `OTEL_LOG_TOOL_DETAILS=1`.
+  signal.instructions_loaded:
+    verification_status: unverified
+    notes: '`grok_code.session_start` logs aggregate instruction counts only; no dedicated per-file instruction-load OTel event is documented.'
+  signal.compaction:
+    native_name: grok_code.compaction
+    channels: [telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: Logs `duration_ms`, `tokens_before`, `tokens_after`, and `model`.
+  signal.tool_details:
+    native_name: grok_code.tool_result
+    channels: [telemetry.otel_logs, telemetry.otel_metrics]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: Emits `grok_code.tool_result` and `grok_code.tool_decision` logs plus `grok_code.tool.usage` and `grok_code.tool.decision` metrics; parameter and output fields require `OTEL_LOG_TOOL_DETAILS=1` and `OTEL_LOG_TOOL_CONTENT=1`.
+  signal.cost_tokens:
+    native_name: grok_code.token.usage
+    channels: [telemetry.otel_metrics, telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: Emits `grok_code.token.usage` metrics and `grok_code.api_request` logs; no `cost.usage` OTel metric is emitted.
+      - source_id: grok-build/docs-headless
+        mode: cite
+        notes: Headless JSON output and `grok usage <session-id>` report exact `costUsdTicks`.
+ui:
+  ui.status_line:
+    native_name: '[ui.status_line]'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-status-line
+        mode: cite
+        notes: Supports `builtin` and `command` scripts receiving session JSON on stdin with optional `refresh_interval`.
+  ui.osc_progress:
+    native_name: '[ui.notifications] progress_bar'
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-config
+        mode: cite
+        notes: Emits `OSC 9;4` terminal tab progress bar sequences on iTerm2, Ghostty, and WezTerm.
+transcript_stores:
+  session_updates_jsonl:
+    path: $GROK_HOME/sessions/<encoded-cwd>/<session-id>/updates.jsonl
+    format: jsonl
+    append_only: true
+    truncation: Large MCP tool outputs spill under the session `mcp/` directory while original unredacted tool output is retained.
+    subagent_storage_model: separate_file
+    record_types:
+      - user_message_chunk
+      - agent_message_chunk
+      - agent_thought_chunk
+      - tool_call
+      - tool_call_update
+      - plan
+      - available_commands_update
+      - CompactionCheckpoint
+      - RewindMarker
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Session directory structure and append-only `updates.jsonl` stream.
+      - source_id: grok-build/src-session-notification
+        mode: cite
+        notes: Persist-only `CompactionCheckpoint` and `RewindMarker` entries in `updates.jsonl`.
+  chat_history_jsonl:
+    path: $GROK_HOME/sessions/<encoded-cwd>/<session-id>/chat_history.jsonl
+    format: jsonl
+    append_only: false
+    truncation: Rewritten atomically on compaction, rewind, and model switches to mirror the active LLM context window.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Model-facing `chat_history.jsonl` store alongside `updates.jsonl`.
+  prompt_context_json:
+    path: $GROK_HOME/sessions/<encoded-cwd>/<session-id>/prompt_context.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-prompt-context
+        mode: cite
+        notes: Persists `agents_md_files`, `prompt_mode`, `persona_summaries`, and `audience` alongside `system_prompt.txt` and `tool_definitions.json`.
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Session prompt snapshot files.
+  session_summary_json:
+    path: $GROK_HOME/sessions/<encoded-cwd>/<session-id>/summary.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Session index metadata including `parent_session_id`, `current_model_id`, message counts, and title.
+  session_search_sqlite:
+    path: $GROK_HOME/sessions/session_search.sqlite
+    format: sqlite
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-session-search
+        mode: cite
+        notes: Rebuildable SQLite FTS5 index over session titles and prompts.
+transcript_elements:
+  transcript.skill_catalog:
+    persistence: verbatim
+    path_fidelity: resolved_realpath
+    hash_fidelity: none
+    stores: [session_updates_jsonl]
+    native_marker: available_commands_update
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Startup `system_prompt.txt` snapshots the rendered prompt and `updates.jsonl` records `available_commands_update`.
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Available skills catalog is rendered into the system prompt with canonical paths; no content digest is persisted.
+    notes: Exact live-reload catalog diffs mid-session are not confirmed in `updates.jsonl`.
+  transcript.rules_instructions:
+    persistence: verbatim
+    path_fidelity: resolved_realpath
+    hash_fidelity: none
+    stores: [prompt_context_json]
+    native_marker: agents_md_files
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-prompt-context
+        mode: cite
+        notes: '`prompt_context.json` stores `agents_md_files` with canonicalized paths alongside `system_prompt.txt`.'
+  transcript.skill_load_event:
+    persistence: inferred_from_tool
+    stores: [session_updates_jsonl, chat_history_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Model-triggered skill loads execute via `read_file` on `SKILL.md`; user-typed `/<skill>` slash invocations expand inline into user messages.
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Tool calls and user messages persist in `updates.jsonl` and `chat_history.jsonl`.
+  transcript.skill_body:
+    persistence: verbatim
+    stores: [session_updates_jsonl, chat_history_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Read `SKILL.md` body enters tool results verbatim up to `read_file`'s 25,000-token whole-read cap.
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Tool outputs and user prompt messages persist in `updates.jsonl` and `chat_history.jsonl`.
+  transcript.tool_call:
+    persistence: verbatim
+    stores: [session_updates_jsonl, chat_history_jsonl]
+    native_marker: tool_call
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Tool invocations and arguments record as `tool_call` entries in `updates.jsonl` and in `chat_history.jsonl`.
+  transcript.tool_result:
+    persistence: truncated
+    stores: [session_updates_jsonl, chat_history_jsonl]
+    native_marker: tool_call_update
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Tool results persist as `tool_call_update` entries with large MCP payloads spilled under session `mcp/`.
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: Original unredacted tool output stays in the transcript even when `PostToolUse` `updatedToolOutput` rewrites the model-facing copy.
+  transcript.subagent_link:
+    persistence: verbatim
+    stores: [session_updates_jsonl, session_summary_json]
+    native_marker: subagents/<id>/meta.json
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-sessions
+        mode: cite
+        notes: Child sessions live in the sessions tree with `parent_session_id` in `summary.json` and parent metadata under `subagents/<id>/meta.json`.
+  transcript.compaction_boundary:
+    persistence: verbatim
+    stores: [session_updates_jsonl]
+    native_marker: CompactionCheckpoint
+    verification_status: verified
+    citations:
+      - source_id: grok-build/src-session-notification
+        mode: cite
+        notes: Persist-only `CompactionCheckpoint` marker in `updates.jsonl` referencing `compaction_checkpoints/<id>.json`.
+  transcript.post_compaction_skills:
+    persistence: verbatim
+    stores: [chat_history_jsonl]
+    native_marker: '## Available Skills'
+    verification_status: partial
+    citations:
+      - source_id: grok-build/src-compaction-context
+        mode: cite
+        notes: '`to_system_reminder` re-injects the `## Available Skills` catalog and discovered `AGENTS.md` paths into `chat_history.jsonl`, while previously read `SKILL.md` bodies are summarized away unless re-read.'
+compaction:
+  marker: CompactionCheckpoint
+  retention: explicitly_reinjected
+  verification_status: partial
+  citations:
+    - source_id: grok-build/src-compaction-context
+      mode: cite
+      notes: Host re-injects available skills catalog, discovered `AGENTS.md` paths, edited files, active TODOs, background tasks, running subagents, and connected MCP servers via `<system-reminder>`.
+    - source_id: grok-build/src-session-notification
+      mode: cite
+      notes: Records `CompactionCheckpoint` in `updates.jsonl`.
+  notes: Re-injection restores the skill catalog and instruction paths, whereas previously loaded `SKILL.md` bodies are summarized unless re-read.
+live_capture_requirements:
+  - closes: [transcript.skill_catalog]
+    event: session.start
+    priority: recommended
+    purpose: Snapshot resolved skill roots and SHA-256 digests on `SessionStart`, because transcripts omit content hashes and mid-session live-watch catalog diffs.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: '`SessionStart` fires when a session initializes.'
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Skills watch directories live without persisting SHA-256 digests in transcripts.
+  - closes: [transcript.skill_load_event, transcript.skill_body]
+    event: tool.before_execute
+    tool_class: tool.skill
+    priority: recommended
+    purpose: Inspect `PreToolUse` on `read_file` targeting `SKILL.md` (alongside `grok_code.skill_activated` OTel logs) to capture skill loads and full hashes without relying on tool-call inference or whole-read truncation.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-skills
+        mode: cite
+        notes: Automatic skill loading uses `read_file` on `SKILL.md`.
+      - source_id: grok-build/docs-monitoring
+        mode: cite
+        notes: '`grok_code.skill_activated` logs `slash_command`, `skill_md_read`, and `skill_tool` triggers.'
+  - closes: [transcript.post_compaction_skills]
+    event: compaction.after
+    priority: recommended
+    purpose: Record compaction boundaries via `PostCompact` alongside active skill state, because previously read `SKILL.md` bodies are summarized away and only the catalog is re-injected.
+    verification_status: verified
+    citations:
+      - source_id: grok-build/docs-hooks
+        mode: cite
+        notes: '`PostCompact` fires after manual or auto compaction.'
+      - source_id: grok-build/src-compaction-context
+        mode: cite
+        notes: Post-compaction reminder re-injects `## Available Skills` rather than full loaded `SKILL.md` bodies.
