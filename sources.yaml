@@ -1518,3 +1518,21 @@ sources:
       accessed_at: 2026-12-19
       visibility: public
     tags: [observability]
+  shared/spec-agent-plugins:
+    witness:
+      witness_id: shared/spec-agent-plugins
+      kind: web_doc
+      url: https://agent-plugins.org/
+      title: Agent Plugins open specification
+      retrieved_at: 2026-12-28
+      visibility: public
+    tags: [plugins]
+  shared/spec-agent-plugins-schema:
+    witness:
+      witness_id: shared/spec-agent-plugins-schema
+      kind: web_doc
+      url: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
+      title: Agent Plugins 1.0.0 plugin.json JSON Schema
+      retrieved_at: 2026-12-28
+      visibility: public
+    tags: [plugins]

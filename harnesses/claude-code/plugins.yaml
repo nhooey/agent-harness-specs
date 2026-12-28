@@ -151,3 +151,23 @@ packaging:
       - source_id: claude-code/docs-plugins-loading
         mode: cite
         notes: Managed settings `enabledPlugins` locks a plugin id.
+  packaging.agent_plugins_standard:
+    value: false
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: absence
+        notes: Standard layout enumerates `.claude-plugin/plugin.json`, `.mcp.json`, and `hooks/hooks.json`; root Agent Plugins `plugin.json` + `mcp.json` is not listed.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 standard layout.
+  packaging.vendor_namespace_dir:
+    value: null
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: absence
+        notes: Plugin manifest schema does not declare reverse-domain `extensions` namespaces.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified

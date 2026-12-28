@@ -236,7 +236,7 @@ events:
     verification_status: unsupported
     citations:
       - source_id: claude-code/docs-hooks
-        mode: cite
+        mode: absence
         notes: Persist environment variables section; the event table lists no per-command environment hook.
     emulation: '`SessionStart`, `Setup`, `CwdChanged`, and `FileChanged` hooks append `export` lines to `$CLAUDE_ENV_FILE`, which every later Bash command sources first.'
     gaps:
@@ -289,7 +289,7 @@ events:
     verification_status: unsupported
     citations:
       - source_id: claude-code/docs-hooks
-        mode: cite
+        mode: absence
         notes: Hook lifecycle event table lists no post-command event.
   model.before_call:
     native_name: turn.step

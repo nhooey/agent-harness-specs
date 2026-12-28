@@ -114,3 +114,20 @@ packaging:
         mode: cite
         notes: Manual plugin installation (`$HOME/.gemini/config/plugins/` and `.agents/plugins/`).
     notes: '`plugins.json` manifests register plugins stored elsewhere; organization-managed plugins also exist but their delivery path is undocumented.'
+  packaging.agent_plugins_standard:
+    value: '1.0.0'
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Supports root `plugin.json`, `skills/`, and `mcp.json` for Agent Plugins packages, while Agent Plugins 1.1.0 portable `hooks.json` targets Antigravity App only.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 standard layout.
+  packaging.vendor_namespace_dir:
+    value: null
+    verification_status: unverified
+    notes: Uses `.antigravity-plugin/plugin.json` override; reverse-domain `extensions` namespace handling is undocumented in CLI docs.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified
