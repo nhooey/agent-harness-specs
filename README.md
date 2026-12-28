@@ -7,7 +7,7 @@ It maps Claude Code, Antigravity CLI, OpenCode, OpenAI Codex, and xAI Grok Build
 
 1. **Human reference:** browse `canonical/` for the shared vocabulary and `harnesses/<harness>/` for per-harness facts, gaps, and verification status.
 2. **Agent inference:** coding agents load only the canonical file and harness leaf for the task at hand, routed by [`AGENTS.md`](AGENTS.md).
-3. **Programmatic consumption:** compilers and adapters validate against the Babashka/Malli schemas in `schemas/` (or exported Draft 2020-12 JSON Schemas from `packages.<system>.schemas`) and read the YAML as data to emit native harness configs and surface capability gaps at build time.
+3. **Programmatic consumption:** compilers and adapters pin `packages.<system>.registry` (a minimal read-only bundle of `canonical/`, `harnesses/`, `experiments/*/*/results.yaml`, and exported Draft 2020-12 `schemas/`), validate against the Babashka/Malli schemas in `schemas/` (or `packages.<system>.schemas`), and read the YAML as data to emit native harness configs and surface capability gaps at build time.
 
 ## Layout
 
@@ -47,7 +47,7 @@ Optional traits from [`canonical/traits.yaml`](canonical/traits.yaml), as declar
 | `trait:governance_lifecycle` | verified | unsupported | partial | unsupported | unsupported |
 | `trait:runtime_shaping` | partial | unsupported | verified | unsupported | unsupported |
 | `trait:native_otel` | verified | unsupported | partial | verified | verified |
-| `trait:post_tool_read_modify_write` | verified | partial | verified | partial | verified |
+| `trait:post_tool_read_modify_write` | verified | verified | verified | partial | verified |
 | `trait:push_channels` | verified | unsupported | verified | unverified | unsupported |
 
 ## Citations and witnesses
@@ -76,6 +76,7 @@ Private `local_file` witnesses and host-specific paths never enter this reposito
 
 ```bash
 nix flake check                      # registry pipeline, unit tests, plans check, treefmt
+nix build --no-link .#registry       # build minimal read-only registry + schemas bundle
 nix build --no-link .#schemas        # export all 18 offline Draft 2020-12 JSON Schemas
 nix develop -c validate              # bb -m registry.validate against the working tree
 nix develop -c tests                 # bb -m registry-test unit suite
@@ -86,7 +87,7 @@ nix develop -c plans-check           # plans check --strict
 
 - Offline export of all 18 Draft 2020-12 JSON Schemas from `schemas.core/export-json-schemas`, checked with `check-jsonschema --check-metaschema` plus a zero-remote-`$id` guard.
 - `yamllint --strict` with [`.yamllint.yaml`](.yamllint.yaml) and a structural `yq` guard rejecting anchors, aliases, and merge keys.
-- Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`citena/sources.yaml`, `citena/watch.yaml`, `citena/citena.yaml` policy, and observation ledgers validate against `citena`'s exported JSON Schemas, with ledger `details` checked against `:ahs/ExperimentDetails`).
+- Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`citena/sources.yaml`, `citena/watch.yaml`, `citena/citena.yaml`, and observation ledgers validate against `citena`'s exported JSON Schemas, with ledger `details` checked against `:ahs/ExperimentDetails`).
 - Pure extraction of all claim-level and provenance citations into strict YAML 1.2 (`{schema_version: 1, citations: [...]}`), validated against `citena`'s `citations.schema.json`.
 - Pure cross-file referential integrity and per-harness completeness via `registry.refs/check-all` ([`scripts/registry/refs.clj`](scripts/registry/refs.clj)).
 - `citena verify --strict --public-only --graph-only --format json --citations <extracted>` (auto-discovering `citena/`, plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on graph, schema, dangling `source_id`, policy, unused-witness, watch-gap, or ledger errors.
