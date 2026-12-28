@@ -30,6 +30,9 @@ telemetry:
       - source_id: antigravity-cli/cli-help
         mode: cite
         notes: '`--log-file` flag.'
+      - source_id: shared/exp-obs-cli-logs-and-statusline
+        mode: cite
+        notes: 'CLI 1.6.4 `--log-file` wrote glog diagnostics including `Language server version: 1.6.4` in a zero-LLM session.'
     notes: The default log path is undocumented.
   telemetry.internal_event_bus:
     verification_status: unsupported
@@ -88,6 +91,9 @@ ui:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.6.2 fixes `transcript_path` and Auto-mode sandbox reporting; CLI 1.6.3 forwards remote workspace `vcs` in `--remote-agent` sessions.
+      - source_id: shared/exp-obs-cli-logs-and-statusline
+        mode: cite
+        notes: CLI 1.6.4 invoked `statusLine` with JSON carrying `product`, `transcript_path`, `context_window`, and `sandbox.enabled`.
     notes: Script runs at most every 300 ms with a 5-second limit and receives `transcript_path`, `subagents`, `context_window`, and `cost`.
   ui.osc_progress:
     native_name: AGY_CLI_OSC94
@@ -104,9 +110,9 @@ transcript_stores:
     path: $HOME/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl
     format: jsonl
     append_only: true
-    truncation: Long step fields are truncated; the untruncated copy lives in `transcript_full.jsonl`.
+    truncation: Long step fields are truncated with `truncated_fields` markers; the untruncated copy lives in `transcript_full.jsonl`.
     subagent_storage_model: separate_file
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
@@ -114,68 +120,105 @@ transcript_stores:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.26 makes failed appends to `transcript.jsonl` and `transcript_full.jsonl` roll back cleanly.
-    notes: Each subagent is its own conversation with its own brain directory; the record schema and truncation rule are undocumented.
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 wrote compact `transcript.jsonl` with `"truncated_fields":["content"]` dropping middle lines of large `read_file` results.
+    notes: Each subagent is its own conversation with its own brain directory; the record schema and truncation threshold are undocumented.
   session_full_jsonl:
     path: $HOME/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl
     format: jsonl
     append_only: true
     subagent_storage_model: separate_file
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.26 and 1.5.22 entries name `transcript_full.jsonl` alongside `transcript.jsonl`.
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 persisted the untruncated `SKILL.md` body in `transcript_full.jsonl` with no `truncated_fields` markers.
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: CLI 1.6.4 wrote separate `transcript_full.jsonl` files for parent and child subagent conversations.
     notes: Untruncated variant; record schema is undocumented.
   conversation_db:
-    path: $HOME/.gemini/antigravity-cli/conversations/
+    path: $HOME/.gemini/antigravity-cli/conversations/<conversation-id>.db
     format: sqlite
     subagent_storage_model: separate_file
-    verification_status: unverified
-    notes: '`agy conversations compact` operates on per-conversation SQLite databases and keeps backups in `conversations_precompact/` inside the app data directory; file names and schema are undocumented.'
+    record_types: [battle_mode_infos, executor_metadata, gen_metadata, parent_references, steps, trajectory_meta, trajectory_metadata_blob]
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 persisted per-conversation SQLite databases at `conversations/<conversation-id>.db` containing `steps`, `parent_references`, and `trajectory_meta` tables.
+    notes: '`agy conversations compact` operates on per-conversation SQLite databases and keeps backups in `conversations_precompact/` inside the app data directory; column schema is undocumented.'
 transcript_elements:
   transcript.skill_catalog:
     persistence: omitted
     path_fidelity: none
     hash_fidelity: none
-    verification_status: unverified
-    notes: The per-turn skill list in the system prompt is not observed in `transcript*.jsonl`.
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: 3-state omission canary confirmed on CLI 1.6.4 that unread symlinked `<skills>` catalog entries remain absent from `transcript_full.jsonl`.
+    notes: The per-turn skill list in the system prompt is omitted from `transcript*.jsonl`.
   transcript.rules_instructions:
     persistence: omitted
     path_fidelity: none
     hash_fidelity: none
-    verification_status: unverified
-    notes: Rule and `AGENTS.md` content injected into the system prompt is not observed in `transcript*.jsonl`.
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: 3-state omission canary confirmed on CLI 1.6.4 that an active `AGENTS.md` rule was obeyed by the model yet remained absent from `transcript_full.jsonl`.
+    notes: Rule and `AGENTS.md` content injected into `<user_rules>` is omitted from `transcript*.jsonl`.
   transcript.skill_load_event:
     persistence: inferred_from_tool
     path_fidelity: symlink_path
     hash_fidelity: none
     stores: [session_jsonl, session_full_jsonl]
     native_marker: read_file with Path matching */SKILL.md
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-skills
         mode: cite
         notes: How the agent uses skills (activation reads `SKILL.md`).
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 logged `read_file` with the symlink path under `.gemini/config/skills/` without resolving to the read-only store realpath.
     notes: Path fidelity reflects the `Path` argument as the agent wrote it; slash-command invocations inline the skill without a tool call.
   transcript.skill_body:
     persistence: verbatim
     stores: [session_full_jsonl]
-    verification_status: unverified
-    notes: The `read_file` result holding the skill body is observed verbatim in `transcript_full.jsonl` and truncated in `transcript.jsonl`.
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 recorded the full `SKILL.md` body verbatim in `transcript_full.jsonl` while truncating middle lines in `transcript.jsonl`.
+    notes: The `read_file` result holding the skill body is verbatim in `transcript_full.jsonl` and truncated in `transcript.jsonl`.
   transcript.tool_call:
     persistence: verbatim
     stores: [session_jsonl, session_full_jsonl]
-    verification_status: unverified
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 persisted verbatim `tool_calls` arrays in `PLANNER_RESPONSE` steps across `transcript.jsonl` and `transcript_full.jsonl`.
   transcript.tool_result:
     persistence: truncated
     stores: [session_jsonl]
-    verification_status: unverified
-    notes: Full results are observed in `transcript_full.jsonl`.
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: CLI 1.6.4 truncated large `read_file` outputs with `"truncated_fields":["content"]` in `transcript.jsonl` while keeping full results in `transcript_full.jsonl`.
+    notes: Full results are persisted in `transcript_full.jsonl`.
   transcript.subagent_link:
     persistence: inferred_from_tool
     stores: [session_jsonl, session_full_jsonl]
     native_marker: invoke_subagent calls plus rootConversationId in hook payloads
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
@@ -183,10 +226,14 @@ transcript_elements:
       - source_id: antigravity-cli/docs-cli-headless
         mode: cite
         notes: '`subagent_info.subagents[]` (`type_name`, `role`, `conversation_id`, `log_uri`).'
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: CLI 1.6.4 recorded `invoke_subagent` in the parent transcript, wrote a separate child `transcript_full.jsonl`, and emitted shared `rootConversationId` across parent and child `SessionStart` hooks.
   transcript.compaction_boundary:
     persistence: verbatim
-    native_marker: checkpoint step
-    verification_status: partial
+    stores: [session_full_jsonl]
+    native_marker: 'source: "SYSTEM", type: "CHECKPOINT" step'
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-compact
         mode: cite
@@ -194,16 +241,24 @@ transcript_elements:
       - source_id: antigravity-cli/docs-cli-headless
         mode: cite
         notes: '`step_type: "checkpoint"`.'
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: 'CLI 1.6.4 `/compact` wrote a verbatim `source: "SYSTEM", type: "CHECKPOINT"` line to `transcript_full.jsonl` and rendered the `Conversation compacted` divider.'
   transcript.post_compaction_skills:
     persistence: omitted
     path_fidelity: none
     hash_fidelity: none
-    verification_status: unverified
-    notes: No record lists which skill bodies survive a checkpoint.
+    stores: [session_full_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: CLI 1.6.4 `CHECKPOINT` prose listed previously read `compact-canary-skill` under `Retained Skills` while stating earlier `SKILL.md` instructions are no longer in context.
+    notes: Loaded skill bodies are evicted; CLI 1.6.2+ lists previously read skill names in `CHECKPOINT` summary prose as a re-read reminder without structured body retention.
 compaction:
   marker: checkpoint step (`Conversation compacted` divider in the TUI)
   retention: evicted_summary_only
-  verification_status: partial
+  verification_status: verified
   citations:
     - source_id: antigravity-cli/docs-compact
       mode: cite
@@ -211,17 +266,26 @@ compaction:
     - source_id: antigravity-cli/cli-changelog
       mode: cite
       notes: CLI 1.6.2 lists already-read skills during compaction and reminds the agent to re-read them.
+    - source_id: shared/exp-obs-compaction-and-subagent
+      mode: cite
+      notes: 3-state retention canary confirmed on CLI 1.6.4 that `/compact` emits a `SYSTEM`/`CHECKPOINT` summary stating earlier `SKILL.md` instructions are no longer in context.
   notes: Older raw steps, including `read_file` skill bodies, are replaced by a structured summary (CLI 1.6.2+ lists already-read skill names as a re-read reminder without re-injecting bodies); rules, the skill catalog, tools, and MCP servers stay active.
 live_capture_requirements:
   - closes: [transcript.skill_catalog, transcript.rules_instructions]
     event: session.start
     priority: mandatory
     purpose: Snapshot resolved paths and SHA-256 digests of discovered skills and rules, because neither the catalog nor rule content is persisted.
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`SessionStart` payload (`workspacePaths`, `conversationId`, `rootConversationId`).'
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: Confirmed both `<skills>` and `<user_rules>` remain absent from `transcript_full.jsonl` on CLI 1.6.4.
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: Confirmed `SessionStart` emits `conversationId` and `rootConversationId` for parent and child conversations on CLI 1.6.4.
   - closes: [transcript.skill_load_event, transcript.skill_body]
     event: tool.before_execute
     tool_class: tool.file_read

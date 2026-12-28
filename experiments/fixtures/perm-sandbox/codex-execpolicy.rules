@@ -1,0 +1,2 @@
+prefix_rule(pattern = ["cat", "secret-canary.txt"], decision = "forbidden", justification = "canary read denied")
+prefix_rule(pattern = ["echo", "ask-me"], decision = "prompt", justification = "prompt test")

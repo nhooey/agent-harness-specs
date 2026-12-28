@@ -21,8 +21,8 @@
 
 (defn scrub-text
   "Scrubs temporary directories (accepting one path or a collection of alias/realpath
-  roots), home paths, and ISO-8601 timestamps from captured probe artifacts so
-  committed `results.yaml` digests and reasons uphold `citena.privacy`."
+  roots), home paths, email addresses, and ISO-8601 timestamps from captured probe
+  artifacts so committed `results.yaml` digests and reasons uphold `citena.privacy`."
   ([text] (scrub-text text nil))
   ([text tmp-roots]
    (let [roots (->> (cond
@@ -37,8 +37,9 @@
                                 (str text)
                                 roots)]
      (-> scrubbed-roots
-         (string/replace #"/Users/[A-Za-z0-9._-]+" (string/re-quote-replacement "$HOME"))
-         (string/replace #"/home/[A-Za-z0-9._-]+" (string/re-quote-replacement "$HOME"))
+         (string/replace #"(?<![A-Za-z0-9_$-])/Users/[A-Za-z0-9_-][A-Za-z0-9._-]*" (string/re-quote-replacement "$HOME"))
+         (string/replace #"(?<![A-Za-z0-9_$-])/home/[A-Za-z0-9_-][A-Za-z0-9._-]*" (string/re-quote-replacement "$HOME"))
+         (string/replace #"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" "<EMAIL>")
          (string/replace #"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"
                          "<TIMESTAMP>")))))
 
@@ -92,6 +93,21 @@
     (if (or (string/starts-with? s "$") (string/starts-with? s "/"))
       (expand-template s vars)
       s)))
+
+(defn split-glob-pattern
+  "Splits an absolute path or glob into `[base-dir rel-glob]` at the last directory segment
+  before the first `*` wildcard."
+  [expanded-path]
+  (let [parts (string/split (str expanded-path) #"/")
+        idx (first (keep-indexed (fn [i seg] (when (string/includes? seg "*") i)) parts))]
+    (if (nil? idx)
+      (let [parent (string/join "/" (butlast parts))
+            base (if (string/blank? parent) "/" parent)]
+        [base (last parts)])
+      (let [prefix (string/join "/" (take idx parts))
+            base (if (string/blank? prefix) "/" prefix)
+            rel (string/join "/" (drop idx parts))]
+        [base rel]))))
 
 (defn parse-jsonl
   "Pure JSONL parser over `text`. Blank lines are ignored; unparseable lines yield

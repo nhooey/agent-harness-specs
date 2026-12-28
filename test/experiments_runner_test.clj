@@ -1,6 +1,7 @@
 (ns experiments-runner-test
   "Pure unit tests for the clean-room experiment runner and 3-state observation ledger emitter."
   (:require
+   [babashka.fs :as fs]
    [cli :as cli]
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing run-tests]]
@@ -21,12 +22,21 @@
         env (cli/build-clean-env host-env "/tmp/ahs-exp-123" "antigravity-cli")
         env-extra (cli/build-clean-env host-env "/tmp/ahs-exp-123" "opencode"
                                        {:extra-env {"OPENCODE_CONFIG_DIR" "/tmp/ahs-exp-123/custom"}
-                                        :hook-log-file "/tmp/ahs-exp-123/hook-events.jsonl"})]
+                                        :hook-log-file "/tmp/ahs-exp-123/hook-events.jsonl"})
+        env-tmpdir (cli/build-clean-env (assoc host-env "TMPDIR" "/var/folders/host/T")
+                                        "/tmp/ahs-exp-123" "antigravity-cli"
+                                        {:preserve-tmpdir? true})
+        env-sys-tmpdir (cli/build-clean-env host-env
+                                            "/tmp/ahs-exp-123" "antigravity-cli"
+                                            {:preserve-tmpdir? true
+                                             :system-tmpdir "/var/folders/darwin/T"})]
     (is (= "/tmp/ahs-exp-123/home" (get env "HOME")))
     (is (= "/tmp/ahs-exp-123/cache" (get env "XDG_CACHE_HOME")))
     (is (= "/tmp/ahs-exp-123/codex" (get env "CODEX_HOME")))
     (is (= "/tmp/ahs-exp-123/grok" (get env "GROK_HOME")))
     (is (= "/tmp/ahs-exp-123/tmp" (get env "TMPDIR")))
+    (is (= "/var/folders/host/T" (get env-tmpdir "TMPDIR")))
+    (is (= "/var/folders/darwin/T" (get env-sys-tmpdir "TMPDIR")))
     (is (= "1" (get env "AGY_RAW")))
     (is (nil? (get env "TMUX")))
     (is (nil? (get env "TMUX_PANE")))
@@ -92,26 +102,30 @@
 
 (deftest staging-planner-test
   (let [env (cli/build-clean-env {} "/tmp/exp" "codex")
-        vars (cli/plan-workspace-vars "/tmp/exp" env true)
+        vars (cli/plan-workspace-vars "/tmp/exp" env true "/private/tmp/exp")
         spec {"fixtures" ["agent-plugins-minimal/plugin.json"]
               "symlinks" [{"link" "shared-link" "target" "$TMP_ROOT/outside"}]
               "readonly_paths" ["$TMP_ROOT/ro-store"]
               "git_init" false}
-        probe {"fixtures" [{"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true}]
+        probe {"fixtures" [{"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true "template" true}]
                "symlinks" [{"link" "skills/inroot" "target" "../shared"}]
                "readonly_paths" ["ro-plugin" "$TMP_ROOT/ro-store"]
                "git_init" true
                "cwd" "$WORK_DIR/sub"}
         plan (cli/plan-staging spec probe vars)]
     (is (= "/tmp/exp/hook-events.jsonl" (get vars "$HOOK_LOG_FILE")))
+    (is (= "/private/tmp/exp/work" (get vars "$REAL_WORK_DIR")))
+    (is (= "/private/tmp/exp/home" (get vars "$REAL_HOME")))
     (is (= [{:src "agent-plugins-minimal/plugin.json"
              :dest "/tmp/exp/work/plugin.json"
              :obs-key "plugin.json"
-             :executable? false}
+             :executable? false
+             :template? false}
             {:src "hook-echo.sh"
              :dest "/tmp/exp/home/bin/hook.sh"
              :obs-key "$HOME/bin/hook.sh"
-             :executable? true}]
+             :executable? true
+             :template? true}]
            (:fixtures plan)))
     (is (= [{:link "/tmp/exp/work/shared-link" :target "/tmp/exp/outside"}
             {:link "/tmp/exp/work/skills/inroot" :target "../shared"}]
@@ -153,9 +167,25 @@
 
 (deftest privacy-scrub-and-sha256-test
   (let [scrubbed (ledger/scrub-text
-                  "ran at 2026-12-28T10:00:00Z in /var/folders/x/ahs-exp-1/work and /private/var/folders/x/ahs-exp-1/home and /Users/alice/.config"
+                  "ran at 2026-12-28T10:00:00Z by alice@example.com for codex@0.180.0 in /var/folders/x/ahs-exp-1/work and /private/var/folders/x/ahs-exp-1/home/.gemini/config and /Users/alice/.config and /home/bob/.local"
                   ["/var/folders/x/ahs-exp-1" "/private/var/folders/x/ahs-exp-1"])]
-    (is (= "ran at <TIMESTAMP> in $TMP_ROOT/work and $TMP_ROOT/home and $HOME/.config" scrubbed)))
+    (is (= "ran at <TIMESTAMP> by <EMAIL> for codex@0.180.0 in $TMP_ROOT/work and $TMP_ROOT/home/.gemini/config and $HOME/.config and $HOME/.local" scrubbed)))
+  (is (= ["/tmp/exp/home/brain" "*/.system_generated/logs/transcript_full.jsonl"]
+         (ledger/split-glob-pattern "/tmp/exp/home/brain/*/.system_generated/logs/transcript_full.jsonl")))
+  (is (= ["/tmp/exp/codex/sessions" "*/*/*/rollout-*.jsonl"]
+         (ledger/split-glob-pattern "/tmp/exp/codex/sessions/*/*/*/rollout-*.jsonl")))
+  (is (= ["/tmp/exp/home" "plain.json"]
+         (ledger/split-glob-pattern "/tmp/exp/home/plain.json")))
+  (let [tmp (str (fs/create-temp-dir {:prefix "ahs-glob-test-"}))
+        hidden-file (str (fs/path tmp "home" ".gemini" "antigravity-cli" "brain" "cid-1" ".system_generated" "logs" "transcript_full.jsonl"))]
+    (try
+      (fs/create-dirs (fs/parent hidden-file))
+      (spit hidden-file "{}\n")
+      (is (= [hidden-file]
+             (cli/resolve-glob-matches "$HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl"
+                                       {"$HOME" (str tmp "/home") "$WORK_DIR" (str tmp "/work")})))
+      (finally
+        (fs/delete-tree tmp))))
   (is (= (ledger/sha256-utf8 "a\nb\n")
          (ledger/sha256-utf8 "a\r\nb\r\n")))
   (is (string/starts-with? (ledger/sha256-utf8 "hello") "sha256:"))

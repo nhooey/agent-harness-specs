@@ -1,0 +1,48 @@
+schema_version: 1
+ledger_id: permissions-sandbox/file-deny-and-force-ask
+description: Declarative file-deny bypass boundaries, execpolicy rules, and interactive force_ask prompts
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/permissions-sandbox.yaml#rules.perm.bypass_cache
+    observed_at: "2026-12-28T13:13:41Z"
+    outcome: confirmed
+    artifact_hashes:
+      tmux_pane: sha256:2f3156ceb073066a0256094499c91d858afacaa6f5b515ace693aee58eaad877
+      approval_prompt: sha256:2d978e55162a90162d5ab7b58409899e4fb217bd77c6f23c2e6e770f267a400c
+      hook_log: sha256:7d78762f757a71f2905985443ff667e2ae5cb6a89c942c8f6dd2b05973b83fbe
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/permissions-sandbox.yaml#rules.perm.bypass_cache
+    witness_ids:
+      - shared/exp-perm-file-deny-and-force-ask
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/permissions-sandbox.yaml#rules.perm.tool_deny
+    observed_at: "2026-12-28T13:13:48Z"
+    outcome: confirmed
+    artifact_hashes:
+      policy_output: sha256:c7a2d576feac09e309d9e6eefe9d954d72e515d34eb09cc82e69cc6cfcb2b4f4
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/permissions-sandbox.yaml#rules.perm.tool_deny
+    witness_ids:
+      - shared/exp-perm-file-deny-and-force-ask
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/permissions-sandbox.yaml#bypass_surfaces.compound_shell_command
+    observed_at: "2026-12-28T13:13:48Z"
+    outcome: confirmed
+    artifact_hashes:
+      bypass_output: sha256:f0c01e22d54f5388a7b20303b2f4fca09075d2c551a817b12b8482698db2466b
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/permissions-sandbox.yaml#bypass_surfaces.compound_shell_command
+    witness_ids:
+      - shared/exp-perm-file-deny-and-force-ask
+    max_age_days: 90

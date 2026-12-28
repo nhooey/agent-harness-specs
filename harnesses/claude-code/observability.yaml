@@ -37,6 +37,9 @@ telemetry:
       - source_id: claude-code/cli-help
         mode: cite
         notes: '`--debug [filter]` and `--debug-file <path>` flags.'
+      - source_id: shared/exp-obs-cli-logs-and-statusline
+        mode: cite
+        notes: Claude Code 2.1.358 `--debug-file` wrote timestamped `[DEBUG]` diagnostics offline during `mcp list`.
   telemetry.internal_event_bus:
     native_name: mods on(event, handler)
     config: ['hooks/hooks.json modules']

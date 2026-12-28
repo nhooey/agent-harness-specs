@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
   - Harness specification registry/observability-and-transcripts-goal
@@ -17,7 +17,8 @@ touches:
 
 ## Observed state
 
-Live OTel/CLI-log/`statusLine` outputs, on-disk transcript omissions (Antigravity CLI omitting `<skills>` and `<user_rules>`), truncation differences (`transcript.jsonl` vs. `transcript_full.jsonl`), symlink realpath logging, OpenCode SQLite V2 tables (`instruction_blob`, `session_v2`), Codex rollout/SQLite persistence, and post-compaction skill retention are verified only from one-time manual inspections in [`docs/research/harnesses/observability-and-transcripts.md`](../../../docs/research/harnesses/observability-and-transcripts.md).
+Clean-room probes under `experiments/observability/{cli-logs-and-statusline,transcript-persistence-and-omissions,compaction-and-subagent-linkage}/` verify zero-LLM CLI logs and `statusLine` surfaces across all four installed harnesses, the 3-state `<skills>`/`<user_rules>` omission canary and `transcript.jsonl` vs. `transcript_full.jsonl` truncation plus `conversations/*.db` on `antigravity-cli` (`1.6.4`), rollout JSONL persistence on `codex` (`0.180.0`), V2 SQLite `instruction_blob` (`core/skill-guidance`, `core/instructions`) and `session_v2.parent_id` on `opencode` (`2.5.1`), and interactive `tmux` `/compact` `CHECKPOINT` eviction plus `invoke_subagent` `rootConversationId` linkage on `antigravity-cli`.
+Live `single_turn_llm` OTLP/transcript/compaction probes on `claude-code` and live `/compact`/subagent turns on `codex` and `opencode` remain pending.
 
 ## Desired state
 

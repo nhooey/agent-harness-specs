@@ -1,0 +1,6 @@
+[permissions.canary_deny.filesystem]
+":minimal" = "read"
+
+[permissions.canary_deny.filesystem.":workspace_roots"]
+"." = "write"
+"secret-canary.txt" = "deny"

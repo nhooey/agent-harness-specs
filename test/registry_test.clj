@@ -72,7 +72,7 @@
                       "canary_targets" ["harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard"]
                       "witness_id" "shared/exp-agent-plugins-layout"
                       "fixtures" ["agent-plugins-minimal/plugin.json"
-                                  {"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true}]
+                                  {"src" "hook-echo.sh" "dest" "$HOME/bin/hook.sh" "executable" true "template" true}]
                       "symlinks" [{"link" "skills/inroot" "target" "../shared"}]
                       "readonly_paths" ["$TMP_ROOT/ro-store"]
                       "git_init" true
@@ -82,12 +82,16 @@
                                                "env" {"CLAUDE_CONFIG_DIR" "$TMP_ROOT/cfg"}
                                                "hook_log" true
                                                "read_files" ["$HOME/.claude.json"]
-                                               "sqlite_queries" {"sessions" {"db" "$XDG_DATA_HOME/opencode/opencode.db"
-                                                                             "sql" "SELECT COUNT(*) FROM session_v2"}}
+                                               "read_globs" {"transcript_full" "$HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl"}
+                                               "sqlite_queries" {"sessions" {"db" "$HOME/.gemini/antigravity-cli/conversations/*.db"
+                                                                             "sql" "SELECT COUNT(*) FROM steps"}}
                                                "tmux_steps" [{"action" "wait_pane" "regex" "Ready" "timeout_ms" 5000}
+                                                             {"action" "snapshot_pane" "name" "ready_view"}
                                                              {"action" "send_keys" "keys" ["hello" "Enter"]}
-                                                             {"action" "wait_file" "path" "$HOOK_LOG_FILE" "contains" "SessionStart"}
+                                                             {"action" "wait_file" "path" "$HOME/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl" "contains" "CHECKPOINT"}
                                                              {"action" "sleep_ms" "ms" 250}]
+                                               "preserve_tmpdir" true
+                                               "terminate_after_steps" true
                                                "artifact" "validate_output"
                                                "capture_format" "json"}}
                       "assertions" [{"id" "exit_zero"

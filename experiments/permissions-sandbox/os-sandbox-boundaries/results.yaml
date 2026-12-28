@@ -1,0 +1,32 @@
+schema_version: 1
+ledger_id: permissions-sandbox/os-sandbox-boundaries
+description: OS-level sandbox filesystem, symlink, and network containment boundaries
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/permissions-sandbox.yaml#sandbox.sandbox.os_exec
+    observed_at: "2026-12-28T13:19:14Z"
+    outcome: confirmed
+    artifact_hashes:
+      sandbox_output: sha256:971f2ca787a75759d1222085393c3ffebb8bf96b98411935ef2bc9a23549a208
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/permissions-sandbox.yaml#sandbox.sandbox.os_exec
+    witness_ids:
+      - shared/exp-perm-os-sandbox-boundaries
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/permissions-sandbox.yaml#sandbox.sandbox.os_exec
+    observed_at: "2026-12-28T13:14:32Z"
+    outcome: confirmed
+    artifact_hashes:
+      sandbox_output: sha256:ed121f2a73e1ca727613008603cb7bdae2b6f49c87bb02d7aa60462b63041348
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/permissions-sandbox.yaml#sandbox.sandbox.os_exec
+    witness_ids:
+      - shared/exp-perm-os-sandbox-boundaries
+    max_age_days: 90

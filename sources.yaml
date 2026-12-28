@@ -2230,3 +2230,48 @@ sources:
       observed_at: 2026-12-28
       visibility: public
     tags: [lifecycle, experiment]
+  shared/exp-perm-os-sandbox-boundaries:
+    witness:
+      witness_id: shared/exp-perm-os-sandbox-boundaries
+      kind: experiment
+      experiment_id: os-sandbox-boundaries
+      title: OS-level sandbox filesystem, symlink, and network containment clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [permissions-sandbox, experiment]
+  shared/exp-perm-file-deny-and-force-ask:
+    witness:
+      witness_id: shared/exp-perm-file-deny-and-force-ask
+      kind: experiment
+      experiment_id: file-deny-and-force-ask
+      title: File-deny bypass, execpolicy rule, and interactive force_ask clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [permissions-sandbox, experiment]
+  shared/exp-obs-cli-logs-and-statusline:
+    witness:
+      witness_id: shared/exp-obs-cli-logs-and-statusline
+      kind: experiment
+      experiment_id: cli-logs-and-statusline
+      title: Zero-LLM CLI diagnostic log and statusLine schema clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [observability, experiment]
+  shared/exp-obs-transcript-persistence:
+    witness:
+      witness_id: shared/exp-obs-transcript-persistence
+      kind: experiment
+      experiment_id: transcript-persistence-and-omissions
+      title: On-disk transcript persistence, truncation delta, symlink paths, and omission canary probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [observability, experiment]
+  shared/exp-obs-compaction-and-subagent:
+    witness:
+      witness_id: shared/exp-obs-compaction-and-subagent
+      kind: experiment
+      experiment_id: compaction-and-subagent-linkage
+      title: Compaction checkpoint markers, post-compaction skill retention, and subagent linkage probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [observability, experiment]

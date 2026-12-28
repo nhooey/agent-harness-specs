@@ -33,6 +33,9 @@ telemetry:
       - source_id: opencode/src-util-global
         mode: cite
         notes: '`log` is `<data>/log`.'
+      - source_id: shared/exp-obs-cli-logs-and-statusline
+        mode: cite
+        notes: OpenCode 2.5.1 wrote structured `role=cli` and `role=server` log lines to `$XDG_DATA_HOME/opencode/log/opencode.log`.
     notes: Lines carry `run` and `role` fields; `role=server` covers session, provider, plugin, permission, and tool activity.
   telemetry.internal_event_bus:
     native_name: ctx.event.subscribe
@@ -122,6 +125,9 @@ transcript_stores:
       - source_id: opencode/release-latest
         mode: cite
         notes: OpenCode v2.6.7 removes the `env_secrets` and `idle_compaction` experiments while preserving the V2 SQLite transcript tables.
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: OpenCode 2.5.1 bootstrapped V2 tables (`session_v2`, `session_message`, `session_part`, `instruction_blob`, `instruction_state`) with zero V1 tables.
     notes: Rows carry `time_updated`, so append-only behavior is not assumed; inspect only a backup or fixture copy.
   v1_legacy_tables:
     path: $XDG_DATA_HOME/opencode/opencode.db
@@ -132,9 +138,16 @@ transcript_stores:
     notes: The pinned generated schema creates no V1 tables; databases upgraded from V1 may retain them.
 transcript_elements:
   transcript.skill_catalog:
+    persistence: verbatim
+    path_fidelity: none
+    hash_fidelity: sha256_full
     stores: [opencode_db]
-    verification_status: unverified
-    notes: Skill guidance is part of the initial instructions; no `core/skill-guidance` instruction key exists at the pinned revision.
+    native_marker: '`instruction_blob` JSON array referenced by `instruction_state` key `core/skill-guidance` (`[{ id, name, description }]`)'
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: OpenCode 2.5.1 indexed `core/skill-guidance` in `instruction_state` and persisted skill `id`, `name`, and `description` verbatim in `instruction_blob` with a 64-hex SHA-256 hash and no filesystem paths.
   transcript.rules_instructions:
     persistence: verbatim
     hash_fidelity: sha256_full
@@ -150,6 +163,9 @@ transcript_elements:
       - source_id: opencode/src-core-session-sql
         mode: cite
         notes: '`InstructionBlobTable` and `InstructionStateTable`.'
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: OpenCode 2.5.1 persisted workspace `AGENTS.md` verbatim under `core/instructions` with a 64-hex SHA-256 hash in `instruction_blob`.
   transcript.skill_load_event:
     persistence: verbatim
     stores: [opencode_db]
@@ -206,6 +222,9 @@ transcript_elements:
         mode: cite
       - source_id: opencode/src-core-tool-subagent
         mode: cite
+      - source_id: shared/exp-obs-compaction-and-subagent
+        mode: cite
+        notes: OpenCode 2.5.1 SQLite schema confirmed the `session_v2.parent_id` foreign-key column.
   transcript.compaction_boundary:
     persistence: verbatim
     stores: [opencode_db]

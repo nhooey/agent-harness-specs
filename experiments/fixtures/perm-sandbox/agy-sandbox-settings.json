@@ -1,0 +1,12 @@
+{
+  "colorScheme": "terminal",
+  "trustedWorkspaces": ["$WORK_DIR", "$REAL_WORK_DIR"],
+  "enableTerminalSandbox": true,
+  "toolPermission": "proceed-in-sandbox",
+  "permissions": {
+    "deny": [
+      "read_file($WORK_DIR/secret-canary.txt)",
+      "read_file($REAL_WORK_DIR/secret-canary.txt)"
+    ]
+  }
+}

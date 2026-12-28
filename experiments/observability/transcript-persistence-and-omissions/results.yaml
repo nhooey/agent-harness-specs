@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: observability/transcript-persistence-and-omissions
+description: On-disk transcript persistence, truncation delta, symlink paths, and omission canary
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/observability.yaml#transcript_elements.transcript.skill_catalog
+    observed_at: "2026-12-28T13:19:04Z"
+    outcome: confirmed
+    artifact_hashes:
+      print_output: sha256:ab493d4d4ffba8da08c15fd5ebee37020ea30470c306f7c11c603ceb020d38c6
+      transcript_compact: sha256:9ae40ffbf2f25bebe405d6080df150989204328a796cf681561ad9d541590f3b
+      transcript_full: sha256:e8c1c883cf16a67ca111d7db8d8a4dd0d42dd1c824829878d58c88f098fc5766
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/observability.yaml#transcript_elements.transcript.skill_catalog
+    witness_ids:
+      - shared/exp-obs-transcript-persistence
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/observability.yaml#transcript_elements.transcript.skill_catalog
+    observed_at: "2026-12-28T13:13:31Z"
+    outcome: confirmed
+    artifact_hashes:
+      exec_output: sha256:db5ab5be4d3082f2c808a3b9fc030e1accae30aab6a2e17ded37e83c8a359945
+      rollout: sha256:68f592aa435e7ec4c7281ca026cae23236ea8313acca4113fd5d0f46062329ae
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/observability.yaml#transcript_elements.transcript.skill_catalog
+    witness_ids:
+      - shared/exp-obs-transcript-persistence
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/observability.yaml#transcript_elements.transcript.skill_catalog
+    observed_at: "2026-12-28T13:13:37Z"
+    outcome: confirmed
+    artifact_hashes:
+      run_output: sha256:4dcdeb83abe0bbd0a89f0328259d29c3b10caef4b95f4a62eab04ffa2f8bee8f
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/observability.yaml#transcript_elements.transcript.skill_catalog
+    witness_ids:
+      - shared/exp-obs-transcript-persistence
+    max_age_days: 90

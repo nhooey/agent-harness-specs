@@ -74,6 +74,9 @@ rules:
       - source_id: opencode/docs-permissions
         mode: cite
         notes: Actions and Directories sections.
+      - source_id: shared/exp-perm-file-deny-and-force-ask
+        mode: cite
+        notes: 'OpenCode 2.5.1 denied built-in `read` on `secret-canary.txt` with `Permission denied: read`.'
     notes: External paths are canonicalized and checked against `external_directory` first, which is allowed by default.
   perm.fs_deny_write:
     native_syntax: '{ "action": "edit", "resource": "<path pattern>", "effect": "deny" }'
@@ -144,6 +147,9 @@ bypass_surfaces:
       - source_id: opencode/docs-permissions
         mode: cite
         notes: Directories warning and Scanner section.
+      - source_id: shared/exp-perm-file-deny-and-force-ask
+        mode: cite
+        notes: OpenCode 2.5.1 `shell` tool executed `cat secret-canary.txt` and returned the canary despite the `read` deny rule.
     notes: Subcommands are checked individually, but `read`/`edit` path rules never see files touched by shell commands, and directory inference from command text is best effort.
   symlink_traversal:
     applies: null

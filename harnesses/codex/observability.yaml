@@ -102,6 +102,9 @@ ui:
       - source_id: codex/cli-features-list
         mode: cite
         notes: '`tui_extensions_statusline` is `stable`.'
+      - source_id: shared/exp-obs-cli-logs-and-statusline
+        mode: cite
+        notes: Codex 0.180.0 `features list` confirmed `tui_extensions_statusline` is `stable` and enabled.
     notes: Items come from a fixed identifier set, not a user command; `tui.terminal_title` configures the window title similarly.
   ui.osc_progress:
     verification_status: unverified
@@ -137,6 +140,9 @@ transcript_stores:
       - source_id: codex/cli-features-list
         mode: cite
         notes: Codex 0.180.0 adds opt-in `rollout_image_blobs` (`under development`, off) for deduplicated SQLite rollout image storage.
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: Codex 0.180.0 persisted `sessions/YYYY/MM/DD/rollout-*.jsonl` with `session_meta` and `response_item` records.
   state_sqlite:
     path: $CODEX_HOME/state_5.sqlite
     format: sqlite
@@ -188,10 +194,25 @@ transcript_stores:
         notes: History persistence.
 transcript_elements:
   transcript.skill_catalog:
-    verification_status: unverified
-    notes: Since 0.176.0 the initial skill list carries names and locations only; its rollout persistence was not confirmed.
+    persistence: truncated
+    path_fidelity: symlink_path
+    hash_fidelity: none
+    stores: [session_rollout_jsonl]
+    native_marker: '`<skills_instructions>` inside `response_item`'
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: Codex 0.180.0 persisted skill names and symlink root paths in `rollout-*.jsonl` while omitting skill descriptions and store realpaths.
+    notes: Since 0.176.0 the persisted skill list carries names and short symlink root locations only, omitting descriptions and hashes.
   transcript.rules_instructions:
-    verification_status: unverified
+    persistence: verbatim
+    stores: [session_rollout_jsonl]
+    verification_status: verified
+    citations:
+      - source_id: shared/exp-obs-transcript-persistence
+        mode: cite
+        notes: Codex 0.180.0 persisted workspace `AGENTS.md` content verbatim inside `rollout-*.jsonl`.
   transcript.skill_load_event:
     verification_status: unverified
   transcript.skill_body:
