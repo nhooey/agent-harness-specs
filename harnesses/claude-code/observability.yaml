@@ -1,0 +1,301 @@
+schema_version: 1
+harness: claude-code
+telemetry:
+  telemetry.otel_metrics:
+    config: [CLAUDE_CODE_ENABLE_TELEMETRY=1, OTEL_METRICS_EXPORTER, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_METRIC_EXPORT_INTERVAL]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Quick start and Common configuration variables sections.
+    notes: Exporters are `otlp`, `prometheus`, `console`, or `none`; metrics include `claude_code.session.count`, `claude_code.token.usage`, and `claude_code.cost.usage`.
+  telemetry.otel_logs:
+    config: [CLAUDE_CODE_ENABLE_TELEMETRY=1, OTEL_LOGS_EXPORTER, OTEL_LOG_USER_PROMPTS, OTEL_LOG_TOOL_DETAILS, OTEL_LOG_RAW_API_BODIES]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Common configuration variables and Events sections.
+    notes: Prompt text, tool parameters, and raw API bodies are redacted unless their gate variables are set.
+  telemetry.otel_traces:
+    config: [CLAUDE_CODE_ENABLE_TELEMETRY=1, CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1, OTEL_TRACES_EXPORTER]
+    verification_status: verified
+    stability: experimental
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Traces (beta) section.
+    notes: Spans link each prompt to its API requests and tool executions; `TRACEPARENT` propagates to Bash, hook, and status line commands.
+  telemetry.cli_log_file:
+    native_name: debug log
+    config: [--debug, --debug-file <path>]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Debug hooks section; `--debug` writes `~/.claude/debug/<session-id>.txt`.
+      - source_id: claude-code/cli-help
+        mode: cite
+        notes: '`--debug [filter]` and `--debug-file <path>` flags.'
+  telemetry.internal_event_bus:
+    native_name: mods on(event, handler)
+    config: ['hooks/hooks.json modules']
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-overview
+        mode: cite
+        notes: What a mod can do section; in-process handlers observe tool calls, prompts, and interface draws.
+      - source_id: claude-code/docs-mods-reference
+        mode: cite
+        notes: Telemetry section; `telemetry.log` fires before each telemetry record is logged.
+signals:
+  signal.skill_activated:
+    native_name: claude_code.skill_activated
+    channels: [telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Skill activated event section.
+    notes: Fires for `Skill` tool calls and typed `/` commands; custom skill names read `custom_skill` unless `OTEL_LOG_TOOL_DETAILS=1`.
+  signal.instructions_loaded:
+    native_name: InstructionsLoaded
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: InstructionsLoaded section.
+    notes: Observable only through the `InstructionsLoaded` hook; no OTel event is documented.
+  signal.compaction:
+    native_name: claude_code.compaction
+    channels: [telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Compaction event section.
+  signal.tool_details:
+    native_name: claude_code.tool_result
+    channels: [telemetry.otel_logs, telemetry.otel_traces]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Tool result event and Span attributes sections.
+    notes: Parameters require `OTEL_LOG_TOOL_DETAILS=1`; tool output content requires `OTEL_LOG_TOOL_CONTENT=1` with tracing.
+  signal.cost_tokens:
+    native_name: claude_code.token.usage
+    channels: [telemetry.otel_metrics, telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: Token counter, Cost counter, and API request event sections.
+ui:
+  ui.status_line:
+    native_name: statusLine
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-statusline
+        mode: cite
+        notes: Set up a status line and How status lines work sections; the command receives session JSON on stdin.
+  ui.osc_progress:
+    native_name: terminalProgressBarEnabled
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-settings-reference
+        mode: cite
+        notes: terminalProgressBarEnabled entry; reports an in-progress state to ConEmu, Ghostty 1.2.0+, and iTerm2 3.6.6+.
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Emit terminal notifications section; hook `terminalSequence` accepts OSC 9 including `9;4` taskbar progress.
+    notes: The settings entry does not name the escape sequence; hooks can emit `OSC 9;4` explicitly.
+transcript_stores:
+  session_jsonl:
+    path: $HOME/.claude/projects/<encoded-cwd>/<session-id>.jsonl
+    format: jsonl
+    truncation: Large tool outputs spill to `<session-id>/tool-results/` files.
+    subagent_storage_model: separate_file
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sessions
+        mode: cite
+        notes: Where transcripts are stored section; non-alphanumeric characters in the working directory become `-`, and names over 200 characters are truncated with a hash.
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Cleaned up automatically section; transcripts include messages, tool calls, tool results, and request parameters, and age out after `cleanupPeriodDays` (30).
+    notes: The entry format is internal and changes between versions; `CLAUDE_CONFIG_DIR` relocates the root and `CLAUDE_CODE_PROJECT_DIR_NAME` names the project directory.
+  subagent_jsonl:
+    path: $HOME/.claude/projects/<encoded-cwd>/<session-id>/subagents/agent-<agent-id>.jsonl
+    format: jsonl
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Cleaned up automatically section, subagents row.
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SubagentStop input, `agent_transcript_path` example.
+  prompt_history:
+    path: $HOME/.claude/history.jsonl
+    format: jsonl
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Kept until you delete them section, `history.jsonl` row.
+transcript_elements:
+  transcript.skill_catalog:
+    persistence: digest_only
+    path_fidelity: none
+    hash_fidelity: truncated_digest
+    stores: [session_jsonl]
+    native_marker: 'attachment.type: "skill_listing"'
+    verification_status: unverified
+    notes: The transcript documentation does not describe a skill-listing record; the 16-hex digest marker is unconfirmed.
+  transcript.rules_instructions:
+    stores: [session_jsonl]
+    native_marker: 'attachment.type: "instructions"'
+    verification_status: unverified
+    notes: Unconfirmed marker; the transcript documentation lists only messages, tool calls, results, and request parameters.
+  transcript.skill_load_event:
+    persistence: verbatim
+    stores: [session_jsonl]
+    native_marker: Skill tool_use block
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Transcripts store tool calls and results.
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Skills run through the `Skill` tool.
+    notes: Model-invoked loads appear as `Skill` tool calls; the record shape of user-typed `/skill` expansions is not documented.
+  transcript.skill_body:
+    persistence: verbatim
+    stores: [session_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Skill content lifecycle section; the rendered `SKILL.md` enters the conversation as one message.
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Transcripts store conversation messages.
+  transcript.tool_call:
+    persistence: verbatim
+    stores: [session_jsonl, subagent_jsonl]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Cleaned up automatically section.
+  transcript.tool_result:
+    persistence: verbatim
+    stores: [session_jsonl, subagent_jsonl]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Cleaned up automatically section; large outputs spill to `tool-results/`.
+    notes: Hook `updatedToolOutput` replaces what Claude sees; telemetry keeps the original.
+  transcript.subagent_link:
+    persistence: verbatim
+    stores: [subagent_jsonl]
+    native_marker: <session-id>/subagents/agent-<agent-id>.jsonl
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Subagent transcripts live under the parent session directory.
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SubagentStop `agent_transcript_path`; PostToolUse `tool_response.agentId` for `Agent` calls.
+  transcript.compaction_boundary:
+    persistence: verbatim
+    stores: [session_jsonl, subagent_jsonl]
+    native_marker: 'type: "system", subtype: "compact_boundary"'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sub-agents
+        mode: cite
+        notes: Auto-compaction section shows the record with `compactMetadata.trigger` and `preTokens`.
+  transcript.post_compaction_skills:
+    persistence: truncated
+    stores: [session_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Skill content lifecycle section; the latest invocation of each skill is re-attached, first 5,000 tokens each within a 25,000-token total.
+      - source_id: claude-code/docs-context-window
+        mode: cite
+        notes: What survives compaction section.
+    notes: Oldest skills drop first; an `invoked_skills` `attachment.type` marker is undocumented.
+compaction:
+  marker: system/compact_boundary
+  retention: explicitly_reinjected
+  verification_status: verified
+  citations:
+    - source_id: claude-code/docs-context-window
+      mode: cite
+      notes: What survives compaction section; project-root `CLAUDE.md`, skill descriptions, and invoked skill bodies reload.
+    - source_id: claude-code/docs-sub-agents
+      mode: cite
+      notes: Auto-compaction section.
+  notes: Path-scoped rules and nested `CLAUDE.md` files are summarized away and reload on demand; `SessionStart` hooks with the `compact` matcher add context afterward.
+live_capture_requirements:
+  - closes: [transcript.skill_catalog]
+    event: session.start
+    priority: recommended
+    purpose: Snapshot resolved skill directories and SHA-256 digests from a `SessionStart` command hook, since the transcript catalog fidelity is unconfirmed.
+    verification_status: unverified
+  - closes: [transcript.rules_instructions]
+    event: session.instructions_loaded
+    priority: recommended
+    purpose: Record `file_path`, `memory_type`, and `load_reason` for every instruction file, including lazy and post-compaction loads.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: InstructionsLoaded input section.
+  - closes: [transcript.skill_load_event, transcript.skill_body]
+    event: tool.before_execute
+    tool_class: tool.skill
+    priority: recommended
+    purpose: Match `Skill` in `PreToolUse` to record each model-invoked skill load with its arguments.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: UserPromptExpansion section; a `PreToolUse` hook matching `Skill` fires when Claude calls the tool.
+  - closes: [transcript.skill_load_event]
+    event: prompt.before_command_expand
+    priority: recommended
+    purpose: Capture user-typed `/skill` invocations, which bypass `PreToolUse`, from `UserPromptExpansion` `command_name` and `command_source`.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: UserPromptExpansion section.
+  - closes: [transcript.post_compaction_skills]
+    event: compaction.before
+    priority: recommended
+    purpose: Snapshot invoked skills in `PreCompact` so post-compaction truncation and drops are measurable.
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreCompact section.
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Skill content lifecycle section.
+  - closes: [transcript.post_compaction_skills, transcript.compaction_boundary]
+    event: compaction.after
+    priority: recommended
+    purpose: Record `PostCompact` `trigger` and `compact_summary` and diff them against the pre-compaction snapshot.
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostCompact input section.

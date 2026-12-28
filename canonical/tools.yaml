@@ -1,0 +1,123 @@
+schema_version: 1
+
+side_effect_profiles:
+  read_only:
+    description: Reads workspace or system state without modifying it.
+  workspace_mutate:
+    description: Creates or modifies files in the workspace.
+  exec:
+    description: Executes arbitrary processes.
+  network:
+    description: Performs outbound network requests.
+  orchestration:
+    description: Spawns, messages, or coordinates other agents or external tool servers.
+  meta:
+    description: Interacts with the user or the harness's own planning state.
+
+argument_slots:
+  command:
+    description: Shell command string or argv.
+  cwd:
+    description: Working directory for execution.
+  timeout:
+    description: Execution timeout.
+  path:
+    description: Target file path.
+  start_line:
+    description: First line of a ranged read.
+  end_line:
+    description: Last line of a ranged read.
+  content:
+    description: Full file content to write.
+  old_text:
+    description: Text to replace in an edit.
+  new_text:
+    description: Replacement text in an edit.
+  patch:
+    description: Multi-file patch body covering creates, edits, and deletes.
+  pattern:
+    description: Glob or regular-expression search pattern.
+  root:
+    description: Directory a search starts from.
+  glob:
+    description: File filter applied to a content search.
+  url:
+    description: URL to fetch.
+  query:
+    description: Web search query.
+  server:
+    description: MCP server name.
+  tool_name:
+    description: MCP tool name on the server.
+  pattern_template:
+    description: Native naming template that exposes MCP tools to the model.
+  skill_name:
+    description: Skill identifier.
+  skill_path:
+    description: Path to a skill's `SKILL.md`.
+  role:
+    description: Human-readable role or description of a child agent.
+  agent_type:
+    description: Named subagent type or persona.
+  prompt:
+    description: Instructions passed to a child agent.
+  question:
+    description: Question shown to the user.
+  options:
+    description: Answer choices offered to the user.
+  todos:
+    description: Task or checklist items with status.
+
+tools:
+  tool.shell:
+    side_effect: exec
+    slots: [command, cwd, timeout]
+    description: Run a command in a shell or PTY.
+  tool.file_read:
+    side_effect: read_only
+    slots: [path, start_line, end_line]
+    description: Read file contents.
+  tool.file_write:
+    side_effect: workspace_mutate
+    slots: [path, content, patch]
+    description: Create or overwrite a file.
+  tool.file_edit:
+    side_effect: workspace_mutate
+    slots: [path, old_text, new_text, patch]
+    description: Apply targeted in-place edits to a file.
+  tool.file_search:
+    side_effect: read_only
+    slots: [pattern, root]
+    description: Discover files by path or glob.
+  tool.content_search:
+    side_effect: read_only
+    slots: [pattern, root, glob]
+    description: Search file contents by text or regular expression.
+  tool.web_fetch:
+    side_effect: network
+    slots: [url]
+    description: Fetch a URL.
+  tool.web_search:
+    side_effect: network
+    slots: [query]
+    description: Run a web search.
+  tool.mcp:
+    side_effect: orchestration
+    slots: [server, tool_name, pattern_template]
+    description: Invoke a tool exposed by an MCP server.
+  tool.skill:
+    side_effect: meta
+    slots: [skill_name, skill_path]
+    description: Load a skill into context.
+  tool.subagent:
+    side_effect: orchestration
+    slots: [role, agent_type, prompt]
+    description: Spawn or message a child agent.
+  tool.user_prompt:
+    side_effect: meta
+    slots: [question, options]
+    description: Ask the user an interactive question.
+  tool.todo:
+    side_effect: meta
+    slots: [todos]
+    description: Create or update the harness task checklist.

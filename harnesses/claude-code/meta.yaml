@@ -1,0 +1,32 @@
+schema_version: 1
+harness: claude-code
+display_name: Claude Code
+vendor: Anthropic
+binary: claude
+verified_local_version: 2.1.352
+verified_docs_version: 2.1.353
+verified_at: 2026-12-19
+version_source_ids:
+  - claude-code/cli-version
+  - claude-code/changelog
+architecture:
+  runtime: Terminal coding-agent CLI
+  config_formats: [json, markdown]
+  extension_model: Out-of-process hook handlers (command, http, mcp_tool, prompt, agent), MCP servers, skills, subagents, and plugins bundling them.
+  summary: Hooks receive JSON on stdin and answer with exit codes or JSON on stdout; settings merge across managed, user, project, and local scopes.
+nav_links:
+  - label: Claude Code
+    url: https://code.claude.com
+    kind: homepage
+  - label: Claude Code documentation
+    url: https://code.claude.com/docs/en/overview
+    kind: official_docs
+  - label: anthropics/claude-code
+    url: https://github.com/anthropics/claude-code
+    kind: source_code
+  - label: CHANGELOG.md
+    url: https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
+    kind: changelog
+  - label: speakeasy-api/agenthooks
+    url: https://github.com/speakeasy-api/agenthooks
+    kind: upstream_oracle

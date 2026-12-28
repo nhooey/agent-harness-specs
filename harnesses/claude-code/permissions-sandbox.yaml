@@ -1,0 +1,245 @@
+schema_version: 1
+harness: claude-code
+approval_modes:
+  default:
+    description: Prompts before most edits, shell commands, and network requests; labeled Manual and accepted as `manual`.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Permission modes table.
+      - source_id: claude-code/cli-help
+        mode: cite
+        notes: '`--permission-mode` choices list `manual`.'
+  acceptEdits:
+    description: Auto-accepts file edits and common filesystem commands inside the working and additional directories.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+  plan:
+    description: Explores read-only and presents a plan before editing.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+  auto:
+    description: Runs without routine prompts while a background classifier reviews shell commands and network requests.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+  dontAsk:
+    description: Auto-denies every call that would prompt; pre-approved tools and no-approval actions still run.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+  bypassPermissions:
+    description: Skips permission prompts except actions no mode auto-approves; `--dangerously-skip-permissions` selects it.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+      - source_id: claude-code/cli-help
+        mode: cite
+        notes: '`--dangerously-skip-permissions` and `--allow-dangerously-skip-permissions` flags.'
+rules:
+  perm.tool_allow:
+    native_syntax: 'permissions.allow: ["Bash(npm run test *)", "WebFetch(domain:example.com)"]'
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Manage permissions and Permission rule syntax sections.
+    notes: Evaluation order is deny, then ask, then allow; an allow rule cannot carve an exception out of a deny or ask rule.
+  perm.tool_deny:
+    native_syntax: 'permissions.deny: ["Bash(rm *)", "WebSearch"]'
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Manage permissions and What a Bash rule doesn't match sections.
+    notes: A bare tool name removes the tool from Claude's context; a scoped rule blocks matching calls only.
+  perm.tool_ask:
+    native_syntax: 'permissions.ask: ["Bash(git push *)"]'
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Manage permissions and Compound commands sections.
+  perm.fs_deny_read:
+    native_syntax: 'permissions.deny: ["Read(./.env)", "Read(./secrets/**)"]'
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Read and Edit section; Bash subprocesses and recursive searches can still read denied files.
+      - source_id: claude-code/docs-sandbox-reference
+        mode: cite
+        notes: Permission rules that change sandbox access section; `Read(path)` deny rules also bind sandboxed commands.
+    notes: Also blocks `Edit`/`Write` on the same path and `@` mentions; `sandbox.filesystem.denyRead` adds OS enforcement for shell commands.
+  perm.fs_deny_write:
+    native_syntax: 'permissions.deny: ["Edit(./config/**)"]'
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: What Read and Edit rules cover section; `Write(path)` rules do not match, so write rules use `Edit(path)`.
+      - source_id: claude-code/docs-sandbox-reference
+        mode: cite
+        notes: Permission rules that change sandbox access section.
+  perm.shell_command_pattern:
+    native_syntax: Bash(npm run *)
+    config_paths:
+      - $HOME/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.json
+      - $PROJECT_ROOT/.claude/settings.local.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Compound commands, Wrappers, and What a Bash rule doesn't match sections.
+    notes: Rules match each subcommand after splitting on `&&`, `||`, `;`, `|`, `|&`, `&`, and newlines and stripping wrappers such as `timeout` and `nohup`; `sh -c`, absolute binary paths, and environment runners evade them.
+  perm.bypass_cache:
+    native_syntax: 'permissions.ask: ["Bash(git push *)"]'
+    config_paths:
+      - $PROJECT_ROOT/.claude/settings.json
+      - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+      - $LINUX_ETC/claude-code/managed-settings.json
+    determinism: bypassable
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Manage permissions section; a matching ask rule prompts even when a narrower allow rule matches.
+      - source_id: claude-code/docs-settings
+        mode: cite
+        notes: Permission rules combine differently than you expected; a saved "don't ask again" allow rule does not outrank an ask rule.
+    notes: Ask rules re-prompt over cached approvals; there is no per-call force-ask flag.
+sandbox:
+  sandbox.os_exec:
+    mechanism: OS-level sandbox for Bash, PowerShell, and Monitor commands and their children; Linux and WSL2 use bubblewrap with socat, and the macOS primitive is not named in the Bash sandboxing docs.
+    modes: [sandbox.enabled, sandbox.autoAllowBashIfSandboxed, sandbox.failIfUnavailable]
+    platforms: [macos, linux]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-sandboxing
+        mode: cite
+        notes: Overview and Commands that Bash sandboxing covers sections; not a security boundary.
+      - source_id: claude-code/docs-sandbox-setup
+        mode: cite
+        notes: Linux and WSL2 setup requires bubblewrap and socat.
+    notes: Off by default; without `failIfUnavailable` commands run unsandboxed when the sandbox cannot start. Built-in file and web tools, hooks, MCP servers, and mods run outside it.
+  sandbox.fs_isolation:
+    mechanism: Writes limited to the start directory and a session temp directory; `sandbox.filesystem.allowWrite`, `denyWrite`, `allowRead`, and `denyRead` plus `Edit`/`Read` rules shape access.
+    platforms: [macos, linux]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sandbox-reference
+        mode: cite
+        notes: Default access for sandboxed commands, Block reads outside your working directories, and Permission rules that change sandbox access sections.
+    notes: Reads default to most of the home directory; `permissions.blockReadsOutsideWorkingDirectories` narrows them.
+  sandbox.network_isolation:
+    mechanism: Direct connections are blocked and traffic goes through a local proxy that checks hostnames against `sandbox.network.allowedDomains` and `WebFetch(domain:...)` rules.
+    platforms: [macos, linux]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sandbox-reference
+        mode: cite
+        notes: Sandbox network proxy section.
+    notes: Hostname filtering leaves room for domain fronting.
+  sandbox.per_call_escape_hatch:
+    mechanism: The Bash `dangerouslyDisableSandbox` parameter retries a command outside the sandbox; `sandbox.allowUnsandboxedCommands` set to `false` forbids it.
+    modes: [sandbox.allowUnsandboxedCommands, sandbox.excludedCommands]
+    platforms: [macos, linux]
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-settings-reference
+        mode: cite
+        notes: sandbox.allowUnsandboxedCommands entry; an ask rule on `Bash(dangerouslyDisableSandbox:true)` forces a prompt.
+      - source_id: claude-code/docs-sandbox-reference
+        mode: cite
+        notes: What runs outside the sandbox section.
+bypass_surfaces:
+  compound_shell_command:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: What a Bash rule doesn't match section; `sh -c`, `bash -c`, and absolute paths evade Bash deny rules, and Bash subprocesses read files Read rules deny.
+    notes: Compound operators themselves are parsed; interpreters and alternate invocations are the gap.
+  symlink_traversal:
+    applies: false
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-permissions
+        mode: cite
+        notes: Symlinks section; deny rules match the requested or resolved path and allow rules need both.
+    notes: Covers built-in file tools; symlink handling inside sandboxed shell commands is not documented.
+  subagent_inheritance:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sub-agents
+        mode: cite
+        notes: Supported frontmatter fields, `permissionMode` row; non-plugin subagents can set `bypassPermissions`.
+    notes: Built-in subagents inherit the parent's permission rules; plugin subagents ignore `permissionMode`.
+  hook_trust_bypass:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Workspace trust and Disable or remove hooks sections.
+      - source_id: claude-code/docs-cli-reference
+        mode: cite
+        notes: '`--bare` skips hook discovery.'
+    notes: '`-p` and SDK sessions treat the folder as trusted so committed project hooks run; `disableAllHooks` and `--bare` turn hooks off, though non-managed settings cannot disable managed hooks.'

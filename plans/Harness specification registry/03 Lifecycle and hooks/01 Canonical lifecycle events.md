@@ -1,13 +1,11 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - capability-traits-and-fallback-model
   - canonical-tool-taxonomy
 touches:
   - canonical/lifecycle.yaml
-  - schemas/canonical/lifecycle.schema.json
-  - schemas/harness/lifecycle.schema.json
 ---
 
 # Canonical lifecycle events
@@ -30,12 +28,12 @@ No canonical YAML event tree or JSON Schema exists.
   - **`task.*`:** `task.created`, `task.completed`.
   - **`turn.*`:** `turn.before_stop`, `turn.idle`, `turn.error`, `turn.interrupt`, `turn.notification`.
 - Each canonical event specifies `domain`, `boundary_kind` (`intercept_before`, `intercept_after`, `lifecycle_transition`, `transform`), `synchronous_capable`, `supported_capabilities`, `associated_trait` (nullable, referencing `trait_id`), and `description`.
-- `schemas/canonical/lifecycle.schema.json` and `schemas/harness/lifecycle.schema.json` enforce strict offline JSON Schema 2020-12 validation, including:
+- `:ahs/CanonicalLifecycle` (`schemas/canonical.clj`) and `:ahs/HarnessLifecycle` (`schemas/harness.clj`) — exported offline to `canonical/lifecycle.schema.json` and `harness/lifecycle.schema.json` — enforce strict closed Malli and Draft 2020-12 validation, including:
   - Execution-model descriptors: `handler_types`, `wire_protocol`, `fail_policy`, `config_shape` (`flat | grouped | code_export`), `matcher_model`, `matcher_syntax`, `timeout_defaults`, `hook_env_vars` (such as `PLUGIN_ROOT`, `PLUGIN_DATA`), and `multi_hook_semantics` (`execution_order`, `decision_precedence`, `mutation_precedence`).
   - Per-event mapping records: `native_name`, `input_paths` (such as `tool_name`/`tool_input` vs. `toolCall.name`/`toolCall.args`), `decision_encodings` (such as `decision: "block"` vs. inverted `decision: "continue"` vs. `terminationBehavior`), optional `stability`/`deprecated_in`/`feature_flag`, fidelity `gaps`, `harness_exclusives`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
 
 ## Transition
 
-- Create `schemas/canonical/lifecycle.schema.json` and `schemas/harness/lifecycle.schema.json` referencing `../common.schema.json`.
+- Define `:ahs/CanonicalLifecycle` in `schemas/canonical.clj` and `:ahs/HarnessLifecycle` in `schemas/harness.clj`.
 - Author `canonical/lifecycle.yaml` synthesizing every shared and subset-shared event from [`docs/research/harnesses/lifecycle-events-and-hooks.md`](../../../docs/research/harnesses/lifecycle-events-and-hooks.md) (with `task.created` and `task.completed` under `task.*`) plus cross-reference slots for `canonical/traits.yaml` and `canonical/tools.yaml`.
-- Validate `canonical/lifecycle.yaml` offline with `check-jsonschema` and `yamllint`.
+- Validate `canonical/lifecycle.yaml` offline via `bb -m registry.validate` and `yamllint`.

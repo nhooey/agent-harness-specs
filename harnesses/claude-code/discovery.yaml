@@ -1,0 +1,619 @@
+schema_version: 1
+harness: claude-code
+discovery_layer: raw_harness
+root_env_overrides:
+  CLAUDE_CONFIG_DIR:
+    replaces: $HOME/.claude
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: Directory locations section; relocates personal settings, session history, plugins, and `.claude.json`.
+      - source_id: claude-code/docs-settings
+        mode: cite
+        notes: Find or create your settings files section.
+artifacts:
+  artifact.skills:
+    precedence: [scope.org, scope.personal, scope.project, scope.builtin]
+    collision_mode: shadow
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Choose where skills load, Resolve skills that share a name, and Edit a skill during a session sections.
+    notes: Plugin skills never collide because they load as `/plugin-name:skill-name`; a skill also shadows a same-named `.claude/commands/` file.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/.claude/skills/<name>/SKILL.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+            notes: Enterprise row; `.claude/skills/` inside the managed settings directory.
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+            notes: Delivery mechanisms section names the system directory.
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/.claude/skills/<name>/SKILL.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.personal
+        path: $HOME/.claude/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+            notes: Personal row.
+      - scope: scope.project
+        path: $CWD/.claude/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+            notes: Load skills in monorepos and subdirectories section.
+        notes: Walks up to the repository (or linked worktree) root; `.claude/skills/` below the start directory loads once Claude touches a file there.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+            notes: Plugin row.
+      - scope: scope.builtin
+        path: bundled in the claude binary
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-skills
+            mode: cite
+            notes: Bundled skills section; `disableBundledSkills` turns them off.
+  artifact.rules:
+    collision_mode: append_ordered
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-memory
+        mode: cite
+        notes: Choose where to put CLAUDE.md files, How CLAUDE.md files load, Organize rules with .claude/rules/, and AGENTS.md sections.
+    notes: Files concatenate from managed to user to project, ordered from the highest directory down to the working directory, with `CLAUDE.local.md` after `CLAUDE.md` in each directory; `@path` imports expand up to four hops.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/CLAUDE.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: Managed policy row.
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/CLAUDE.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: Managed policy row.
+      - scope: scope.personal
+        path: $HOME/.claude/CLAUDE.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: User instructions row.
+      - scope: scope.personal
+        path: $HOME/.claude/rules/**/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: User-level rules section.
+      - scope: scope.project
+        path: $CWD/CLAUDE.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: How CLAUDE.md files load section.
+        notes: Also reads `.claude/CLAUDE.md` in each directory; skips the filesystem root; subdirectory files below the working directory load lazily on first file access there.
+      - scope: scope.project
+        path: $CWD/AGENTS.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: partial
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: AGENTS.md and When Claude Code reads AGENTS.md sections.
+        notes: Loads only when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` sits in the working directory or above, unless `instructionFiles` is `claude-md-and-agents-md`; served by the `cc-plugin-agents-md@builtin` plugin (v2.1.277+).
+      - scope: scope.project
+        path: $PROJECT_ROOT/.claude/rules/**/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: Set up rules and Path-specific rules sections; `paths:` frontmatter gates loading.
+      - scope: scope.project_local
+        path: $CWD/CLAUDE.local.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: Local instructions row.
+  artifact.settings:
+    precedence: [scope.org, scope.project_local, scope.project, scope.personal]
+    collision_mode: merge_deep
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-settings
+        mode: cite
+        notes: Settings precedence, Lists merge instead of overriding, and When edits take effect sections.
+    notes: '`--settings` ranks between managed and project-local; scalar keys take the highest value while most lists merge; a few security keys honor the stricter lower-level value.'
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        drop_in_dir: $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.d/
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+            notes: Delivery mechanisms section.
+        notes: Server-managed settings and MDM policies form other managed sources.
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/managed-settings.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        drop_in_dir: $LINUX_ETC/claude-code/managed-settings.d/
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+            notes: Delivery mechanisms section.
+      - scope: scope.personal
+        path: $HOME/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-settings
+            mode: cite
+            notes: Settings files and who they affect section.
+      - scope: scope.project
+        path: $CWD/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-settings
+            mode: cite
+            notes: Where Claude Code keeps the local file in a git repository section; read from the primary working directory.
+      - scope: scope.project_local
+        path: $PROJECT_ROOT/.claude/settings.local.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-settings
+            mode: cite
+            notes: Where Claude Code keeps the local file in a git repository section.
+        notes: Lives at the git repository root (main checkout for worktrees); stays beside `.claude/settings.json` outside git, on Windows, or when the root is `$HOME`.
+  artifact.hooks:
+    collision_mode: append_ordered
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Hook locations section and Disable or remove hooks section.
+    notes: Hook entries merge across levels rather than replacing each other; an identical handler in several settings files runs once; skill and subagent frontmatter can also declare hooks.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+            notes: Managed policy settings row.
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/managed-settings.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.personal
+        path: $HOME/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+      - scope: scope.project_local
+        path: $PROJECT_ROOT/.claude/settings.local.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/hooks/hooks.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-hooks
+            mode: cite
+            notes: Plugin `hooks/hooks.json` row.
+  artifact.mcp_servers:
+    precedence: [scope.org, scope.project_local, scope.project, scope.personal, scope.plugin]
+    collision_mode: shadow
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mcp
+        mode: cite
+        notes: MCP installation scopes and Scope hierarchy and precedence sections.
+    notes: The whole entry from the highest source wins; scopes match by name while plugins and claude.ai connectors match by endpoint; `managedMcpServers` outranks every scope.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/managed-mcp.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+            notes: Delivery mechanisms section, file-based bullet.
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/managed-mcp.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.project_local
+        path: $HOME/.claude.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: projects.<project-path>.mcpServers
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-mcp
+            mode: cite
+            notes: Local scope section.
+        notes: MCP local scope lives in the home-directory `.claude.json`, not in `.claude/settings.local.json`.
+      - scope: scope.project
+        path: $PROJECT_ROOT/.mcp.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-mcp
+            mode: cite
+            notes: Project scope section; interactive sessions ask for approval first.
+      - scope: scope.personal
+        path: $HOME/.claude.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: mcpServers
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-mcp
+            mode: cite
+            notes: User scope section.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/.mcp.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-mcp
+            mode: cite
+            notes: Plugin-provided MCP servers section; servers may also sit inline in `plugin.json`.
+  artifact.commands:
+    precedence: [scope.personal, scope.project]
+    collision_mode: shadow
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Choose where skills load (command files bullet) and Resolve skills that share a name sections.
+      - source_id: claude-code/docs-claude-directory
+        mode: cite
+        notes: '`.claude/commands/` and `~/.claude/commands/` entries.'
+    notes: Command files follow skill resolution; a skill with the same name wins over a command file. Precedence for commands across scopes is inferred from the skill rules.
+    locations:
+      - scope: scope.personal
+        path: $HOME/.claude/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-claude-directory
+            mode: cite
+      - scope: scope.project
+        path: $PROJECT_ROOT/.claude/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-claude-directory
+            mode: cite
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-manifest
+            mode: cite
+            notes: Standard layout section.
+  artifact.subagents:
+    precedence: [scope.org, scope.project, scope.personal, scope.plugin]
+    collision_mode: shadow
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-sub-agents
+        mode: cite
+        notes: Choose the subagent scope section; the `--agents` CLI flag ranks second.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/.claude/agents/**/*.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-sub-agents
+            mode: cite
+            notes: Managed subagents paragraph.
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/.claude/agents/**/*.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-sub-agents
+            mode: cite
+          - source_id: claude-code/docs-managed-settings
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.claude/agents/**/*.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-sub-agents
+            mode: cite
+            notes: Project subagents are discovered by walking up to the repository root; the closest definition wins.
+      - scope: scope.personal
+        path: $HOME/.claude/agents/**/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-sub-agents
+            mode: cite
+            notes: Scanned recursively; identity comes from the `name` frontmatter.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/agents/**/*.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-sub-agents
+            mode: cite
+            notes: Plugin subagents ignore `hooks`, `mcpServers`, and `permissionMode`.
+  artifact.plugins_registry:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-install
+        mode: cite
+        notes: Choose an install scope section.
+      - source_id: claude-code/docs-plugins-loading
+        mode: cite
+        notes: Find where a plugin came from section and name-conflict order.
+    notes: Managed `enabledPlugins` locks a plugin id; `--plugin-dir` and `CLAUDE_CODE_PLUGIN_DIRS` load `@inline` plugins for one session; `@skills-dir` plugins live under skills directories.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: enabledPlugins
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-loading
+            mode: cite
+      - scope: scope.org
+        path: $LINUX_ETC/claude-code/managed-settings.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: enabledPlugins
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-loading
+            mode: cite
+      - scope: scope.personal
+        path: $HOME/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: enabledPlugins
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-install
+            mode: cite
+            notes: User scope bullet.
+      - scope: scope.project
+        path: $CWD/.claude/settings.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: enabledPlugins
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-install
+            mode: cite
+            notes: Project scope bullet.
+      - scope: scope.project_local
+        path: $PROJECT_ROOT/.claude/settings.local.json
+        traversal_mode: repo_root
+        manifest_tier: declared_manifest
+        declared_manifest: enabledPlugins
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-plugins-install
+            mode: cite
+            notes: Local scope bullet.
+      - scope: scope.personal
+        path: $HOME/.claude/plugins/installed_plugins.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: installed_plugins.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-claude-directory
+            mode: cite
+            notes: What's not shown table, Installed plugins row.
+        notes: Install record beside cloned marketplaces and the versioned plugin cache.
+      - scope: scope.builtin
+        path: bundled in the claude binary
+        verification_status: verified
+        citations:
+          - source_id: claude-code/docs-memory
+            mode: cite
+            notes: Choose which instruction files load section names the `cc-plugin-agents-md@builtin` plugin.
+symlinks:
+  follows_directory_symlinks:
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-skills
+        mode: cite
+        notes: Symlinked folders bullet; a skill folder may link elsewhere and loads once per target.
+      - source_id: claude-code/docs-memory
+        mode: cite
+        notes: Share rules across projects with symlinks section.
+    notes: Rule symlinks that resolve outside the working directory wait for external-import approval; plugin components may not link outside the plugin root.
+  follows_file_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-memory
+        mode: cite
+        notes: Exclude specific CLAUDE.md files section covers file-level rule symlinks.
+  tolerates_readonly_store_paths:
+    value: null
+    verification_status: unverified
+  resolves_realpath_in_logs:
+    value: null
+    verification_status: unverified

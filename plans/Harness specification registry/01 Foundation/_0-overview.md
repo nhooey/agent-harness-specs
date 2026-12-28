@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - nix-devshell-and-checks
   - registry-layout-and-envelope
@@ -27,7 +27,7 @@ Provenance metadata (`verified_version`, upstream documentation URLs, and `Unver
 
 - Do not invent a bespoke schema language or embed prose paragraphs inside enum values; keep shared primitives minimal and composable via JSON Schema `$defs`.
 - Do not allow silent absence to mean "unsupported"; require explicit structured `verification_status` (`verified`, `partial`, `unverified`, `unsupported`) with `minItems: 1` citations on `verified` and `partial`, optional citations (recommended when explicit negative evidence exists) on `unsupported`, and zero citations on `unverified`.
-- Do not embed multi-line shell or jq validation scripts inline inside `flake.nix`; keep `.rumdl.toml`, `.yamllint.yaml`, `scripts/validate-registry.sh`, and `scripts/check-refs.jq` as standalone tracked files.
+- Do not embed multi-line validation scripts inline inside `flake.nix`; keep `.rumdl.toml`, `.yamllint.yaml`, `bb.edn`, `scripts/registry/validate.clj`, `scripts/registry/refs.clj`, `scripts/export_schemas.clj`, `scripts/check_sentence_per_line.clj`, and `test/registry_test.clj` as standalone tracked files.
 
 ## Subsystem contract
 
@@ -35,16 +35,13 @@ Provenance metadata (`verified_version`, upstream documentation URLs, and `Unver
 
 ## Desired state
 
-- `flake.nix`, `flake.lock`, `.envrc`, `.gitignore`, `.rumdl.toml`, `.yamllint.yaml`, `scripts/validate-registry.sh`, and `scripts/check-refs.jq` provide an offline devshell and `checks.${system}` pinning `citena` (`packages.<system>.schemas`, `packages.<system>.citena`) and all validation tools with zero runtime adapter code.
-- `schemas/common.schema.json` defines reusable offline JSON Schema 2020-12 primitives for schema versioning, canonical identifiers, `trait_id`, `verification_status`, stability/deprecation metadata, navigation links, and structured fidelity gaps.
-- `harnesses/{claude-code,antigravity-cli,opencode,codex}/meta.yaml` record each harness's canonical ID, display name, binary name, `verified_local_version`, `verified_docs_version`, `verified_at`, and primary navigation links, validating against `schemas/harness/meta.schema.json`.
-- `canonical/traits.yaml` defines the closed vocabulary of portable baseline capabilities (bound to `canonical/lifecycle.yaml` IDs), optional capability traits (`trait:*`), and fallback-ladder target layers (linked to `canonical/permissions-sandbox.yaml` `perm.*`/`sandbox.*` IDs), validating against `schemas/canonical/traits.schema.json`.
-- Repo-root `sources.yaml` and `watch.yaml`, together with `schemas/experiment-spec.schema.json` and `schemas/experiment-details.schema.json`, wire claim-level citations (`git_span`, `web_doc`, `local_cli`, `experiment`), upstream watchlists, and experiment specs/ledger `details` directly onto `citena`'s authoritative exported schemas (`citations.schema.json`, `sources.schema.json`, `ledger.schema.json`).
+- `flake.nix`, `flake.lock`, `.envrc`, `.gitignore`, `.rumdl.toml`, `.yamllint.yaml`, `bb.edn`, `scripts/registry/validate.clj`, `scripts/registry/refs.clj`, `scripts/export_schemas.clj`, `scripts/check_sentence_per_line.clj`, and `test/registry_test.clj` provide an offline devshell, exported JSON Schemas (`packages.<system>.schemas`), and `checks.${system}` pinning `citena` (`packages.<system>.schemas`, `packages.<system>.citena`, and Malli jars) and all validation tools with zero runtime adapter code.
+- `schemas/common.clj`, `schemas/canonical.clj`, `schemas/harness.clj`, and `schemas/core.clj` define reusable Malli primitives and closed record schemas for schema versioning, canonical identifiers, `trait_id`, `verification_status`, stability/deprecation metadata, navigation links, structured fidelity gaps, and offline Draft 2020-12 export (`packages.<system>.schemas`).
+- `harnesses/{claude-code,antigravity-cli,opencode,codex}/meta.yaml` record each harness's canonical ID, display name, binary name, `verified_local_version`, `verified_docs_version`, `verified_at`, and primary navigation links, validating against `:ahs/HarnessMeta` (`harness/meta.schema.json`).
+- `canonical/traits.yaml` defines the closed vocabulary of portable baseline capabilities (bound to `canonical/lifecycle.yaml` IDs), optional capability traits (`trait:*`), and fallback-ladder target layers (linked to `canonical/permissions-sandbox.yaml` `perm.*`/`sandbox.*` IDs), validating against `:ahs/CanonicalTraits` (`canonical/traits.schema.json`).
+- Repo-root `sources.yaml` and `watch.yaml`, together with `:ahs/ExperimentSpec` and `:ahs/ExperimentDetails` (`experiment-spec.schema.json`, `experiment-details.schema.json`), wire claim-level citations (`git_span`, `web_doc`, `local_cli`, `experiment`), upstream watchlists, and experiment specs/ledger `details` directly onto `citena`'s authoritative exported schemas (`citations.schema.json`, `sources.schema.json`, `ledger.schema.json`).
 
 ### Check
 
-- `nix flake check` exits `0` offline, validating `harnesses/*/meta.yaml`, `canonical/traits.yaml`, `sources.yaml`, strict YAML 1.2 compliance via `yamllint`, `citena verify`, `plans check`, and `treefmt`.
-- `check-jsonschema --schemafile schemas/harness/meta.schema.json harnesses/*/meta.yaml` exits `0` for all four harnesses (`claude-code`, `antigravity-cli`, `opencode`, `codex`).
-- `check-jsonschema --schemafile <citena-schemas>/sources.schema.json sources.yaml` exits `0`.
-- `check-jsonschema --schemafile schemas/canonical/traits.schema.json canonical/traits.yaml` exits `0`.
-- No schema file under `schemas/` contains a remote HTTP/HTTPS `$id` attribute.
+- `nix flake check` exits `0` offline, validating `harnesses/*/meta.yaml`, `canonical/traits.yaml`, `sources.yaml`, exported Draft 2020-12 metaschemas, strict YAML 1.2 compliance via `yamllint`, pure unit tests (`test/registry_test.clj`), `citena verify`, `plans check`, and `treefmt`.
+- `nix build --no-link .#schemas` exports all 18 Draft 2020-12 `.schema.json` files with `#/$defs/` and zero remote `$id` URLs.

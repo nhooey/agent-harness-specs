@@ -1,0 +1,116 @@
+schema_version: 1
+harness: antigravity-cli
+surfaces:
+  plugin.hooks:
+    paths: [hooks.json]
+    native_name: hooks.json
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Lifecycle hooks; Agent Plugins 1.1.0 portable `hooks.json` targets the Antigravity App only.
+  plugin.skills:
+    paths: [skills/<name>/SKILL.md]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Agent skills; `plugin.json` `skills` adds extra directories.
+  plugin.commands:
+    paths: [skills/<name>/SKILL.md]
+    native_name: /<skill-name>
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-plugins
+        mode: cite
+        notes: Slash command invocation of plugin skills.
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Warnings in multi-tool repositories (`commands/` is not loaded).
+    notes: Commands exist only as skill-derived slash commands; a `commands/` directory is ignored.
+  plugin.mcp_servers:
+    paths: [mcp_config.json]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: MCP servers; servers are namespaced `<plugin-name>_<server-key>` and Agent Plugins packages use `mcp.json`.
+  plugin.custom_tools:
+    verification_status: unsupported
+    notes: Plugins add tools only through MCP servers.
+  plugin.subagents:
+    paths: [agents/<name>.md, agents/<name>/agent.md]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Subagents.
+  plugin.rules:
+    paths: [rules/AGENTS.md, rules/GEMINI.md, rules/<name>.md]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Rules.
+  plugin.push_channels:
+    verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Sidecars run only in the Antigravity App for global plugins; the CLI does not run them.
+  plugin.runtime_transforms:
+    verification_status: unsupported
+  plugin.tui:
+    verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Directory structure (`themes/` holds Antigravity App UI theme definitions).
+packaging:
+  packaging.manifest:
+    value: plugin.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Manifest file (`plugin.json`) and full JSON schema.
+    notes: '`.antigravity-plugin/plugin.json` takes precedence over a root `plugin.json`; only `name` is required.'
+  packaging.marketplace:
+    value: false
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-plugins
+        mode: cite
+        notes: CLI shell subcommands (`agy plugin install` from a GitHub URL or local directory) and manual plugin installation.
+    notes: Marketplace installs use `<plugin>@antigravity-plugins-official` or `@antigravity-plugins-partners` and need an `agy` sign-in.
+  packaging.symlink_tolerance:
+    value: inside_root_only
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.6 refuses plugins containing symlinks that point outside the plugin; CLI 1.5.3 supports plugins installed as symbolic links.
+  packaging.readonly_store:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Plugin path variables (read-only plugin root plus writable `${PLUGIN_DATA}`).
+    notes: Installed plugin roots are read-only by design; `/nix/store` roots are not tested in public docs.
+  packaging.hook_file_path:
+    value: hooks.json
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Pre-publish checklist (`<plugin-root>/hooks.json`); `hooks/hooks.json` is ignored.
+  packaging.activation_scopes:
+    scopes: [scope.personal, scope.project]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-plugins
+        mode: cite
+        notes: Manual plugin installation (`$HOME/.gemini/config/plugins/` and `.agents/plugins/`).
+    notes: '`plugins.json` manifests register plugins stored elsewhere; organization-managed plugins also exist but their delivery path is undocumented.'

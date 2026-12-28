@@ -1,0 +1,21 @@
+# Strict YAML 1.2 Core Schema profile shared with citena's snakeyaml-engine loader.
+# yamllint cannot forbid anchor declarations or `<<` merge keys outright; scripts/registry/validate.clj rejects every anchor, alias, and merge key structurally via `yq`.
+extends: default
+
+rules:
+  anchors:
+    forbid-undeclared-aliases: true
+    forbid-duplicated-anchors: true
+    forbid-unused-anchors: true
+  comments:
+    min-spaces-from-content: 1
+  document-start: disable
+  key-duplicates:
+    forbid-duplicated-merge-keys: true
+  line-length: disable
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: true

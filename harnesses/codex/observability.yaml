@@ -1,0 +1,263 @@
+schema_version: 1
+harness: codex
+telemetry:
+  telemetry.otel_metrics:
+    native_name: '[otel] metrics_exporter'
+    config: ['otel.metrics_exporter', 'otel.exporter', 'analytics.enabled']
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: OTel metrics emitted and Metrics catalog; the default `statsig` exporter follows `analytics.enabled`.
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`otel.metrics_exporter`.'
+  telemetry.otel_logs:
+    native_name: '[otel] exporter'
+    config: ['otel.exporter = { otlp-http = {...} }', 'otel.exporter = { otlp-grpc = {...} }', 'otel.environment', 'otel.log_user_prompt']
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: Observability and telemetry; disabled by default, `exporter = "none"` records but sends nothing.
+    notes: Only user-level config may set `[otel]`; project `.codex/config.toml` ignores it.
+  telemetry.otel_traces:
+    native_name: '[otel] trace_exporter'
+    config: ['otel.trace_exporter', 'otel.span_attributes', 'otel.tracestate']
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`otel.trace_exporter` and `otel.trace_exporter.<id>.*` keys.'
+  telemetry.cli_log_file:
+    native_name: codex-tui.log
+    config: [log_dir, RUST_LOG]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`log_dir` defaults to `$CODEX_HOME/log`; setting it enables the opt-in plaintext `codex-tui.log`.'
+      - source_id: codex/docs-environment-variables
+        mode: cite
+        notes: Diagnostics; the interactive CLI records diagnostics in bounded local stores by default.
+  telemetry.internal_event_bus:
+    verification_status: unsupported
+    notes: Codex has no in-process plugin runtime; `codex exec --json` emits an external JSONL event stream instead.
+    citations:
+      - source_id: codex/docs-non-interactive-mode
+        mode: cite
+        notes: '`--json` event types `thread.started`, `turn.started`, `turn.completed`, `turn.failed`, `item.*`, `error`.'
+signals:
+  signal.skill_activated:
+    native_name: codex.skill.injected
+    channels: [telemetry.otel_metrics]
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: Threads, tasks, and features metrics (`skill.injected` with `status` and `skill`).
+    notes: Counts skill injections; implicit loads through shell reads surface only as `codex.tool.call` for `exec_command`.
+  signal.instructions_loaded:
+    verification_status: unverified
+  signal.compaction:
+    native_name: codex.task.compact
+    channels: [telemetry.otel_metrics]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: '`task.compact` counts compactions by `type` (`remote` or `local`).'
+  signal.tool_details:
+    native_name: codex.tool_result
+    channels: [telemetry.otel_logs, telemetry.otel_metrics]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: What gets emitted (`codex.tool_decision`, `codex.tool_result`) and `tool.call` metrics.
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`otel.tool_result.max_bytes` caps logged output at 2048 bytes by default.'
+  signal.cost_tokens:
+    native_name: codex.turn.token_usage
+    channels: [telemetry.otel_metrics, telemetry.otel_logs]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: '`turn.token_usage` histogram and `codex.sse_event` token counts on `response.completed`.'
+ui:
+  ui.status_line:
+    native_name: tui.status_line
+    verification_status: verified
+    stability: stable
+    feature_flag: tui_extensions_statusline
+    citations:
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`tui.status_line` orders footer item identifiers; `null` disables it.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`tui_extensions_statusline` is `stable`.'
+    notes: Items come from a fixed identifier set, not a user command; `tui.terminal_title` configures the window title similarly.
+  ui.osc_progress:
+    verification_status: unverified
+    notes: '`tui.notification_method = "osc9"` emits OSC 9 notifications; no `OSC 9;4` progress reporting was found.'
+transcript_stores:
+  session_rollout_jsonl:
+    path: $CODEX_HOME/sessions/<YYYY>/<MM>/<DD>/rollout-<YYYY-MM-DDThh-mm-ss>-<thread-id>.jsonl
+    format: jsonl
+    append_only: true
+    truncation: Rollouts older than seven days compress in place to `.jsonl.zst`; archived threads move to `$CODEX_HOME/archived_sessions/`; `codex exec --ephemeral` skips persistence.
+    subagent_storage_model: separate_file
+    record_types: [session_meta, response_item, compacted, turn_context, event_msg]
+    verification_status: verified
+    citations:
+      - source_id: codex/src-rollout-recorder
+        mode: cite
+        notes: '`precompute_new_rollout_path` builds `sessions/YYYY/MM/DD`; record type dispatch on `session_meta`, `response_item`, and `compacted`.'
+      - source_id: codex/src-rollout-file-name
+        mode: cite
+        notes: '`RolloutFileName::parse` (`rollout-<timestamp>-<thread-id>[_<rollout-id>].jsonl`).'
+      - source_id: codex/src-rollout-lib
+        mode: cite
+        notes: '`SESSIONS_SUBDIR` and `ARCHIVED_SESSIONS_SUBDIR`.'
+      - source_id: codex/src-rollout-compression
+        mode: cite
+        notes: '`COMPRESSED_SUFFIX` and `MIN_ROLLOUT_AGE`.'
+      - source_id: codex/src-history-lib
+        mode: cite
+        notes: '`RolloutItem` variants.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: '`SubagentStop` reports a separate `agent_transcript_path`; transcript format is not a stable hook interface.'
+  state_sqlite:
+    path: $CODEX_HOME/state_5.sqlite
+    format: sqlite
+    verification_status: partial
+    citations:
+      - source_id: codex/src-state-sqlite
+        mode: cite
+        notes: '`STATE_DB_FILENAME` under `sqlite_home`.'
+      - source_id: codex/docs-environment-variables
+        mode: cite
+        notes: '`CODEX_SQLITE_HOME` defaults to `CODEX_HOME`; `sqlite_home` takes precedence.'
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: '`db.backfill` metrics record the initial state DB backfill.'
+    notes: Thread metadata index backfilled from rollouts; rollouts remain the transcript of record.
+  thread_history_sqlite:
+    path: $CODEX_HOME/thread_history_1.sqlite
+    format: sqlite
+    verification_status: partial
+    stability: experimental
+    feature_flag: background_paginated_rollout_migration
+    citations:
+      - source_id: codex/src-state-sqlite
+        mode: cite
+        notes: '`THREAD_HISTORY_DB_FILENAME`.'
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`migrate-rollouts` migrates legacy local sessions to paginated thread history.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`background_paginated_rollout_migration` is `under development`.'
+  logs_sqlite:
+    path: $CODEX_HOME/logs_2.sqlite
+    format: sqlite
+    verification_status: partial
+    citations:
+      - source_id: codex/src-state-sqlite
+        mode: cite
+        notes: '`LOGS_DB_FILENAME`; may live in a separate local logs directory.'
+  history_jsonl:
+    path: $CODEX_HOME/history.jsonl
+    format: jsonl
+    append_only: false
+    truncation: '`history.max_bytes` drops the oldest entries; `history.persistence = "none"` disables the file.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: History persistence.
+transcript_elements:
+  transcript.skill_catalog:
+    verification_status: unverified
+    notes: Since 0.176.0 the initial skill list carries names and locations only; its rollout persistence was not confirmed.
+  transcript.rules_instructions:
+    verification_status: unverified
+  transcript.skill_load_event:
+    verification_status: unverified
+  transcript.skill_body:
+    verification_status: unverified
+  transcript.tool_call:
+    persistence: verbatim
+    stores: [session_rollout_jsonl]
+    native_marker: '`type: response_item` lines carrying function and custom tool calls'
+    verification_status: partial
+    citations:
+      - source_id: codex/src-history-lib
+        mode: cite
+        notes: '`RolloutItem::ResponseItem` persists model response items.'
+  transcript.tool_result:
+    persistence: truncated
+    stores: [session_rollout_jsonl]
+    native_marker: '`type: response_item` tool output lines'
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`tool_output_token_limit` budgets stored tool outputs in history.'
+  transcript.subagent_link:
+    stores: [session_rollout_jsonl]
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: '`SubagentStart`/`SubagentStop` carry `agent_id` and `agent_transcript_path`; subagent hooks use the parent `session_id`.'
+    notes: Each agent thread writes its own rollout; the in-file parent pointer field was not confirmed.
+  transcript.compaction_boundary:
+    persistence: verbatim
+    stores: [session_rollout_jsonl]
+    native_marker: '`type: compacted` with `message` and `replacement_history`'
+    verification_status: verified
+    citations:
+      - source_id: codex/src-history-lib
+        mode: cite
+        notes: '`CompactedItem` fields.'
+      - source_id: codex/src-rollout-recorder
+        mode: cite
+        notes: '`compacted` record dispatch.'
+  transcript.post_compaction_skills:
+    verification_status: unverified
+compaction:
+  marker: '`type: compacted` rollout line'
+  verification_status: partial
+  citations:
+    - source_id: codex/src-history-lib
+      mode: cite
+      notes: '`CompactedItem` stores the summary `message`, optional `replacement_history`, and `retained_context`.'
+    - source_id: codex/docs-config-reference
+      mode: cite
+      notes: '`model_auto_compact_token_limit`, `model_post_turn_compact_threshold_percent`, and `compact_prompt`.'
+    - source_id: codex/docs-hooks
+      mode: cite
+      notes: SessionStart `source compact` runs before the next model request after root compaction.
+  notes: Retention class is unconfirmed; compaction keeps a summary plus retained context, and loaded skills survive only if a `SessionStart` `compact` hook re-injects them.
+live_capture_requirements:
+  - closes: [transcript.skill_catalog, transcript.rules_instructions]
+    event: session.start
+    priority: recommended
+    purpose: Snapshot resolved skill roots, `AGENTS.md` chain, and SHA-256 digests from a `SessionStart` hook.
+    verification_status: unverified
+  - closes: [transcript.skill_load_event, transcript.skill_body]
+    event: tool.before_execute
+    tool_class: tool.shell
+    priority: recommended
+    purpose: Record `Bash` hook calls whose `tool_input.command` reads a `SKILL.md`, with path and digest.
+    verification_status: unverified
+  - closes: [transcript.post_compaction_skills]
+    event: session.start
+    priority: recommended
+    purpose: Re-snapshot loaded skills from a `SessionStart` hook matching `compact`.
+    verification_status: unverified

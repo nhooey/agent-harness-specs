@@ -1,0 +1,730 @@
+schema_version: 1
+harness: claude-code
+execution_model:
+  config_files:
+    - $HOME/.claude/settings.json
+    - $PROJECT_ROOT/.claude/settings.json
+    - $PROJECT_ROOT/.claude/settings.local.json
+    - $MACOS_APP_SUPPORT/ClaudeCode/managed-settings.json
+    - $LINUX_ETC/claude-code/managed-settings.json
+    - $PLUGIN_ROOT/hooks/hooks.json
+  config_shapes: [grouped, code_export]
+  handler_types: [command, http, mcp_tool, prompt, agent]
+  wire_protocol:
+    transport: stdin_stdout
+    input: Event JSON on stdin for `command` handlers, as the POST body for `http` handlers, and as `$ARGUMENTS` for `prompt` and `agent` handlers.
+    output: One JSON object on stdout or in a 2xx response body carrying universal fields (`continue`, `systemMessage`), a top-level `decision`/`reason`, or `hookSpecificOutput`; plain stdout adds context on a few events.
+    block_signal: Exit code 2 with the reason on stderr.
+  fail_policy:
+    default: fail_open
+    notes: Failures, non-0/2 exits, and timeouts are non-blocking unless a `command`, `http`, or `mcp_tool` handler sets `onFailure` to `block`; a timed-out `PreModelSwitch` hook blocks the switch.
+  matcher_model: regex
+  matcher_syntax: A matcher of only letters, digits, `_`, `-`, spaces, `,`, and `|` is an exact name or `|`/`,` list; anything else is an unanchored JavaScript regular expression over the event field (the tool name on tool events); `*`, empty, or omitted matches all, and a handler-level `if` adds permission-rule syntax.
+  timeout_defaults:
+    default_seconds: 600
+    configurable: true
+    notes: '`prompt` handlers default to 30 s and `agent` handlers to 60 s; `UserPromptSubmit`, `Interrupt`, `PreModelSwitch`, and `PostModelSwitch` default to 30 s, `MessageDisplay` to 10 s, and `SessionEnd` hooks share a 1.5 s budget.'
+  hook_env_vars:
+    CLAUDE_PROJECT_DIR: Directory the session started in; stays fixed when Claude enters a worktree.
+    CLAUDE_PLUGIN_ROOT: Installation directory of the plugin that owns the hook.
+    CLAUDE_PLUGIN_DATA: Persistent data directory of the plugin that survives updates.
+    CLAUDE_PLUGIN_OPTION_<KEY>: Plugin `userConfig` value for shell-form plugin hooks.
+    CLAUDE_ENV_FILE: File whose `export` lines later Bash commands source; set for `SessionStart`, `Setup`, `CwdChanged`, and `FileChanged`.
+    CLAUDE_CODE_REMOTE: Set to `true` in remote web environments.
+  multi_hook_semantics:
+    execution_order: Matching handlers run in parallel, with at most 12 `prompt` or `agent` handlers at once; an identical handler defined in several settings files runs once.
+    decision_precedence: '`PreToolUse` resolves deny > defer > ask > allow; `PreModelSwitch` resolves deny > ask > allow; an `Elicitation` decline overrides accept or cancel; every `additionalContext` value is delivered.'
+    mutation_precedence: Precedence among concurrent `updatedInput` rewrites is undocumented; one hook's `updatedToolOutput` can replace another hook's rewrite.
+  verification_status: verified
+  citations:
+    - source_id: claude-code/docs-hooks
+      mode: cite
+      notes: Configuration, Hook handler fields, Hook input and output, Timeouts, and Block the action when a hook fails sections.
+    - source_id: claude-code/docs-mods-reference
+      mode: cite
+      notes: Files section; mods export `register(on, options)` from a module named in `hooks/hooks.json`.
+  notes: '`code_export` covers plugin mods, whose `hooks/hooks.json` names an ES module of in-process handlers; settings hooks use the grouped event → matcher group → handler shape.'
+traits:
+  trait:stop_veto:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Stop decision control section.
+    notes: An 8-consecutive-continuation cap ends the turn; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it.
+  trait:compaction_guard:
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreCompact, PostCompact, and SessionStart sections.
+    notes: '`PreCompact` observes, blocks, and steers the summary; `PostCompact` only observes, so post-compaction injection runs through `SessionStart` with the `compact` matcher.'
+  trait:permission_intercept:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PermissionRequest section.
+  trait:per_llm_call_transform:
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: turn.step and prompt.section mod events.
+    notes: Only plugin mods see each model step; settings hooks fire per user prompt.
+  trait:governance_lifecycle:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: ConfigChange, InstructionsLoaded, WorktreeCreate, and SubagentStart sections.
+  trait:runtime_shaping:
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: tool.describe and tool.offer mod events.
+    notes: Mods rewrite tool definitions; no hook rewrites the shell environment in process (`CLAUDE_ENV_FILE` persists variables from `SessionStart`).
+  trait:native_otel:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-monitoring
+        mode: cite
+        notes: OpenTelemetry metrics and events configuration.
+  trait:post_tool_read_modify_write:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostToolUse input and decision control sections; input carries `tool_response` and output may set `updatedToolOutput`.
+  trait:push_channels:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-channels
+        mode: cite
+        notes: Channels push events from an MCP server into a running session.
+events:
+  session.start:
+    native_name: SessionStart
+    capabilities: [observe, inject_context]
+    matcher: 'Session source: `startup`, `resume`, `clear`, `compact`, or `fork`.'
+    input_paths:
+      source: source
+      model: model
+      agent_type: agent_type
+    decision_encodings:
+      inject_context: hookSpecificOutput.additionalContext, or plain stdout on exit 0
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SessionStart section.
+    notes: Only `command` and `mcp_tool` handlers run; launch-time `mcp_tool` hooks are skipped. Output can also set `initialUserMessage`, `sessionTitle`, `watchPaths`, and `reloadSkills`.
+  session.end:
+    native_name: SessionEnd
+    capabilities: [observe]
+    matcher: 'Exit reason: `clear`, `resume`, `logout`, `prompt_input_exit`, or `other`.'
+    input_paths:
+      reason: reason
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SessionEnd section.
+  session.setup:
+    native_name: Setup
+    capabilities: [observe]
+    matcher: '`init` or `maintenance`.'
+    input_paths:
+      trigger: trigger
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Setup section.
+    notes: Fires for `--init-only`, or `--init`/`--maintenance` with `-p`; JSON output is discarded, so it cannot inject context.
+  session.config_changed:
+    native_name: ConfigChange
+    capabilities: [observe, block]
+    matcher: '`user_settings`, `project_settings`, `local_settings`, `policy_settings`, or `skills`.'
+    input_paths:
+      source: source
+      file_path: file_path
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block"} skips the reload'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: ConfigChange section.
+    notes: '`policy_settings` changes cannot be blocked; server-managed and MDM updates do not fire the hook.'
+  session.cwd_changed:
+    native_name: CwdChanged
+    capabilities: [observe]
+    input_paths:
+      old_cwd: old_cwd
+      new_cwd: new_cwd
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: CwdChanged section.
+  session.directory_added:
+    native_name: DirectoryAdded
+    capabilities: [observe]
+    matcher: '`slash_command` or `register_repo_root`.'
+    input_paths:
+      directory: directory
+      source: source
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: DirectoryAdded section.
+  session.instructions_loaded:
+    native_name: InstructionsLoaded
+    capabilities: [observe]
+    matcher: 'Load reason: `session_start`, `nested_traversal`, `path_glob_match`, `include`, or `compact`.'
+    input_paths:
+      file_path: file_path
+      memory_type: memory_type
+      load_reason: load_reason
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: InstructionsLoaded section.
+    notes: Covers `CLAUDE.md`, `.claude/rules/*.md`, and direct `AGENTS.md` reads (v2.1.346+).
+  session.worktree_created:
+    native_name: WorktreeCreate
+    capabilities: [observe, block]
+    input_paths:
+      name: name
+    decision_encodings:
+      block: Any non-zero exit fails worktree creation
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: WorktreeCreate section.
+    notes: Replaces default `git worktree` creation; the hook prints the worktree path on stdout (HTTP returns `hookSpecificOutput.worktreePath`).
+  session.worktree_removed:
+    native_name: WorktreeRemove
+    capabilities: [observe]
+    input_paths:
+      worktree_path: worktree_path
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: WorktreeRemove section.
+    notes: A non-zero exit also fails removal when the directory still exists.
+  session.file_changed:
+    native_name: FileChanged
+    capabilities: [observe]
+    matcher: Literal filenames split on `|`, watched in the working directory.
+    input_paths:
+      file_path: file_path
+      event: event
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: FileChanged section.
+  session.shell_env:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Persist environment variables section; the event table lists no per-command environment hook.
+    emulation: '`SessionStart`, `Setup`, `CwdChanged`, and `FileChanged` hooks append `export` lines to `$CLAUDE_ENV_FILE`, which every later Bash command sources first.'
+    gaps:
+      - code: no_per_command_env_hook
+        severity: degraded
+        summary: Environment is shaped at session, directory, or file-change boundaries, not per command.
+  prompt.before_submit:
+    native_name: UserPromptSubmit
+    aliases: [prompt.submit]
+    capabilities: [observe, block, mutate_input, inject_context]
+    input_paths:
+      prompt: prompt
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block", "reason": ...}'
+      mutate_input: 'Mod `prompt.submit` handler returns next({ ...e, text }); settings hooks cannot rewrite the prompt'
+      inject_context: hookSpecificOutput.additionalContext, or plain stdout on exit 0
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: UserPromptSubmit section.
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Rewrite or add to a prompt section.
+    notes: Also fires for scheduled-task prompts, background subagent reports, and cross-session messages.
+  prompt.before_command_expand:
+    native_name: UserPromptExpansion
+    aliases: [command.run]
+    capabilities: [observe, block, mutate_input, inject_context]
+    matcher: Command name.
+    input_paths:
+      command_name: command_name
+      command_args: command_args
+      command_source: command_source
+      expansion_type: expansion_type
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block", "reason": ...}'
+      mutate_input: 'Mod `command.run` handler returns next({ ...e, args })'
+      inject_context: hookSpecificOutput.additionalContext
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: UserPromptExpansion section.
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Change command arguments section.
+  prompt.after_command_execute:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Hook lifecycle event table lists no post-command event.
+  model.before_call:
+    native_name: turn.step
+    capabilities: [observe, block, mutate_input]
+    decision_encodings:
+      block: Answer without calling the model instead of yielding next(e)
+      mutate_input: 'yield* next({ ...e, model })'
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Follow a turn section; `turn.step` fires before each model request, including follow-ups after tool results.
+    notes: Mod-only (in-process plugin handler); settings hooks have no per-request event, and `PostToolBatch` injects context once before each follow-up call.
+  model.after_call:
+    native_name: turn.step
+    capabilities: [observe]
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Follow a turn section; `yield* next(e)` evaluates to the finished result with `usage`.
+    notes: Mod-only; the generator handler observes each finished response but no documented field vetoes loop continuation.
+  model.before_switch:
+    native_name: PreModelSwitch
+    capabilities: [observe, block]
+    matcher: Canonical name of the target model.
+    input_paths:
+      from_model: from_model
+      to_model: to_model
+      requested_model: requested_model
+      source: source
+    decision_encodings:
+      block: 'exit 2, {"decision": "block"}, or hookSpecificOutput.permissionDecision: "deny"'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreModelSwitch section.
+    notes: '`permissionDecision: "ask"` prompts only for interactive `/model`; automatic fallbacks and resume restores skip this event.'
+  model.after_switch:
+    native_name: PostModelSwitch
+    capabilities: [observe]
+    matcher: Canonical name of the new model.
+    input_paths:
+      from_model: from_model
+      to_model: to_model
+      source: source
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostModelSwitch section; cannot block.
+    notes: Fires for requested switches, automatic fallbacks, `opusplan` transitions, and resume restores; `additionalContext` or plain stdout reaches Claude with the next request.
+  model.system_transform:
+    native_name: prompt.section
+    capabilities: [mutate_input]
+    decision_encodings:
+      mutate_input: 'Return { text }, with breakPromptCache: true to change a running conversation'
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Change system prompt, context, or skill text section.
+      - source_id: claude-code/docs-mods-reference
+        mode: cite
+        notes: Send a changed system prompt section or tool description section.
+    notes: Mod-only; sections saved with a conversation stay unchanged until `breakPromptCache`, a new conversation, or compaction.
+  model.messages_transform:
+    native_name: null
+    verification_status: unverified
+    notes: Mods expose `prompt.context` for first-message context only; no documented handler rewrites message history per request.
+  model.tool_definition_transform:
+    native_name: tool.describe
+    aliases: [tool.offer]
+    capabilities: [mutate_input]
+    decision_encodings:
+      mutate_input: 'Return { description, breakPromptCache: true }; tool.offer returns { isOffered }'
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-reference
+        mode: cite
+        notes: Send a changed system prompt section or tool description and Send a changed tool list sections.
+    notes: Mod-only; rewrites descriptions and the offered tool list, not parameter schemas.
+  tool.before_execute:
+    native_name: PreToolUse
+    capabilities: [observe, block, ask_user, defer, mutate_input, inject_context]
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_use_id: tool_use_id
+      mcp_server: mcp_server
+    decision_encodings:
+      block: 'exit 2, or hookSpecificOutput.permissionDecision: "deny"'
+      ask_user: 'hookSpecificOutput.permissionDecision: "ask"'
+      defer: 'hookSpecificOutput.permissionDecision: "defer" (non-interactive -p only)'
+      mutate_input: hookSpecificOutput.updatedInput (replaces the whole input)
+      inject_context: hookSpecificOutput.additionalContext
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse section and PreToolUse decision control.
+    notes: Deny and ask permission rules still apply after an `allow`; skips `EndConversation`, `@` file mentions, and skill-injected shell commands.
+  tool.after_execute:
+    native_name: PostToolUse
+    capabilities: [observe, mutate_output_blind, mutate_output_rmw, inject_context]
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_response: tool_response
+      tool_use_id: tool_use_id
+    decision_encodings:
+      mutate_output_blind: hookSpecificOutput.updatedToolOutput
+      mutate_output_rmw: hookSpecificOutput.updatedToolOutput after reading tool_response
+      inject_context: 'hookSpecificOutput.additionalContext, or {"decision": "block", "reason": ...} beside the result'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostToolUse section.
+    notes: '`updatedToolOutput` changes only what Claude sees; telemetry records the original output.'
+  tool.after_failure:
+    native_name: PostToolUseFailure
+    capabilities: [observe, inject_context]
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      error: error
+      is_interrupt: is_interrupt
+    decision_encodings:
+      inject_context: hookSpecificOutput.additionalContext
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostToolUseFailure section.
+  tool.after_batch:
+    native_name: PostToolBatch
+    capabilities: [observe, inject_context]
+    input_paths:
+      tool_calls: tool_calls
+    decision_encodings:
+      inject_context: hookSpecificOutput.additionalContext
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostToolBatch section.
+    notes: '`decision: "block"` or `continue: false` stops the agentic loop before the next model call.'
+  tool.before_skill_shell:
+    native_name: PreSkillShellCommand
+    capabilities: [observe, block]
+    matcher: '`Bash` or `PowerShell`.'
+    input_paths:
+      tool_name: tool_name
+      command: tool_input.command
+      command_name: command_name
+      invoked_by: invoked_by
+    decision_encodings:
+      block: 'exit 2, permissionDecision: "deny", or {"decision": "block"}'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreSkillShellCommand section; requires v2.1.332+.
+  permission.before_ask:
+    native_name: PermissionRequest
+    capabilities: [observe, block, ask_user, mutate_input]
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      permission_suggestions: permission_suggestions
+    decision_encodings:
+      block: 'hookSpecificOutput.decision.behavior: "deny"'
+      ask_user: Return no decision; the permission dialog appears
+      mutate_input: 'hookSpecificOutput.decision.updatedInput with behavior "allow"'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PermissionRequest section.
+    notes: Exit code 2 is not read as a decision; `updatedPermissions` persists rules or switches modes.
+  permission.denied:
+    native_name: PermissionDenied
+    capabilities: [observe, inject_context]
+    matcher: Tool name.
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      reason: reason
+    decision_encodings:
+      inject_context: 'hookSpecificOutput.retry: true adds a may-retry message'
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PermissionDenied section.
+    notes: Fires only for auto-mode classifier denials, not for deny rules, PreToolUse blocks, or user refusals.
+  permission.elicitation_before:
+    native_name: Elicitation
+    capabilities: [observe, block, mutate_input]
+    matcher: MCP server name.
+    input_paths:
+      mcp_server_name: mcp_server_name
+      message: message
+      mode: mode
+      requested_schema: requested_schema
+    decision_encodings:
+      block: 'exit 2, {"decision": "block"}, or hookSpecificOutput.action: "decline"'
+      mutate_input: 'hookSpecificOutput.action: "accept" with content answering for the user'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Elicitation section.
+  permission.elicitation_after:
+    native_name: ElicitationResult
+    capabilities: [observe, block, mutate_output_rmw]
+    matcher: MCP server name.
+    input_paths:
+      mcp_server_name: mcp_server_name
+      action: action
+      content: content
+    decision_encodings:
+      block: 'exit 2, or hookSpecificOutput.action: "decline"'
+      mutate_output_rmw: 'hookSpecificOutput.action: "accept" with replacement content'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: ElicitationResult section.
+  compaction.before:
+    native_name: PreCompact
+    capabilities: [observe, block, inject_context]
+    matcher: '`manual` or `auto`.'
+    input_paths:
+      trigger: trigger
+      custom_instructions: custom_instructions
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block"}'
+      inject_context: Exit-0 stdout becomes instructions for the compaction summary
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreCompact section.
+  compaction.after:
+    native_name: PostCompact
+    capabilities: [observe]
+    matcher: '`manual` or `auto`.'
+    input_paths:
+      trigger: trigger
+      compact_summary: compact_summary
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PostCompact section; no decision control.
+    notes: Post-compaction context injection runs through `SessionStart` with the `compact` matcher.
+  subagent.start:
+    native_name: SubagentStart
+    capabilities: [observe, inject_context]
+    matcher: Agent type.
+    input_paths:
+      agent_id: agent_id
+      agent_type: agent_type
+    decision_encodings:
+      inject_context: hookSpecificOutput.additionalContext
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SubagentStart section.
+  subagent.stop:
+    native_name: SubagentStop
+    capabilities: [observe, veto_stop]
+    matcher: Agent type.
+    input_paths:
+      agent_id: agent_id
+      agent_type: agent_type
+      agent_transcript_path: agent_transcript_path
+      last_assistant_message: last_assistant_message
+      stop_hook_active: stop_hook_active
+    decision_encodings:
+      veto_stop: 'exit 2, {"decision": "block", "reason": ...}, or hookSpecificOutput.additionalContext'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: SubagentStop section.
+  subagent.teammate_idle:
+    native_name: TeammateIdle
+    capabilities: [observe, veto_stop]
+    input_paths:
+      teammate_name: teammate_name
+    decision_encodings:
+      veto_stop: 'exit 2, or {"decision": "block", "reason": ...}'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: TeammateIdle section.
+  task.created:
+    native_name: TaskCreated
+    capabilities: [observe, block]
+    input_paths:
+      task_id: task_id
+      task_subject: task_subject
+      task_description: task_description
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block", "reason": ...} deletes the task'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: TaskCreated section.
+  task.completed:
+    native_name: TaskCompleted
+    capabilities: [observe, block]
+    input_paths:
+      task_id: task_id
+      task_subject: task_subject
+      task_description: task_description
+    decision_encodings:
+      block: 'exit 2, or {"decision": "block", "reason": ...} keeps the task open'
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: TaskCompleted decision control section.
+  turn.before_stop:
+    native_name: Stop
+    capabilities: [observe, veto_stop, inject_context]
+    input_paths:
+      stop_hook_active: stop_hook_active
+      last_assistant_message: last_assistant_message
+      background_tasks: background_tasks
+    decision_encodings:
+      veto_stop: 'exit 2, or {"decision": "block", "reason": ...}'
+      inject_context: hookSpecificOutput.additionalContext (the conversation continues)
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Stop section.
+    notes: 'Skipped on user interrupts (`Interrupt`) and API errors (`StopFailure`); `continue: false` overrides a block.'
+  turn.idle:
+    native_name: Notification
+    capabilities: [observe]
+    matcher: '`idle_prompt`.'
+    input_paths:
+      notification_type: notification_type
+      message: message
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Matcher patterns table, Notification row.
+    notes: Idle surfaces as a notification type rather than a dedicated event.
+  turn.error:
+    native_name: StopFailure
+    capabilities: [observe]
+    matcher: Error type such as `rate_limit` or `server_error`.
+    input_paths:
+      error: error
+      error_details: error_details
+      last_assistant_message: last_assistant_message
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: StopFailure section.
+  turn.interrupt:
+    native_name: Interrupt
+    capabilities: [observe]
+    matcher: 'Interrupt source: `user`, `session`, or `system`.'
+    input_paths:
+      source: source
+      reason: reason
+      via: via
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Interrupt section; requires v2.1.335+.
+  turn.notification:
+    native_name: Notification
+    capabilities: [observe]
+    matcher: Notification type such as `permission_prompt` or `idle_prompt`.
+    input_paths:
+      notification_type: notification_type
+      message: message
+      title: title
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Notification section.
+harness_exclusives:
+  MessageDisplay:
+    description: Replaces streamed assistant text on screen only; the transcript and Claude keep the original.
+    capabilities: [observe, mutate_output_blind]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: MessageDisplay section.
+  tool.check:
+    description: Mod event that approves or refuses a tool call before the user is asked.
+    nearest_event: permission.before_ask
+    capabilities: [observe, block]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Approve or refuse a tool call before the user is asked section.
+  settings.read:
+    description: Mod event that changes or refuses a settings read.
+    nearest_event: session.config_changed
+    capabilities: [observe, mutate_input]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Change or refuse a settings read section.
+  turn.complete:
+    description: Mod event fired when a turn ends, including aborted turns, with the final answer and token usage.
+    nearest_event: turn.before_stop
+    capabilities: [observe]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Follow a turn section.

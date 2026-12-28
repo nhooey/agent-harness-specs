@@ -1,12 +1,10 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - registry-layout-and-envelope
 touches:
   - canonical/tools.yaml
-  - schemas/canonical/tools.schema.json
-  - schemas/harness/tools.schema.json
 ---
 
 # Canonical tool taxonomy
@@ -29,10 +27,10 @@ No canonical tool taxonomy or tool-mapping JSON Schema exists in the repository.
   - `tool.skill`: explicit skill loading (`skill_name`, `skill_path`).
   - `tool.subagent`: spawning or messaging a child agent (`role`, `agent_type`, `prompt`).
   - `tool.user_prompt` and `tool.todo`: interactive user questions and task/checklist updates.
-- `schemas/canonical/tools.schema.json` and `schemas/harness/tools.schema.json` validate the taxonomy and per-harness tool mappings offline with `additionalProperties: false`, supporting one-to-many and many-to-one native tools (such as Codex `apply_patch` covering both `tool.file_write` and `tool.file_edit`), argument path remapping, MCP naming patterns, synthetic detection predicates (such as `read_file` matching `*/SKILL.md`), optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
+- `:ahs/CanonicalTools` (`schemas/canonical.clj`) and `:ahs/HarnessTools` (`schemas/harness.clj`) — exported offline to `canonical/tools.schema.json` and `harness/tools.schema.json` — validate the taxonomy and per-harness tool mappings with `{:closed true}`, supporting one-to-many and many-to-one native tools (such as Codex `apply_patch` covering both `tool.file_write` and `tool.file_edit`), argument path remapping, MCP naming patterns, synthetic detection predicates (such as `read_file` matching `*/SKILL.md`), optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
 
 ## Transition
 
-- Create `schemas/canonical/tools.schema.json` and `schemas/harness/tools.schema.json` referencing `../common.schema.json`.
+- Define `:ahs/CanonicalTools` in `schemas/canonical.clj` and `:ahs/HarnessTools` in `schemas/harness.clj`.
 - Author `canonical/tools.yaml` with all 13 canonical tool classes, side-effect profiles, and normalized argument slots.
-- Validate `canonical/tools.yaml` offline with `check-jsonschema` and `yamllint`.
+- Validate `canonical/tools.yaml` offline via `bb -m registry.validate` and `yamllint`.

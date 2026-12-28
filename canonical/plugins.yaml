@@ -1,0 +1,37 @@
+schema_version: 1
+
+surfaces:
+  plugin.hooks:
+    description: Lifecycle hook declarations bundled inside the plugin.
+  plugin.skills:
+    description: Skill directories bundled and auto-discovered from the plugin.
+  plugin.commands:
+    description: User-invocable slash commands.
+  plugin.mcp_servers:
+    description: MCP server entries wired automatically when the plugin activates.
+  plugin.custom_tools:
+    description: In-process or native tool registrations beyond MCP.
+  plugin.subagents:
+    description: Named subagent definitions or personas.
+  plugin.rules:
+    description: System or instruction fragments contributed by the plugin.
+  plugin.push_channels:
+    description: Asynchronous server-to-harness channels that push messages into a running session.
+  plugin.runtime_transforms:
+    description: In-process transforms over system prompt, messages, tool definitions, or shell environment.
+  plugin.tui:
+    description: Custom TUI panels, status badges, or themes.
+
+packaging_invariants:
+  packaging.manifest:
+    description: Manifest file path and format inside the plugin root.
+  packaging.marketplace:
+    description: Whether installation requires a marketplace or index entry.
+  packaging.symlink_tolerance:
+    description: Whether symlinks inside the plugin root are followed.
+  packaging.readonly_store:
+    description: Whether a plugin root on a read-only store path (such as `/nix/store`) loads.
+  packaging.hook_file_path:
+    description: Required location of the hook declaration file inside the plugin.
+  packaging.activation_scopes:
+    description: Configuration scopes that can install or enable the plugin.

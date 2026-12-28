@@ -1,0 +1,211 @@
+schema_version: 1
+harness: antigravity-cli
+notes: User, workspace, and plugin `PreToolUse` hooks fail open on execution errors, so hook-based gates are advisory unless they exit `0` with `deny`; only organization-required hooks are fail-closed.
+approval_modes:
+  default:
+    description: Prompts for diff review before file edits and evaluates commands against `toolPermission` (`request-review` by default); selected by `agentMode` `""`.
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-modes
+        mode: cite
+        notes: Available modes.
+  accept-edits:
+    description: Auto-approves workspace file edits and creations while commands still follow `toolPermission` and rules.
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-modes
+        mode: cite
+        notes: Auto-approve edits with accept-edits mode.
+  auto:
+    description: Turns the sandbox on, auto-approves workspace edits, and auto-evaluates commands that must leave the sandbox; default since CLI 1.5.7 where the sandbox exists, unavailable for business accounts.
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: Execution modes and the terminal sandbox.
+  plan:
+    description: Prepends the `/plan` instruction prefix so the agent researches and outlines before editing.
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-modes
+        mode: cite
+        notes: Analyze tasks before editing with plan mode.
+  proceed-in-sandbox:
+    description: '`toolPermission` preset running sandboxed commands without prompting while asking before unsandboxed ones.'
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`toolPermission`).
+  always-proceed:
+    description: '`toolPermission` preset (also `--dangerously-skip-permissions`) running commands, web requests, and MCP tools without prompting unless an ask or deny rule matches.'
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`toolPermission`) and command-line flags.
+  strict:
+    description: '`toolPermission` preset prompting before every tool action, including reads, even when an allow rule matches.'
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`toolPermission`).
+rules:
+  perm.tool_allow:
+    native_syntax: 'permissions.allow: ["command(git)", "mcp(linter/*)", "read_url(google.com)"]'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: CLI fine-grained permissions and supported CLI actions.
+    notes: Rules use `action(target)` with actions `read_file`, `write_file`, `read_url`, `execute_url`, `command`, `unsandboxed` (business only), and `mcp`; precedence is Deny > Ask > Allow.
+  perm.tool_deny:
+    native_syntax: 'permissions.deny: ["command(sudo)", "write_file(/path/.ssh)"]'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: CLI fine-grained permissions.
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`toolPermission`, deny rules apply in every mode).
+  perm.tool_ask:
+    native_syntax: 'permissions.ask: ["command(*)", "mcp(sql/execute_mutation)"]'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: CLI fine-grained permissions and CLI configuration examples.
+  perm.fs_deny_read:
+    native_syntax: 'permissions.deny: ["read_file(/path)"]'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: CLI implicit permission rules (deny read implies deny write).
+      - source_id: antigravity-cli/docs-sandbox
+        mode: cite
+        notes: CLI permissions integration (denied paths blocked inside the sandbox).
+    notes: Shell commands honor file rules only while the terminal sandbox is on.
+  perm.fs_deny_write:
+    native_syntax: 'permissions.deny: ["write_file(/path)"]'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: Supported CLI actions and matching rules.
+  perm.shell_command_pattern:
+    native_syntax: 'command(prefix) | command(regex:pattern) | command(*)'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: Supported CLI actions, cross-platform command matching, and when commands require an exact match.
+    notes: Word-by-word prefix match on POSIX shells, anchored per-token regex with `regex:`, and full-line exact match for substitutions, hijacking environment variables, and all Windows shells.
+  perm.bypass_cache:
+    native_syntax: '`toolPermission: "strict"` or `PreToolUse` `{"decision": "force_ask"}`'
+    config_paths: [$HOME/.gemini/antigravity-cli/settings.json, $HOME/.gemini/config/hooks.json]
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreToolUse` `force_ask` ignores cached permissions.'
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: 'Configuration keys (`toolPermission: "strict"`).'
+sandbox:
+  sandbox.os_exec:
+    mechanism: macOS `sandbox-exec` Seatbelt (SBPL); Linux kernel namespaces; Windows AppContainer process security environments.
+    modes: [enableTerminalSandbox, --sandbox, auto]
+    platforms: [macos, linux, windows]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-sandbox
+        mode: cite
+        notes: Antigravity CLI, how it works, CLI configuration, and CLI flags.
+      - source_id: antigravity-cli/cli-help
+        mode: cite
+        notes: '`--sandbox` flag.'
+    notes: Off by default outside `auto` mode; Windows needs Windows 11 24H2 with the August 2026 update, and unavailable hosts silently ignore the setting.
+  sandbox.fs_isolation:
+    mechanism: Workspace folders and `write_file` allow paths mount read-write, `read_file` allow paths mount read-only, denied and sensitive paths (`~/.ssh`, `.env`, user config folders) stay hidden.
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-sandbox
+        mode: cite
+        notes: CLI permissions integration.
+    notes: On Windows, folders outside the user profile stay readable.
+  sandbox.network_isolation:
+    mechanism: No outbound network by default; `read_url` allow domains join the outbound allowlist and `sandboxProxy` sets an HTTP proxy.
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-sandbox
+        mode: cite
+        notes: CLI permissions integration.
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`sandboxProxy`).
+  sandbox.per_call_escape_hatch:
+    mechanism: '`run_command` `BypassSandbox: true` requests host execution for one call; outside `auto` mode it needs user approval unless a `command` allow rule matches.'
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-sandbox
+        mode: cite
+        notes: CLI permissions integration (agent requests to run outside the sandbox).
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools (`run_command` `BypassSandbox` argument).
+    notes: '`auto` mode approves safe, reversible unsandboxed commands without prompting.'
+bypass_surfaces:
+  compound_shell_command:
+    applies: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-permissions
+        mode: cite
+        notes: When commands require an exact match.
+    notes: Substitutions, hijacking variables, and subcommand-executing flags force exact matching, but pipelines and `&&` chains still prefix-match and an allowed interpreter prefix runs arbitrary code.
+  symlink_traversal:
+    applies: false
+    release_range:
+      changed_in: 1.5.29
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.29 stops symlink loops and symlinked ancestors from bypassing `deny` and `ask` file rules.
+  subagent_inheritance:
+    applies: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-subagents
+        mode: cite
+        notes: Frontmatter configuration (`commandExecutionPolicy`, `tools`).
+    notes: Each custom agent sets its own `commandExecutionPolicy` (`off`, `auto`, `eager`, `sandbox`) and tool allowlist, so children can run under a different policy than the parent.
+  hook_trust_bypass:
+    applies: null
+    verification_status: unverified
+    notes: 'No documented flag skips hook trust; `--dangerously-skip-permissions` skips permission prompts, and hook groups disable with `enabled: false`.'

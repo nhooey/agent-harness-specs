@@ -1,0 +1,169 @@
+schema_version: 1
+harness: opencode
+notes: V2 permission rules use `permissions`, `shell`, and `subagent` where V1 used `permission`, `bash`, and `task`; managed `policies` hard-deny on top of permissions.
+approval_modes:
+  --auto:
+    description: Auto-approves permission checks that are not explicitly denied.
+    verification_status: verified
+    citations:
+      - source_id: opencode/cli-help
+        mode: cite
+      - source_id: opencode/cli-run-help
+        mode: cite
+      - source_id: opencode/docs-cli-commands
+        mode: cite
+  plan:
+    description: Shipped `plan` agent that denies edits except files under `~/.opencode/plan`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Defaults section.
+rules:
+  perm.tool_allow:
+    native_syntax: '{ "action": "<action>", "resource": "<pattern>", "effect": "allow" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+      - $PROJECT_ROOT/.opencode/opencode.json
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Configure, Rules, and Matching sections.
+    notes: The last matching rule wins; agent rules under `agents.<id>.permissions` append after global rules; the base policy allows `*` by default.
+  perm.tool_deny:
+    native_syntax: '{ "action": "<action>", "resource": "<pattern>", "effect": "deny" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+      - $PROJECT_ROOT/.opencode/opencode.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Rules, Actions, and Directories sections.
+      - source_id: opencode/docs-policies
+        mode: cite
+        notes: Tools section; `tool.use` policies hard-deny after permissions.
+    notes: A configured deny is final for hooks and saved approvals; `read` and `edit` denials do not cover equivalent `shell` commands.
+  perm.tool_ask:
+    native_syntax: '{ "action": "<action>", "resource": "<pattern>", "effect": "ask" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+      - $PROJECT_ROOT/.opencode/opencode.json
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Rules section; `ask` is also the result when no rule matches.
+  perm.fs_deny_read:
+    native_syntax: '{ "action": "read", "resource": "secrets/*", "effect": "deny" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Actions and Directories sections.
+    notes: External paths are canonicalized and checked against `external_directory` first, which is allowed by default.
+  perm.fs_deny_write:
+    native_syntax: '{ "action": "edit", "resource": "<path pattern>", "effect": "deny" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Actions table; `edit` covers `edit`, `write`, and `patch` targets.
+  perm.shell_command_pattern:
+    native_syntax: '{ "action": "shell", "resource": "git push *", "effect": "deny" }'
+    config_paths:
+      - $XDG_CONFIG_HOME/opencode/opencode.json
+      - $PROJECT_ROOT/opencode.json
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Matching and Scanner sections.
+    notes: The built-in scanner splits compound Bash, Zsh, POSIX `sh`, and PowerShell commands into per-subcommand resources; unanalyzable commands such as `eval` fail when any shell deny applies, otherwise they need whole-command approval.
+  perm.bypass_cache:
+    native_syntax: 'ctx.permission.hook("evaluate", (event) => { event.effect = "ask" })'
+    determinism: bypassable
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Permissions; hooks run for `allow` and `ask` decisions.
+      - source_id: opencode/docs-skills
+        mode: cite
+        notes: MCP skills section; a `*@sha256:*` ask rule re-prompts for each new MCP skill version.
+    notes: No config flag forces a prompt over saved `always` approvals; an `evaluate` hook can escalate an `allow` to `ask`.
+sandbox:
+  sandbox.os_exec:
+    verification_status: unsupported
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Commands > Shell; shell has the host user's filesystem, process, and network authority.
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Directories section warning.
+  sandbox.fs_isolation:
+    verification_status: unsupported
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: '`external_directory` is a permission action, not an OS boundary.'
+  sandbox.network_isolation:
+    verification_status: unsupported
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Commands > Shell.
+  sandbox.per_call_escape_hatch:
+    verification_status: unsupported
+bypass_surfaces:
+  compound_shell_command:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Directories warning and Scanner section.
+    notes: Subcommands are checked individually, but `read`/`edit` path rules never see files touched by shell commands, and directory inference from command text is best effort.
+  symlink_traversal:
+    applies: null
+    verification_status: unverified
+    notes: Explicit external paths are canonicalized before matching; symlinks inside the worktree were not checked.
+  subagent_inheritance:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Agents section; a custom subagent uses its own permissions, not a subset of its parent's.
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Permissions; child sessions inherit the session rules in effect at creation.
+  hook_trust_bypass:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-plugins
+        mode: cite
+        notes: Control section.
+    notes: No hook trust prompt exists; a repository `plugins` entry such as `-<id>` disables user plugins, including guard hooks, except `opencode.config.policy` and `opencode.provider.opencode`.

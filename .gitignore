@@ -12,3 +12,7 @@
 
 /.direnv/
 /.envrc.local
+
+/result
+/result-*
+/.rumdl_cache/

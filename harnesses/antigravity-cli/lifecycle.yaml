@@ -1,0 +1,409 @@
+schema_version: 1
+harness: antigravity-cli
+execution_model:
+  config_files:
+    - $HOME/.gemini/config/hooks.json
+    - $PROJECT_ROOT/.agents/hooks.json
+    - $PLUGIN_ROOT/hooks.json
+  config_shapes: [flat, grouped]
+  handler_types: [command]
+  wire_protocol:
+    transport: stdin_stdout
+    input: camelCase JSON event on stdin with common fields (`conversationId`, `rootConversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, `cwd`).
+    output: camelCase JSON decision object on stdout; policy decisions apply only when the handler exits `0`.
+    block_signal: 'Exit `0` with `{"decision": "deny"}` on `PreToolUse`; non-zero exits are execution failures, not blocks.'
+  fail_policy:
+    default: fail_open
+    by_scope:
+      scope.org: fail_closed
+    notes: User, workspace, and plugin hooks fail open on missing binaries, non-zero exits, timeouts, invalid JSON, or unknown decisions; organization-required `PreToolUse` hooks stay fail-closed.
+  matcher_model: regex
+  matcher_syntax: Regular expression over the verbatim tool name (`run_command|read_file`, `call_mcp_tool|mcp_.*`); `""` or `"*"` match all tools; ignored for flat events.
+  timeout_defaults:
+    default_seconds: 30
+    configurable: true
+    notes: Per-handler `timeout` in seconds; portable Agent Plugins hooks use a fixed 30-second timeout.
+  hook_env_vars:
+    PLUGIN_ROOT: Read-only root of the plugin bundling the hook; plugin hooks also run with it as `cwd`.
+    PLUGIN_DATA: Persistent writable data directory created for the plugin.
+  multi_hook_semantics:
+    execution_order: Each `hooks.json` top-level key is a named hook group; matching handlers run in sequence and each `PostToolUse` handler sees the output left by the previous one.
+    decision_precedence: '`"deny"` hard-blocks immediately; `"allow"` defers to the remaining hooks and normal permission checks.'
+    mutation_precedence: '`PreToolUse` `overwrite` shallow-merges into `toolCall.args`; for `PostToolUse` `overwriteResult` the last hook that sets it wins.'
+  verification_status: verified
+  citations:
+    - source_id: antigravity-cli/docs-hooks
+      mode: cite
+      notes: Managing hooks in Antigravity CLI, schema, matcher, handler configuration, timeouts and failure behavior, input and output contract.
+    - source_id: antigravity-cli/docs-build-plugins
+      mode: cite
+      notes: Plugin path variables and lifecycle hooks sections.
+    - source_id: antigravity-cli/changelog
+      mode: cite
+      notes: CLI 1.5.3 adds `PLUGIN_ROOT` and `PLUGIN_DATA` to plugin hooks; CLI 1.5.25 makes user and workspace `PreToolUse` hooks fail open.
+  notes: Hooks declared in `$HOME/.gemini/antigravity-cli/settings.json` are not loaded; handlers run through `sh` on macOS and Linux and `cmd.exe` on Windows.
+traits:
+  trait:stop_veto:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`Stop` output `decision: "continue"`.'
+  trait:per_llm_call_transform:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreInvocation` fires before every model call with `invocationNum` and accepts `injectSteps`.'
+    notes: Injection appends steps that persist in history; the hook cannot rewrite earlier messages.
+  trait:post_tool_read_modify_write:
+    verification_status: partial
+    release_range:
+      since: 1.5.22
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PostToolUse` input `result` (CLI 1.5.22+) and output `overwriteResult` (CLI 1.5.21+).'
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.21 adds `overwriteResult`; CLI 1.5.22 restores `PostToolUse` `result` in hook input.
+    notes: The `agy-customizations` hook reference bundled with `agy` 1.6.0 still states the hook does not receive the original result, contradicting the public hooks page and changelog.
+    gaps:
+      - code: result_delivery_unconfirmed
+        severity: degraded
+        summary: Runtime delivery of `result` to `PostToolUse` is documented inconsistently and awaits a live probe.
+        workaround: Treat `overwriteResult` as blind replacement until an `experiments/` ledger confirms `result` delivery.
+  trait:compaction_guard:
+    verification_status: unsupported
+  trait:permission_intercept:
+    verification_status: unsupported
+  trait:governance_lifecycle:
+    verification_status: unsupported
+  trait:runtime_shaping:
+    verification_status: unsupported
+  trait:native_otel:
+    verification_status: unsupported
+  trait:push_channels:
+    verification_status: unsupported
+events:
+  session.start:
+    native_name: SessionStart
+    capabilities: [observe, inject_context]
+    config_shape: flat
+    input_paths:
+      conversation_id: conversationId
+      root_conversation_id: rootConversationId
+      workspace_paths: workspacePaths
+      transcript_path: transcriptPath
+      cwd: cwd
+    decision_encodings:
+      inject_context: injectSteps[].systemMessage.systemMessage or injectSteps[].userMessage
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`SessionStart` section.'
+    notes: Fires once when a new conversation starts, before the first model call; firing on resume or after compaction is undocumented.
+  session.end:
+    native_name: null
+    verification_status: unsupported
+    gaps:
+      - code: no_session_end_hook
+        severity: degraded
+        summary: No hook fires when a conversation terminates or is deleted.
+        workaround: Treat the last `Stop` with `fullyIdle` true as the end of activity.
+  session.setup:
+    native_name: null
+    verification_status: unsupported
+  session.config_changed:
+    native_name: null
+    verification_status: unsupported
+  session.cwd_changed:
+    native_name: null
+    verification_status: unsupported
+  session.directory_added:
+    native_name: null
+    verification_status: unsupported
+    notes: '`--add-dir` and `/add-dir` change `workspacePaths` without a dedicated hook.'
+  session.instructions_loaded:
+    native_name: null
+    verification_status: unsupported
+  session.worktree_created:
+    native_name: null
+    verification_status: unsupported
+    notes: '`invoke_subagent` with `Workspace: branch` creates a git worktree without a dedicated hook.'
+  session.worktree_removed:
+    native_name: null
+    verification_status: unsupported
+  session.file_changed:
+    native_name: null
+    verification_status: unsupported
+    gaps:
+      - code: no_file_watcher_hook
+        severity: informational
+        summary: No hook fires when a watched file changes on disk.
+  session.shell_env:
+    native_name: null
+    verification_status: unsupported
+  prompt.before_submit:
+    native_name: PreInvocation
+    capabilities: [observe, block, inject_context]
+    config_shape: flat
+    input_paths:
+      prompt: lastUserInput
+      invocation_num: invocationNum
+    decision_encodings:
+      block: 'injectSteps[].errorMessage plus terminationBehavior: "terminate"'
+      inject_context: injectSteps
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreInvocation` section.'
+    emulation: Filter `PreInvocation` to `invocationNum == 0`, the first model call after the user prompt.
+    notes: The prompt is read-only (`lastUserInput`); the portable `UserPromptSubmit` hook ships only in the Antigravity App.
+  prompt.before_command_expand:
+    native_name: null
+    verification_status: unsupported
+    gaps:
+      - code: no_slash_command_hook
+        severity: informational
+        summary: No hook fires before a slash command or skill expands.
+  prompt.after_command_execute:
+    native_name: null
+    verification_status: unsupported
+  model.before_call:
+    native_name: PreInvocation
+    capabilities: [observe, block, inject_context]
+    config_shape: flat
+    input_paths:
+      invocation_num: invocationNum
+      initial_num_steps: initialNumSteps
+      model: modelName
+    decision_encodings:
+      block: 'terminationBehavior: "terminate"'
+      inject_context: injectSteps
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreInvocation` section.'
+  model.after_call:
+    native_name: PostInvocation
+    capabilities: [observe, block, inject_context, veto_stop]
+    config_shape: flat
+    input_paths:
+      invocation_num: invocationNum
+      initial_num_steps: initialNumSteps
+    decision_encodings:
+      block: 'terminationBehavior: "terminate"'
+      inject_context: injectSteps
+      veto_stop: 'terminationBehavior: "force_continue"'
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PostInvocation` section.'
+  model.before_switch:
+    native_name: null
+    verification_status: unsupported
+  model.after_switch:
+    native_name: null
+    verification_status: unsupported
+  model.system_transform:
+    native_name: null
+    verification_status: unsupported
+  model.messages_transform:
+    native_name: null
+    verification_status: unsupported
+  model.tool_definition_transform:
+    native_name: null
+    verification_status: unsupported
+  tool.before_execute:
+    native_name: PreToolUse
+    capabilities: [observe, block, ask_user, force_ask, mutate_input]
+    config_shape: grouped
+    matcher: Tool-name regular expression in `matcher`.
+    input_paths:
+      tool_call_id: toolCall.id
+      tool_name: toolCall.name
+      tool_input: toolCall.args
+      step_index: stepIdx
+    decision_encodings:
+      block: '{"decision": "deny", "reason": "..."}'
+      ask_user: '{"decision": "ask"}'
+      force_ask: '{"decision": "force_ask"}'
+      mutate_input: overwrite
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreToolUse` section.'
+    notes: Further decisions are `auto_approve` and `deny_unless_prior_grant`; `permissionOverrides` lists resource strings such as `command(npm test)` that override default tool permissions.
+  tool.after_execute:
+    native_name: PostToolUse
+    capabilities: [observe, mutate_output_blind, mutate_output_rmw]
+    config_shape: grouped
+    matcher: Tool-name regular expression in `matcher`.
+    input_paths:
+      tool_call_id: toolCall.id
+      tool_name: toolCall.name
+      tool_input: toolCall.args
+      tool_result: result
+      error: error
+    decision_encodings:
+      mutate_output_blind: overwriteResult
+      mutate_output_rmw: overwriteResult computed from input `result`
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PostToolUse` section.'
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.21 adds `overwriteResult`; CLI 1.5.22 restores `PostToolUse` `result` in hook input.
+    notes: '`result` arrives in CLI 1.5.22+ and `overwriteResult` works in CLI 1.5.21+; on 1.5.21 replacement is blind. The bundled `agy-customizations` hook reference in 1.6.0 still describes blind replacement only.'
+    gaps:
+      - code: result_delivery_unconfirmed
+        severity: degraded
+        summary: Runtime delivery of `result` is documented inconsistently and awaits a live probe.
+        workaround: Treat `overwriteResult` as blind replacement until an `experiments/` ledger confirms `result` delivery.
+  tool.after_failure:
+    native_name: PostToolUse
+    capabilities: [observe]
+    config_shape: grouped
+    input_paths:
+      tool_name: toolCall.name
+      error: error
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PostToolUse` input `error`.'
+    emulation: Filter `PostToolUse` to payloads with a non-empty `error`.
+  tool.after_batch:
+    native_name: null
+    verification_status: unsupported
+  tool.before_skill_shell:
+    native_name: null
+    verification_status: unsupported
+  permission.before_ask:
+    native_name: null
+    verification_status: unsupported
+    emulation: Return `ask`, `force_ask`, or `deny` from `PreToolUse`.
+  permission.denied:
+    native_name: null
+    verification_status: unsupported
+  permission.elicitation_before:
+    native_name: null
+    verification_status: unsupported
+  permission.elicitation_after:
+    native_name: null
+    verification_status: unsupported
+  compaction.before:
+    native_name: null
+    verification_status: unsupported
+    emulation: Detect a drop in `initialNumSteps` on the next `PreInvocation`, or a `checkpoint` step in the transcript.
+    gaps:
+      - code: no_compaction_hook
+        severity: degraded
+        summary: No hook fires before automatic compaction or `/compact`.
+  compaction.after:
+    native_name: null
+    verification_status: unsupported
+    emulation: Re-inject critical context from `PreInvocation` once a checkpoint is detected.
+    gaps:
+      - code: no_compaction_hook
+        severity: degraded
+        summary: No hook fires after compaction, so evicted skill bodies are not re-injected automatically.
+  subagent.start:
+    native_name: PreToolUse
+    capabilities: [observe]
+    config_shape: grouped
+    matcher: invoke_subagent
+    input_paths:
+      tool_input: toolCall.args
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`invoke_subagent` in supported tools and `rootConversationId` common field.'
+    emulation: Match `PreToolUse` on `invoke_subagent` in the parent; child hook payloads carry `rootConversationId` differing from `conversationId`.
+  subagent.stop:
+    native_name: Stop
+    verification_status: unverified
+    notes: Whether native `Stop` fires inside subagent conversations is undocumented; the portable Agent Plugins `Stop` runs only for top-level conversations.
+  subagent.teammate_idle:
+    native_name: null
+    verification_status: unsupported
+  task.created:
+    native_name: null
+    verification_status: unsupported
+    emulation: Match `PreToolUse` on `update_steps` or `manage_task`.
+    gaps:
+      - code: no_task_hook
+        severity: informational
+        summary: No hook fires when a checklist step is created.
+  task.completed:
+    native_name: null
+    verification_status: unsupported
+    emulation: Match `PostToolUse` on `update_steps`.
+  turn.before_stop:
+    native_name: Stop
+    capabilities: [observe, veto_stop, inject_context]
+    config_shape: flat
+    input_paths:
+      termination_reason: terminationReason
+      fully_idle: fullyIdle
+      continuation_active: continuationActive
+      execution_num: executionNum
+    decision_encodings:
+      veto_stop: '{"decision": "continue"}'
+      inject_context: reason (injected as a system message when `decision` is `continue`)
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`Stop` section.'
+    notes: Any `decision` other than `continue` allows the stop; check `continuationActive` to avoid loops.
+  turn.idle:
+    native_name: Stop
+    capabilities: [observe]
+    config_shape: flat
+    input_paths:
+      fully_idle: fullyIdle
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`Stop` input `fullyIdle`.'
+    emulation: Filter `Stop` to `fullyIdle == true`.
+  turn.error:
+    native_name: Stop
+    capabilities: [observe]
+    config_shape: flat
+    input_paths:
+      termination_reason: terminationReason
+      error: error
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`Stop` input `terminationReason` and `error`.'
+    emulation: Filter `Stop` to `terminationReason == "ERROR"`.
+  turn.interrupt:
+    native_name: Stop
+    capabilities: [observe]
+    config_shape: flat
+    input_paths:
+      termination_reason: terminationReason
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`Stop` input `terminationReason`.'
+    emulation: Filter `Stop` to `terminationReason == "USER_CANCELED"`.
+  turn.notification:
+    native_name: null
+    verification_status: unsupported
+    notes: The `notifications` setting rings the bell and posts a desktop notification without a hook.

@@ -1,0 +1,143 @@
+schema_version: 1
+harness: opencode
+notes: A plugin is one package or local directory with server, TUI, GUI, and RPC parts; the server part registers hooks, transforms, tools, and subscriptions from `setup(ctx)`.
+surfaces:
+  plugin.hooks:
+    native_name: ctx.<domain>.hook
+    paths: [server.ts, index.ts]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks section.
+      - source_id: opencode/docs-build-plugins
+        mode: cite
+        notes: Load section; a local directory without `package.json` exports uses `server` (else `index`) with `.ts`, `.tsx`, or `.js`.
+      - source_id: opencode/src-plugin-promise-plugin
+        mode: cite
+        notes: Promise plugin definition and context domains.
+  plugin.skills:
+    native_name: ctx.skill.transform
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Skills.
+    gaps:
+      - code: no_skill_directory_bundling
+        severity: degraded
+        summary: Plugins add skills as in-memory `Skill.Info` entries (ID, name, description, path, content); a bundled `skills/` directory is not auto-discovered.
+        workaround: Read bundled `SKILL.md` files in `setup` and `editor.add` them, or ship them as a `skills` config entry.
+  plugin.commands:
+    native_name: ctx.command.transform
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Commands.
+  plugin.mcp_servers:
+    native_name: ctx.mcp.transform
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > MCP; plugins manage MCP servers only through transforms.
+  plugin.custom_tools:
+    native_name: ctx.tool.transform
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Tools.
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+  plugin.subagents:
+    native_name: ctx.agent.transform
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Agent; `agent.mode = "subagent"`.
+  plugin.rules:
+    native_name: ctx.session.instructions.entry.put
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Sessions (instruction entries) and Hooks > Model requests (`event.system`).
+    notes: Instruction entries are session-scoped `<context key>` blocks; plugin-wide rules otherwise flow through the `context` hook's `event.system`.
+  plugin.push_channels:
+    native_name: ctx.session.synthetic
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Sessions; `prompt`, `synthetic`, and `command` send input to a session at any time.
+    notes: '`ctx.experimental.push` is a separate phone-notification channel.'
+  plugin.runtime_transforms:
+    native_name: ctx.session.hook("context")
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model requests, Shell, and Tools sections.
+    notes: Covers system prompt, messages, tool definitions, request options, native HTTP, and shell environment.
+  plugin.tui:
+    native_name: '@opencode/plugin/tui'
+    paths: [tui.ts, tui.tsx]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-cli
+        mode: cite
+        notes: Commands, routes, slots, Markdown renderers, notifications, and local state.
+      - source_id: opencode/docs-build-plugins
+        mode: cite
+        notes: Parts section (`./tui` export).
+    notes: A GUI part (`./gui-experimental` pointing at `plugin.toml`) extends OpenCode Desktop separately.
+packaging:
+  packaging.manifest:
+    value: package.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins
+        mode: cite
+        notes: Parts and Load sections.
+    notes: Optional; local directories without `name` and `exports` fall back to root file names.
+  packaging.marketplace:
+    value: false
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-plugins
+        mode: cite
+        notes: Manage section; npm names, versions, ranges, and Git specifications install directly.
+      - source_id: opencode/cli-plugin-help
+        mode: cite
+  packaging.symlink_tolerance:
+    value: null
+    verification_status: unverified
+  packaging.readonly_store:
+    value: null
+    verification_status: unverified
+  packaging.hook_file_path:
+    value: '`exports["."]` (or `./server`) in `package.json`, else root `server.ts`/`index.ts`/`.js`; direct `.ts`/`.js` files under `.opencode/plugins/`'
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins
+        mode: cite
+        notes: Load section.
+      - source_id: opencode/docs-plugins
+        mode: cite
+        notes: Configure and Discover sections; configured local paths must be directories.
+      - source_id: opencode/src-core-plugin-module
+        mode: cite
+        notes: The default export must define `id` plus `setup` or `effect`.
+  packaging.activation_scopes:
+    scopes: [scope.org, scope.personal, scope.project]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-plugins
+        mode: cite
+      - source_id: opencode/docs-config
+        mode: cite
+        notes: Locations section; the system directory loads `plugins/`.

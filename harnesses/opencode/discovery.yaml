@@ -1,0 +1,595 @@
+schema_version: 1
+harness: opencode
+discovery_layer: raw_harness
+root_env_overrides:
+  OPENCODE_CONFIG_DIR:
+    replaces: $XDG_CONFIG_HOME/opencode
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-util-global
+        mode: cite
+        notes: The `Global` layer reads `process.env.OPENCODE_CONFIG_DIR ?? Path.config`.
+    notes: Relocates the global config directory wholesale; it does not add a second directory.
+artifacts:
+  artifact.skills:
+    precedence: [scope.project, scope.personal, scope.builtin]
+    collision_mode: shadow
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-skills
+        mode: cite
+        notes: Discovery, Sources, and Precedence sections.
+      - source_id: opencode/src-core-config-plugin-skill
+        mode: cite
+    notes: Registration order from lowest precedence is built-in, `.claude/skills`, `.agents/skills`, `$XDG_CONFIG_HOME/opencode/skills`, project `.opencode/skills`, then explicit `skills` entries; later IDs shadow earlier ones, so project compatibility roots rank below the personal OpenCode root. `OPENCODE_DISABLE_CLAUDE_CODE=1` skips `.claude` skills.
+    locations:
+      - scope: scope.builtin
+        path: skill://<id>/SKILL.md
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Precedence section, built-in skills.
+        notes: Built-in `opencode` and `report` skills register in memory.
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/opencode/skills/<id>/SKILL.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section; the system directory loads `skills/`.
+        notes: Precedence relative to user and project skills is not documented.
+      - scope: scope.org
+        path: $LINUX_ETC/opencode/skills/<id>/SKILL.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/skills/<id>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Discovery section.
+        notes: Root-level `<id>.md` files also load; nested `SKILL.md` files are found up to six levels deep.
+      - scope: scope.personal
+        path: $HOME/.claude/skills/<id>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Global compatibility row.
+      - scope: scope.personal
+        path: $HOME/.agents/skills/<id>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Global compatibility row.
+      - scope: scope.project
+        path: $CWD/.opencode/skills/<id>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Project sources are searched from the current directory to the filesystem root.
+        notes: The legacy singular `skill/` directory beside each config directory is also scanned.
+      - scope: scope.project
+        path: $CWD/.claude/skills/<id>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Project compatibility row.
+      - scope: scope.project
+        path: $CWD/.agents/skills/<id>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Project compatibility row.
+      - scope: scope.project
+        path: <skills entry>/<id>/SKILL.md
+        manifest_tier: declared_manifest
+        declared_manifest: '`skills` array in any `opencode.json(c)`'
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-skills
+            mode: cite
+            notes: Sources and Catalogs sections.
+        notes: Entries are directories (relative to the working directory, `~/`, or absolute) or HTTP catalogs with an `index.json`.
+  artifact.rules:
+    precedence: [scope.project, scope.personal]
+    collision_mode: append_ordered
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-instructions
+        mode: cite
+        notes: Scope, Discovery, Ordering, and Updates sections.
+      - source_id: opencode/src-core-instruction-discovery
+        mode: cite
+    notes: Files combine without overrides in the order global, nearest-to-farthest project files, then configured `instructions`; edits to global and upward files apply before the next model request.
+    locations:
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/AGENTS.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-instructions
+            mode: cite
+            notes: Scope section.
+      - scope: scope.personal
+        path: $HOME/.claude/CLAUDE.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-instructions
+            mode: cite
+            notes: CLAUDE.md fallback section.
+        notes: Read only when the global `AGENTS.md` is missing; `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` disables it.
+      - scope: scope.project
+        path: $CWD/AGENTS.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-instructions
+            mode: cite
+            notes: Scope section.
+        notes: Walks toward the home directory, or stops at the project root outside home; `CLAUDE.md` stands in where a directory has no `AGENTS.md`; `OPENCODE_DISABLE_PROJECT_CONFIG=1` skips project files.
+      - scope: scope.project
+        path: $PROJECT_ROOT/<subdirectory>/AGENTS.md
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-instructions
+            mode: cite
+            notes: Discovery section.
+        notes: Nested files below the workspace load when the agent reads a file or lists a directory beneath them.
+      - scope: scope.project
+        path: <instructions entry>
+        manifest_tier: declared_manifest
+        declared_manifest: '`instructions` array in any `opencode.json(c)`'
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-instructions
+            mode: cite
+            notes: Configuration section.
+        notes: Accepts relative paths and globs, `~/` paths, absolute paths, and HTTP(S) URLs.
+  artifact.settings:
+    precedence: [scope.org, scope.project, scope.personal]
+    collision_mode: merge_deep
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-config
+        mode: cite
+        notes: Locations section.
+      - source_id: opencode/src-core-config-discovery
+        mode: cite
+    notes: Direct `opencode.json(c)` files merge farthest to closest, then every `.opencode/opencode.json(c)` in the same order; macOS managed preferences (`ai.opencode.managed`) and the Windows policy registry key override the system directory.
+    locations:
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/opencode/opencode.json
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+          - source_id: opencode/src-core-config-discovery
+            mode: cite
+            notes: '`systemDirectory`.'
+      - scope: scope.org
+        path: $LINUX_ETC/opencode/opencode.json
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/opencode.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Format and Locations sections; both `opencode.json` and `opencode.jsonc` load.
+          - source_id: opencode/src-util-global
+            mode: cite
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/cli.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-cli-config
+            mode: cite
+            notes: Configuration file section.
+        notes: Terminal-client settings only; no project-level `cli.json` exists.
+      - scope: scope.project_local
+        path: $XDG_CONFIG_HOME/opencode/project/<project-id>/
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: partial
+        citations:
+          - source_id: opencode/src-core-config-discovery
+            mode: cite
+            notes: '`overlay` returns the personal per-project directory layered above the repository `.opencode` directories.'
+        notes: Personal per-project overlay outside the checkout; its documented file layout was not found.
+      - scope: scope.project
+        path: $CWD/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+      - scope: scope.project
+        path: $CWD/.opencode/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Every discovered `.opencode` config overrides every direct config.
+  artifact.hooks:
+    precedence: [scope.org, scope.project, scope.personal]
+    collision_mode: append_ordered
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-plugins
+        mode: cite
+        notes: Discover and Reload sections.
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks section.
+    notes: Hooks exist only as registrations inside plugin code, so hook discovery equals plugin discovery; callbacks run in plugin order.
+    locations:
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/plugins/<plugin>
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+            notes: Discover section.
+      - scope: scope.project
+        path: $CWD/.opencode/plugins/<plugin>
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+            notes: Discover section; every discovered `.opencode/plugins/` directory loads.
+  artifact.mcp_servers:
+    precedence: [scope.org, scope.project, scope.personal]
+    collision_mode: shadow
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-mcp-servers
+        mode: cite
+        notes: Setup and Config sections.
+    notes: A higher-precedence config replaces the whole server object with the same name; `opencode mcp add` writes the project config, or the global one with `--global`.
+    locations:
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/opencode.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: '`mcp.servers`'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-mcp-servers
+            mode: cite
+      - scope: scope.project
+        path: $CWD/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: '`mcp.servers`'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-mcp-servers
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.opencode/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: '`mcp.servers`'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: MCP section; the same config layering applies.
+  artifact.commands:
+    precedence: [scope.project, scope.personal, scope.builtin]
+    collision_mode: shadow
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-commands
+        mode: cite
+        notes: Markdown, JSON, and override sections.
+    notes: Nearer project sources outrank ancestors; custom commands can replace built-ins; the legacy singular `command/` directory also loads.
+    locations:
+      - scope: scope.org
+        path: $LINUX_ETC/opencode/commands/<name>.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section; the system directory loads `commands/`.
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/opencode/commands/<name>.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/commands/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-commands
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.opencode/commands/<name>.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-commands
+            mode: cite
+      - scope: scope.project
+        path: $CWD/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: '`commands` map'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-commands
+            mode: cite
+            notes: JSON section.
+  artifact.subagents:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-agents
+        mode: cite
+      - source_id: opencode/docs-config
+        mode: cite
+        notes: Agents section.
+    notes: Markdown agents take a path-derived ID with `/` for nested directories; `agents` config entries define the same fields.
+    locations:
+      - scope: scope.org
+        path: $LINUX_ETC/opencode/agents/<name>.md
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section; the system directory loads `agents/`.
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/opencode/agents/<name>.md
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/agents/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-agents
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.opencode/agents/<name>.md
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-agents
+            mode: cite
+      - scope: scope.project
+        path: $CWD/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: '`agents` map'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Agents section.
+  artifact.plugins_registry:
+    precedence: [scope.org, scope.project, scope.personal]
+    collision_mode: append_ordered
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-plugins
+        mode: cite
+        notes: Configure, Discover, Control, and Manage sections.
+      - source_id: opencode/docs-cli-plugins
+        mode: cite
+    notes: '`plugins` arrays apply lowest to highest precedence instead of replacing; `-<id>` entries disable plugins except `opencode.config.policy` and `opencode.provider.opencode`; `opencode plugin add` writes the global config.'
+    locations:
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/opencode.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: '`plugins` array'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/cli.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: '`plugins` array (TUI-only plugins)'
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-cli-plugins
+            mode: cite
+      - scope: scope.personal
+        path: $XDG_CONFIG_HOME/opencode/plugins/
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+            notes: Discover section.
+      - scope: scope.project
+        path: $CWD/opencode.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: '`plugins` array'
+        file_format: jsonc
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+      - scope: scope.project
+        path: $CWD/.opencode/plugins/
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: opencode/docs-plugins
+            mode: cite
+            notes: Discover section.
+          - source_id: opencode/docs-build-plugins-migrate-v1
+            mode: cite
+            notes: V2 also discovers the V1 `.opencode/plugin/` directory.
+        notes: A `plugins/` directory beside a project-root `opencode.json(c)` is not discovered.
+      - scope: scope.org
+        path: $LINUX_ETC/opencode/plugins/
+        platforms: [linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section; the system directory loads `plugins/`.
+      - scope: scope.org
+        path: $MACOS_APP_SUPPORT/opencode/plugins/
+        platforms: [macos]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: partial
+        citations:
+          - source_id: opencode/docs-config
+            mode: cite
+            notes: Locations section.
+symlinks:
+  follows_directory_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-config-discovery
+        mode: cite
+        notes: Config roots and candidates are resolved through `fs.resolve`, honoring symlinked global roots.
+    notes: Confirmed for config roots; skill and plugin directory scans were not checked.
+  follows_file_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-instructions
+        mode: cite
+        notes: CLAUDE.md fallback section; an `AGENTS.md`/`CLAUDE.md` symlink pair loads once.
+  tolerates_readonly_store_paths:
+    value: null
+    verification_status: unverified
+  resolves_realpath_in_logs:
+    value: null
+    verification_status: unverified

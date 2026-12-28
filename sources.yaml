@@ -1,0 +1,1520 @@
+schema_version: 1
+sources:
+  claude-code/cli-version:
+    witness:
+      witness_id: claude-code/cli-version
+      kind: local_cli
+      command: [claude, --version]
+      tool: claude
+      version: 2.1.352
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [version]
+  claude-code/changelog:
+    witness:
+      witness_id: claude-code/changelog
+      kind: git_span
+      repo: https://github.com/anthropics/claude-code
+      rev: a24ca3c792688417179a09293b08acc3720a322f
+      path: CHANGELOG.md
+      title: Claude Code changelog
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [version, changelog]
+  claude-code/cli-help:
+    witness:
+      witness_id: claude-code/cli-help
+      kind: local_cli
+      command: [claude, --help]
+      tool: claude
+      version: 2.1.352
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability, lifecycle]
+  claude-code/docs-hooks:
+    witness:
+      witness_id: claude-code/docs-hooks
+      kind: web_doc
+      url: https://code.claude.com/docs/en/hooks.md
+      title: Hooks reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, tools, observability]
+  claude-code/docs-settings:
+    witness:
+      witness_id: claude-code/docs-settings
+      kind: web_doc
+      url: https://code.claude.com/docs/en/settings.md
+      title: Settings files and precedence
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  claude-code/docs-settings-reference:
+    witness:
+      witness_id: claude-code/docs-settings-reference
+      kind: web_doc
+      url: https://code.claude.com/docs/en/settings-reference.md
+      title: All settings
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, permissions-sandbox, observability]
+  claude-code/docs-managed-settings:
+    witness:
+      witness_id: claude-code/docs-managed-settings
+      kind: web_doc
+      url: https://code.claude.com/docs/en/managed-settings.md
+      title: Deploy managed settings
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  claude-code/docs-claude-directory:
+    witness:
+      witness_id: claude-code/docs-claude-directory
+      kind: web_doc
+      url: https://code.claude.com/docs/en/claude-directory.md
+      title: Explore the .claude directory
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  claude-code/docs-memory:
+    witness:
+      witness_id: claude-code/docs-memory
+      kind: web_doc
+      url: https://code.claude.com/docs/en/memory.md
+      title: How Claude remembers your project
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  claude-code/docs-skills:
+    witness:
+      witness_id: claude-code/docs-skills
+      kind: web_doc
+      url: https://code.claude.com/docs/en/skills.md
+      title: Extend Claude with skills
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools, observability]
+  claude-code/docs-sub-agents:
+    witness:
+      witness_id: claude-code/docs-sub-agents
+      kind: web_doc
+      url: https://code.claude.com/docs/en/sub-agents.md
+      title: Create custom subagents
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, permissions-sandbox, observability]
+  claude-code/docs-mcp:
+    witness:
+      witness_id: claude-code/docs-mcp
+      kind: web_doc
+      url: https://code.claude.com/docs/en/mcp.md
+      title: Connect Claude Code to tools via MCP
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [tools, discovery, plugins]
+  claude-code/docs-tools-reference:
+    witness:
+      witness_id: claude-code/docs-tools-reference
+      kind: web_doc
+      url: https://code.claude.com/docs/en/tools-reference.md
+      title: Tools reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  claude-code/docs-sdk-todo-tracking:
+    witness:
+      witness_id: claude-code/docs-sdk-todo-tracking
+      kind: web_doc
+      url: https://code.claude.com/docs/en/agent-sdk/todo-tracking.md
+      title: Track todos
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  claude-code/docs-permissions:
+    witness:
+      witness_id: claude-code/docs-permissions
+      kind: web_doc
+      url: https://code.claude.com/docs/en/permissions.md
+      title: Configure permissions
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  claude-code/docs-sandboxing:
+    witness:
+      witness_id: claude-code/docs-sandboxing
+      kind: web_doc
+      url: https://code.claude.com/docs/en/sandboxing.md
+      title: Bash sandboxing overview
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  claude-code/docs-sandbox-reference:
+    witness:
+      witness_id: claude-code/docs-sandbox-reference
+      kind: web_doc
+      url: https://code.claude.com/docs/en/sandbox-reference.md
+      title: Bash sandboxing reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  claude-code/docs-sandbox-setup:
+    witness:
+      witness_id: claude-code/docs-sandbox-setup
+      kind: web_doc
+      url: https://code.claude.com/docs/en/sandbox-setup.md
+      title: Set up Bash sandboxing
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  claude-code/docs-plugins-manifest:
+    witness:
+      witness_id: claude-code/docs-plugins-manifest
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/manifest-reference.md
+      title: Plugin manifest reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, lifecycle]
+  claude-code/docs-plugins-loading:
+    witness:
+      witness_id: claude-code/docs-plugins-loading
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/loading.md
+      title: Plugin loading reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  claude-code/docs-plugins-install:
+    witness:
+      witness_id: claude-code/docs-plugins-install
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/install.md
+      title: Install and manage plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  claude-code/docs-mods-overview:
+    witness:
+      witness_id: claude-code/docs-mods-overview
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/mods/overview.md
+      title: Mods overview
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, lifecycle, observability]
+  claude-code/docs-mods-events:
+    witness:
+      witness_id: claude-code/docs-mods-events
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/mods/events.md
+      title: React to events with a mod
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, lifecycle]
+  claude-code/docs-mods-api:
+    witness:
+      witness_id: claude-code/docs-mods-api
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/mods/api.md
+      title: Use the mods API
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  claude-code/docs-mods-reference:
+    witness:
+      witness_id: claude-code/docs-mods-reference
+      kind: web_doc
+      url: https://code.claude.com/docs/en/plugins/mods/reference.md
+      title: Mods reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, lifecycle]
+  claude-code/docs-channels:
+    witness:
+      witness_id: claude-code/docs-channels
+      kind: web_doc
+      url: https://code.claude.com/docs/en/channels.md
+      title: Push events into a running session with channels
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  claude-code/docs-monitoring:
+    witness:
+      witness_id: claude-code/docs-monitoring
+      kind: web_doc
+      url: https://code.claude.com/docs/en/monitoring-usage.md
+      title: Monitoring
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  claude-code/docs-statusline:
+    witness:
+      witness_id: claude-code/docs-statusline
+      kind: web_doc
+      url: https://code.claude.com/docs/en/statusline.md
+      title: Customize your status line
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  claude-code/docs-sessions:
+    witness:
+      witness_id: claude-code/docs-sessions
+      kind: web_doc
+      url: https://code.claude.com/docs/en/sessions.md
+      title: Manage sessions
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  claude-code/docs-context-window:
+    witness:
+      witness_id: claude-code/docs-context-window
+      kind: web_doc
+      url: https://code.claude.com/docs/en/context-window.md
+      title: Explore the context window
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  claude-code/docs-cli-reference:
+    witness:
+      witness_id: claude-code/docs-cli-reference
+      kind: web_doc
+      url: https://code.claude.com/docs/en/cli-reference.md
+      title: CLI reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, discovery]
+
+  antigravity-cli/cli-version:
+    witness:
+      witness_id: antigravity-cli/cli-version
+      kind: local_cli
+      command: [agy, --version]
+      tool: agy
+      version: 1.6.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [version]
+  antigravity-cli/changelog:
+    witness:
+      witness_id: antigravity-cli/changelog
+      kind: web_doc
+      url: https://antigravity.google/docs/changelog.md
+      title: Google Antigravity changelog (Antigravity CLI section)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [version, changelog]
+  antigravity-cli/cli-changelog:
+    witness:
+      witness_id: antigravity-cli/cli-changelog
+      kind: local_cli
+      command: [agy, changelog]
+      tool: agy
+      version: 1.6.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [version, changelog]
+  antigravity-cli/cli-help:
+    witness:
+      witness_id: antigravity-cli/cli-help
+      kind: local_cli
+      command: [agy, --help]
+      tool: agy
+      version: 1.6.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability]
+  antigravity-cli/docs-hooks:
+    witness:
+      witness_id: antigravity-cli/docs-hooks
+      kind: web_doc
+      url: https://antigravity.google/docs/hooks.md
+      title: Hooks
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, tools, permissions-sandbox]
+  antigravity-cli/docs-build-plugins:
+    witness:
+      witness_id: antigravity-cli/docs-build-plugins
+      kind: web_doc
+      url: https://antigravity.google/docs/build-plugins.md
+      title: Build plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, lifecycle, discovery]
+  antigravity-cli/docs-plugins:
+    witness:
+      witness_id: antigravity-cli/docs-plugins
+      kind: web_doc
+      url: https://antigravity.google/docs/plugins.md
+      title: Plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  antigravity-cli/docs-customization-discovery:
+    witness:
+      witness_id: antigravity-cli/docs-customization-discovery
+      kind: web_doc
+      url: https://antigravity.google/docs/customization-discovery.md
+      title: Customization discovery
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  antigravity-cli/docs-skills:
+    witness:
+      witness_id: antigravity-cli/docs-skills
+      kind: web_doc
+      url: https://antigravity.google/docs/skills.md
+      title: Agent skills
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools, observability]
+  antigravity-cli/docs-rules:
+    witness:
+      witness_id: antigravity-cli/docs-rules
+      kind: web_doc
+      url: https://antigravity.google/docs/rules.md
+      title: Rules
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  antigravity-cli/docs-mcp:
+    witness:
+      witness_id: antigravity-cli/docs-mcp
+      kind: web_doc
+      url: https://antigravity.google/docs/mcp.md
+      title: Model Context Protocol (MCP)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [tools, discovery]
+  antigravity-cli/docs-sandbox:
+    witness:
+      witness_id: antigravity-cli/docs-sandbox
+      kind: web_doc
+      url: https://antigravity.google/docs/sandbox.md
+      title: Terminal sandbox
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  antigravity-cli/docs-permissions:
+    witness:
+      witness_id: antigravity-cli/docs-permissions
+      kind: web_doc
+      url: https://antigravity.google/docs/permissions.md
+      title: Agent permissions
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  antigravity-cli/docs-subagents:
+    witness:
+      witness_id: antigravity-cli/docs-subagents
+      kind: web_doc
+      url: https://antigravity.google/docs/subagents.md
+      title: Custom subagents
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools, permissions-sandbox]
+  antigravity-cli/docs-settings:
+    witness:
+      witness_id: antigravity-cli/docs-settings
+      kind: web_doc
+      url: https://antigravity.google/docs/settings.md
+      title: Settings
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  antigravity-cli/docs-cli-reference:
+    witness:
+      witness_id: antigravity-cli/docs-cli-reference
+      kind: web_doc
+      url: https://antigravity.google/docs/cli/reference.md
+      title: CLI commands
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability, discovery]
+  antigravity-cli/docs-cli-modes:
+    witness:
+      witness_id: antigravity-cli/docs-cli-modes
+      kind: web_doc
+      url: https://antigravity.google/docs/cli/modes.md
+      title: Choose an execution mode
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  antigravity-cli/docs-cli-statusline:
+    witness:
+      witness_id: antigravity-cli/docs-cli-statusline
+      kind: web_doc
+      url: https://antigravity.google/docs/cli/statusline.md
+      title: Status line customization
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  antigravity-cli/docs-cli-headless:
+    witness:
+      witness_id: antigravity-cli/docs-cli-headless
+      kind: web_doc
+      url: https://antigravity.google/docs/cli/headless.md
+      title: Headless mode
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  antigravity-cli/docs-compact:
+    witness:
+      witness_id: antigravity-cli/docs-compact
+      kind: web_doc
+      url: https://antigravity.google/docs/commands/compact.md
+      title: Compact command (/compact)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability, lifecycle]
+  antigravity-cli/docs-cli-context:
+    witness:
+      witness_id: antigravity-cli/docs-cli-context
+      kind: web_doc
+      url: https://antigravity.google/docs/cli/commands/context.md
+      title: Context command (/context)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+
+  opencode/cli-version:
+    witness:
+      witness_id: opencode/cli-version
+      kind: local_cli
+      command: [opencode, --version]
+      tool: opencode
+      version: 2.5.1
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [version]
+  opencode/release-latest:
+    witness:
+      witness_id: opencode/release-latest
+      kind: web_doc
+      url: https://github.com/anomalyco/opencode/releases/tag/v2.6.4
+      title: OpenCode v2.6.4 release
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [version, changelog]
+  opencode/docs-plugins:
+    witness:
+      witness_id: opencode/docs-plugins
+      kind: web_doc
+      url: https://opencode.ai/docs/plugins/
+      title: Configure plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  opencode/docs-build-plugins:
+    witness:
+      witness_id: opencode/docs-build-plugins
+      kind: web_doc
+      url: https://opencode.ai/docs/build/plugins/
+      title: Building plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  opencode/docs-build-plugins-server:
+    witness:
+      witness_id: opencode/docs-build-plugins-server
+      kind: web_doc
+      url: https://opencode.ai/docs/build/plugins/server/
+      title: Server plugins (Promise API, transforms, hooks)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins, tools]
+  opencode/docs-build-plugins-migrate-v1:
+    witness:
+      witness_id: opencode/docs-build-plugins-migrate-v1
+      kind: web_doc
+      url: https://opencode.ai/docs/build/plugins/migrate-v1/
+      title: Migrate plugins from V1
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins]
+  opencode/docs-build-plugins-cli:
+    witness:
+      witness_id: opencode/docs-build-plugins-cli
+      kind: web_doc
+      url: https://opencode.ai/docs/build/plugins/cli/
+      title: TUI plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, observability]
+  opencode/docs-cli-plugins:
+    witness:
+      witness_id: opencode/docs-cli-plugins
+      kind: web_doc
+      url: https://opencode.ai/docs/cli/plugins/
+      title: CLI plugins
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  opencode/docs-tools:
+    witness:
+      witness_id: opencode/docs-tools
+      kind: web_doc
+      url: https://opencode.ai/docs/tools/
+      title: Tools
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/docs-permissions:
+    witness:
+      witness_id: opencode/docs-permissions
+      kind: web_doc
+      url: https://opencode.ai/docs/permissions/
+      title: Permissions
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, tools]
+  opencode/docs-policies:
+    witness:
+      witness_id: opencode/docs-policies
+      kind: web_doc
+      url: https://opencode.ai/docs/policies/
+      title: Policies
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  opencode/docs-config:
+    witness:
+      witness_id: opencode/docs-config
+      kind: web_doc
+      url: https://opencode.ai/docs/config/
+      title: Config
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  opencode/docs-skills:
+    witness:
+      witness_id: opencode/docs-skills
+      kind: web_doc
+      url: https://opencode.ai/docs/skills/
+      title: Skills
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools]
+  opencode/docs-instructions:
+    witness:
+      witness_id: opencode/docs-instructions
+      kind: web_doc
+      url: https://opencode.ai/docs/instructions/
+      title: Instructions
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  opencode/docs-agents:
+    witness:
+      witness_id: opencode/docs-agents
+      kind: web_doc
+      url: https://opencode.ai/docs/agents/
+      title: Agents
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  opencode/docs-commands:
+    witness:
+      witness_id: opencode/docs-commands
+      kind: web_doc
+      url: https://opencode.ai/docs/commands/
+      title: Commands
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  opencode/docs-mcp-servers:
+    witness:
+      witness_id: opencode/docs-mcp-servers
+      kind: web_doc
+      url: https://opencode.ai/docs/mcp-servers/
+      title: MCP servers
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools]
+  opencode/docs-compaction:
+    witness:
+      witness_id: opencode/docs-compaction
+      kind: web_doc
+      url: https://opencode.ai/docs/compaction/
+      title: Compaction
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/docs-troubleshooting:
+    witness:
+      witness_id: opencode/docs-troubleshooting
+      kind: web_doc
+      url: https://opencode.ai/docs/troubleshooting/
+      title: Troubleshooting (logs, telemetry export, database)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/docs-cli:
+    witness:
+      witness_id: opencode/docs-cli
+      kind: web_doc
+      url: https://opencode.ai/docs/cli/
+      title: CLI intro (debug paths)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/docs-cli-commands:
+    witness:
+      witness_id: opencode/docs-cli-commands
+      kind: web_doc
+      url: https://opencode.ai/docs/cli/commands/
+      title: CLI commands
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  opencode/docs-cli-config:
+    witness:
+      witness_id: opencode/docs-cli-config
+      kind: web_doc
+      url: https://opencode.ai/docs/cli/config/
+      title: CLI settings (`cli.json`)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  opencode/cli-help:
+    witness:
+      witness_id: opencode/cli-help
+      kind: local_cli
+      command: [opencode, --help]
+      tool: opencode
+      version: 2.5.1
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability]
+  opencode/cli-run-help:
+    witness:
+      witness_id: opencode/cli-run-help
+      kind: local_cli
+      command: [opencode, run, --help]
+      tool: opencode
+      version: 2.5.1
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  opencode/cli-plugin-help:
+    witness:
+      witness_id: opencode/cli-plugin-help
+      kind: local_cli
+      command: [opencode, plugin, --help]
+      tool: opencode
+      version: 2.5.1
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  opencode/src-plugin-readme:
+    witness:
+      witness_id: opencode/src-plugin-readme
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/README.md
+      title: V2 Promise plugin API overview
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins]
+  opencode/src-plugin-promise-plugin:
+    witness:
+      witness_id: opencode/src-plugin-promise-plugin
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/plugin.ts
+      title: Promise plugin definition and context domains
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins]
+  opencode/src-plugin-promise-session:
+    witness:
+      witness_id: opencode/src-plugin-promise-session
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/session.ts
+      title: Session hook event types
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, observability]
+  opencode/src-plugin-promise-tool:
+    witness:
+      witness_id: opencode/src-plugin-promise-tool
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/tool.ts
+      title: Tool transform editor and execute hooks
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins, tools]
+  opencode/src-plugin-promise-permission:
+    witness:
+      witness_id: opencode/src-plugin-promise-permission
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/permission.ts
+      title: Permission evaluate hook and assert API
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, permissions-sandbox]
+  opencode/src-plugin-promise-shell:
+    witness:
+      witness_id: opencode/src-plugin-promise-shell
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/shell.ts
+      title: Shell create.before hook
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle]
+  opencode/src-plugin-promise-event:
+    witness:
+      witness_id: opencode/src-plugin-promise-event
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/plugin/src/promise/event.ts
+      title: Plugin event-stream subscription
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, observability]
+  opencode/src-core-plugin-hooks:
+    witness:
+      witness_id: opencode/src-core-plugin-hooks
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/plugin/hooks.ts
+      title: Hook registry and sequential trigger
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle]
+  opencode/src-core-plugin-module:
+    witness:
+      witness_id: opencode/src-core-plugin-module
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/plugin/module.ts
+      title: Plugin module loader and export contract
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  opencode/src-core-event-logger:
+    witness:
+      witness_id: opencode/src-core-event-logger
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/event-logger.ts
+      title: Built-in bus event logger
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/src-core-tool-shell:
+    witness:
+      witness_id: opencode/src-core-tool-shell
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/shell.ts
+      title: shell tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-read:
+    witness:
+      witness_id: opencode/src-core-tool-read
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/read.ts
+      title: read tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-write:
+    witness:
+      witness_id: opencode/src-core-tool-write
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/write.ts
+      title: write tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-edit:
+    witness:
+      witness_id: opencode/src-core-tool-edit
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/edit.ts
+      title: edit tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-patch:
+    witness:
+      witness_id: opencode/src-core-tool-patch
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/patch.ts
+      title: patch tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-glob:
+    witness:
+      witness_id: opencode/src-core-tool-glob
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/glob.ts
+      title: glob tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-grep:
+    witness:
+      witness_id: opencode/src-core-tool-grep
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/grep.ts
+      title: grep tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-webfetch:
+    witness:
+      witness_id: opencode/src-core-tool-webfetch
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/webfetch.ts
+      title: webfetch tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-websearch:
+    witness:
+      witness_id: opencode/src-core-tool-websearch
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/websearch.ts
+      title: websearch tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-skill:
+    witness:
+      witness_id: opencode/src-core-tool-skill
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/skill.ts
+      title: skill tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools, observability]
+  opencode/src-core-tool-subagent:
+    witness:
+      witness_id: opencode/src-core-tool-subagent
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/subagent.ts
+      title: subagent tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools, observability]
+  opencode/src-core-tool-question:
+    witness:
+      witness_id: opencode/src-core-tool-question
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/question.ts
+      title: question tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-tool-todo:
+    witness:
+      witness_id: opencode/src-core-tool-todo
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/plugin/todo.ts
+      title: todowrite tool
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools, lifecycle]
+  opencode/src-core-tool-mcp:
+    witness:
+      witness_id: opencode/src-core-tool-mcp
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/tool/mcp.ts
+      title: MCP tool registration and naming
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  opencode/src-core-config-discovery:
+    witness:
+      witness_id: opencode/src-core-config-discovery
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/config/discovery.ts
+      title: Config source discovery
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  opencode/src-core-config-plugin-skill:
+    witness:
+      witness_id: opencode/src-core-config-plugin-skill
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/config/plugin/skill.ts
+      title: Skill source resolution and compatibility roots
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  opencode/src-util-global:
+    witness:
+      witness_id: opencode/src-util-global
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/util/src/global.ts
+      title: Global XDG paths and `OPENCODE_CONFIG_DIR`
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  opencode/src-core-instruction-discovery:
+    witness:
+      witness_id: opencode/src-core-instruction-discovery
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/instruction-discovery.ts
+      title: AGENTS.md instruction source (`core/instructions`)
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  opencode/src-core-instructions-index:
+    witness:
+      witness_id: opencode/src-core-instructions-index
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/instructions/index.ts
+      title: Instruction value hashing
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/src-core-session-sql:
+    witness:
+      witness_id: opencode/src-core-session-sql
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/session/sql.ts
+      title: V2 session SQLite tables
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/src-core-database-schema-gen:
+    witness:
+      witness_id: opencode/src-core-database-schema-gen
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/database/schema.gen.ts
+      title: Generated SQLite schema
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/src-core-session-compaction:
+    witness:
+      witness_id: opencode/src-core-session-compaction
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/core/src/session/compaction.ts
+      title: Session compaction
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  opencode/src-schema-session-event:
+    witness:
+      witness_id: opencode/src-schema-session-event
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/schema/src/session-event.ts
+      title: Session event definitions
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, observability]
+  opencode/src-schema-session-status-event:
+    witness:
+      witness_id: opencode/src-schema-session-status-event
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/schema/src/session-status-event.ts
+      title: Session status and idle events
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle]
+  opencode/src-schema-permission:
+    witness:
+      witness_id: opencode/src-schema-permission
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/schema/src/permission.ts
+      title: Permission events and rule schema
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, permissions-sandbox]
+  opencode/src-schema-filesystem:
+    witness:
+      witness_id: opencode/src-schema-filesystem
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/schema/src/filesystem.ts
+      title: Filesystem change event
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle]
+  opencode/src-schema-config:
+    witness:
+      witness_id: opencode/src-schema-config
+      kind: git_span
+      repo: https://github.com/anomalyco/opencode
+      rev: a448ad5c1c124f63b3395a2099a9f19269282247
+      path: packages/schema/src/config.ts
+      title: Config update event
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle]
+
+  codex/cli-version:
+    witness:
+      witness_id: codex/cli-version
+      kind: local_cli
+      command: [codex, --version]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [version]
+  codex/release-latest:
+    witness:
+      witness_id: codex/release-latest
+      kind: web_doc
+      url: https://github.com/openai/codex/releases/tag/rust-v0.179.0
+      title: Codex rust-v0.179.0 release
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [version, changelog]
+  codex/docs-hooks:
+    witness:
+      witness_id: codex/docs-hooks
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/hooks.md
+      title: Codex hooks reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [lifecycle, plugins, permissions-sandbox, tools]
+  codex/docs-config-basic:
+    witness:
+      witness_id: codex/docs-config-basic
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/config-file/config-basic.md
+      title: Codex config basics
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  codex/docs-config-advanced:
+    witness:
+      witness_id: codex/docs-config-advanced
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/config-file/config-advanced.md
+      title: Codex advanced configuration
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability, lifecycle]
+  codex/docs-config-reference:
+    witness:
+      witness_id: codex/docs-config-reference
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/config-file/config-reference.md
+      title: Codex configuration reference
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability, tools, permissions-sandbox]
+  codex/docs-environment-variables:
+    witness:
+      witness_id: codex/docs-environment-variables
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/config-file/environment-variables.md
+      title: Codex environment variables
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, observability]
+  codex/docs-sandboxing:
+    witness:
+      witness_id: codex/docs-sandboxing
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/sandboxing.md
+      title: Codex sandbox
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  codex/docs-permissions:
+    witness:
+      witness_id: codex/docs-permissions
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/permissions.md
+      title: Codex permission profiles
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  codex/docs-agent-approvals-security:
+    witness:
+      witness_id: codex/docs-agent-approvals-security
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/agent-approvals-security.md
+      title: Codex agent approvals and security
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability, tools]
+  codex/docs-agents-md:
+    witness:
+      witness_id: codex/docs-agents-md
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/agent-configuration/agents-md.md
+      title: Custom instructions with AGENTS.md
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  codex/docs-rules:
+    witness:
+      witness_id: codex/docs-rules
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/agent-configuration/rules.md
+      title: Codex command rules
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  codex/docs-subagents:
+    witness:
+      witness_id: codex/docs-subagents
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/agent-configuration/subagents.md
+      title: Codex subagents
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, permissions-sandbox, tools]
+  codex/docs-build-skills:
+    witness:
+      witness_id: codex/docs-build-skills
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/build-skills.md
+      title: Build skills
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, tools]
+  codex/docs-plugins-packaging:
+    witness:
+      witness_id: codex/docs-plugins-packaging
+      kind: web_doc
+      url: https://developers.openai.com/plugins/build/plugins.md
+      title: Package your plugin
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [plugins, discovery]
+  codex/docs-mcp:
+    witness:
+      witness_id: codex/docs-mcp
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/extend/mcp.md
+      title: Codex Model Context Protocol
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery, plugins]
+  codex/docs-non-interactive-mode:
+    witness:
+      witness_id: codex/docs-non-interactive-mode
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/non-interactive-mode.md
+      title: Codex non-interactive mode
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/docs-custom-prompts:
+    witness:
+      witness_id: codex/docs-custom-prompts
+      kind: web_doc
+      url: https://learn.chatgpt.com/docs/custom-prompts.md
+      title: Codex custom prompts (deprecated)
+      retrieved_at: 2026-12-19
+      visibility: public
+    tags: [discovery]
+  codex/cli-help:
+    witness:
+      witness_id: codex/cli-help
+      kind: local_cli
+      command: [codex, --help]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, lifecycle, observability]
+  codex/cli-exec-help:
+    witness:
+      witness_id: codex/cli-exec-help
+      kind: local_cli
+      command: [codex, exec, --help]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox, observability]
+  codex/cli-features-list:
+    witness:
+      witness_id: codex/cli-features-list
+      kind: local_cli
+      command: [codex, features, list]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [tools, lifecycle, plugins, observability, permissions-sandbox]
+  codex/cli-sandbox-help:
+    witness:
+      witness_id: codex/cli-sandbox-help
+      kind: local_cli
+      command: [codex, sandbox, --help]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [permissions-sandbox]
+  codex/cli-plugin-help:
+    witness:
+      witness_id: codex/cli-plugin-help
+      kind: local_cli
+      command: [codex, plugin, --help]
+      tool: codex
+      version: 0.179.0
+      exit_code: 0
+      observed_at: 2026-12-19
+      visibility: public
+    tags: [plugins]
+  codex/src-tool-spec-plan:
+    witness:
+      witness_id: codex/src-tool-spec-plan
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/spec_plan.rs
+      title: Codex tool registry plan
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-shell-spec:
+    witness:
+      witness_id: codex/src-shell-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/shell_spec.rs
+      title: Codex exec_command and write_stdin tool specs
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools, permissions-sandbox]
+  codex/src-apply-patch-spec:
+    witness:
+      witness_id: codex/src-apply-patch-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/apply_patch_spec.rs
+      title: Codex apply_patch freeform tool spec
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-multi-agents-spec:
+    witness:
+      witness_id: codex/src-multi-agents-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/multi_agents_spec.rs
+      title: Codex multi-agent tool specs
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-plan-spec:
+    witness:
+      witness_id: codex/src-plan-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/plan_spec.rs
+      title: Codex update_plan tool spec
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-request-user-input-spec:
+    witness:
+      witness_id: codex/src-request-user-input-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/request_user_input_spec.rs
+      title: Codex request_user_input tool spec
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-view-image-spec:
+    witness:
+      witness_id: codex/src-view-image-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/view_image_spec.rs
+      title: Codex view_image tool spec
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-mcp-handler:
+    witness:
+      witness_id: codex/src-mcp-handler
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/mcp.rs
+      title: Codex MCP tool handler and naming
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-mcp-resource-spec:
+    witness:
+      witness_id: codex/src-mcp-resource-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/handlers/mcp_resource_spec.rs
+      title: Codex MCP resource tool specs
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-hosted-spec:
+    witness:
+      witness_id: codex/src-hosted-spec
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/core/src/tools/hosted_spec.rs
+      title: Codex hosted web_search tool spec
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [tools]
+  codex/src-rollout-lib:
+    witness:
+      witness_id: codex/src-rollout-lib
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/rollout/src/lib.rs
+      title: Codex rollout persistence crate root
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/src-rollout-recorder:
+    witness:
+      witness_id: codex/src-rollout-recorder
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/rollout/src/recorder.rs
+      title: Codex rollout recorder
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/src-rollout-file-name:
+    witness:
+      witness_id: codex/src-rollout-file-name
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/rollout/src/rollout_file_name.rs
+      title: Codex rollout file naming
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/src-rollout-compression:
+    witness:
+      witness_id: codex/src-rollout-compression
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/rollout/src/compression.rs
+      title: Codex rollout zstd compression
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/src-state-sqlite:
+    witness:
+      witness_id: codex/src-state-sqlite
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/state/src/sqlite.rs
+      title: Codex SQLite runtime databases
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]
+  codex/src-history-lib:
+    witness:
+      witness_id: codex/src-history-lib
+      kind: git_span
+      repo: https://github.com/openai/codex
+      rev: def35dcf1e9d26e96d542cbe87d9db15d088cb6b
+      path: codex-rs/history/src/lib.rs
+      title: Codex persisted rollout item types
+      accessed_at: 2026-12-19
+      visibility: public
+    tags: [observability]

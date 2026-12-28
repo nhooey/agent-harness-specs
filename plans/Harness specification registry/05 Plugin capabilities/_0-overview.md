@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - canonical-plugin-model
   - harness-plugin-mappings

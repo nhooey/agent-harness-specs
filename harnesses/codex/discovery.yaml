@@ -1,0 +1,394 @@
+schema_version: 1
+harness: codex
+discovery_layer: raw_harness
+root_env_overrides:
+  CODEX_HOME:
+    replaces: $HOME/.codex
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-environment-variables
+        mode: cite
+        notes: Core locations table; the directory must already exist.
+    notes: '`CODEX_SQLITE_HOME` (or `sqlite_home`) separately relocates the SQLite state databases.'
+artifacts:
+  artifact.skills:
+    reload: live_watch
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-build-skills
+        mode: cite
+        notes: Where Codex loads local skills; Codex detects skill changes automatically.
+    notes: Same-name skills from different locations are not merged; both appear in skill selectors. `[[skills.config]]` enables or disables skills by `name` or `path`.
+    locations:
+      - scope: scope.project
+        path: $CWD/.agents/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-build-skills
+            mode: cite
+            notes: '`REPO` rows scan `.agents/skills` from the working directory up to the repository root.'
+      - scope: scope.personal
+        path: $HOME/.agents/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-build-skills
+            mode: cite
+            notes: '`USER` row.'
+      - scope: scope.personal
+        path: $CODEX_HOME/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        file_format: markdown
+        verification_status: unverified
+        notes: '`CODEX_HOME` is documented to hold skills state, but the skills page lists no `$CODEX_HOME/skills` discovery root.'
+      - scope: scope.org
+        path: $LINUX_ETC/codex/skills/<name>/SKILL.md
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-build-skills
+            mode: cite
+            notes: '`ADMIN` row (`/etc/codex/skills`).'
+      - scope: scope.builtin
+        path: <bundled>/skill-creator/SKILL.md
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-build-skills
+            mode: cite
+            notes: '`SYSTEM` row; bundled `skill-creator` and `skill-installer`, disabled per project with `skills.bundled.enabled = false`.'
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+            notes: Plugin structure; portable packages discover skills from root `skills/`.
+  artifact.rules:
+    precedence: [scope.project, scope.personal]
+    collision_mode: append_ordered
+    reload: startup_only
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-agents-md
+        mode: cite
+        notes: How Codex discovers guidance; files concatenate root-down and stop at `project_doc_max_bytes` (32 KiB).
+    locations:
+      - scope: scope.personal
+        path: $CODEX_HOME/AGENTS.override.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-agents-md
+            mode: cite
+            notes: Global scope; the override wins over `AGENTS.md` and only the first non-empty file loads.
+      - scope: scope.personal
+        path: $CODEX_HOME/AGENTS.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-agents-md
+            mode: cite
+      - scope: scope.project
+        path: $PROJECT_ROOT/<dir>/AGENTS.override.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-agents-md
+            mode: cite
+            notes: Project scope walks from the project root down to the working directory, one file per directory.
+      - scope: scope.project
+        path: $PROJECT_ROOT/<dir>/AGENTS.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-agents-md
+            mode: cite
+            notes: Checked after `AGENTS.override.md`, then `project_doc_fallback_filenames`; `project_root_markers` defines the root.
+  artifact.settings:
+    precedence: [scope.project, scope.personal, scope.org]
+    collision_mode: merge_deep
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-basic
+        mode: cite
+        notes: Configuration precedence list; CLI flags, project, profile, user, cloud-managed, system, built-in.
+    notes: Project `.codex/` layers load only for trusted projects and ignore provider, `notify`, `profile`, and `otel` keys; `requirements.toml` constrains rather than sets values.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/<dir>/.codex/config.toml
+        traversal_mode: cwd_to_root
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-advanced
+            mode: cite
+            notes: Project config files; closest file to the working directory wins.
+      - scope: scope.personal
+        path: $CODEX_HOME/<profile>.config.toml
+        traversal_mode: fixed
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-advanced
+            mode: cite
+            notes: Profiles section; selected with `--profile` and layered above the user config.
+      - scope: scope.personal
+        path: $CODEX_HOME/config.toml
+        traversal_mode: fixed
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-basic
+            mode: cite
+      - scope: scope.org
+        path: $LINUX_ETC/codex/config.toml
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-basic
+            mode: cite
+            notes: System config (`/etc/codex/config.toml` on Unix).
+  artifact.hooks:
+    collision_mode: append_ordered
+    verification_status: verified
+    stability: stable
+    feature_flag: hooks
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Where Codex looks for hooks; matching hooks from all sources run, duplicates included.
+    notes: Each layer may also declare inline `[hooks]` in its `config.toml`; managed hooks come from `requirements.toml`.
+    locations:
+      - scope: scope.org
+        path: $LINUX_ETC/codex/hooks.json
+        platforms: [macos, linux]
+        traversal_mode: fixed
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-hooks
+            mode: cite
+      - scope: scope.personal
+        path: $CODEX_HOME/hooks.json
+        traversal_mode: fixed
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-hooks
+            mode: cite
+      - scope: scope.project
+        path: $PROJECT_ROOT/<dir>/.codex/hooks.json
+        traversal_mode: cwd_to_root
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-hooks
+            mode: cite
+            notes: Checks `.codex` directories from the project root to the working directory; trusted layers only.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/hooks/hooks.json
+        traversal_mode: fixed
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-hooks
+            mode: cite
+            notes: Plugin-bundled hooks; a manifest `hooks` entry replaces the default path.
+  artifact.mcp_servers:
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-mcp
+        mode: cite
+        notes: Connect Codex to an MCP server; `[mcp_servers]` in `config.toml`.
+    locations:
+      - scope: scope.personal
+        path: $CODEX_HOME/config.toml
+        traversal_mode: fixed
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-mcp
+            mode: cite
+      - scope: scope.project
+        path: $PROJECT_ROOT/<dir>/.codex/config.toml
+        traversal_mode: cwd_to_root
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-mcp
+            mode: cite
+            notes: Trusted projects only.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/mcp.json
+        traversal_mode: fixed
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+            notes: Portable `mcp.json`; the compatibility layout uses `.mcp.json`.
+  artifact.commands:
+    verification_status: verified
+    stability: deprecated
+    citations:
+      - source_id: codex/docs-custom-prompts
+        mode: cite
+        notes: Custom prompts are deprecated in favor of skills and invoked as `/prompts:<name>`.
+    reload: startup_only
+    locations:
+      - scope: scope.personal
+        path: $CODEX_HOME/prompts/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [manual]
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-custom-prompts
+            mode: cite
+  artifact.subagents:
+    precedence: [scope.project, scope.personal, scope.builtin]
+    collision_mode: shadow
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-subagents
+        mode: cite
+        notes: Custom agents; a custom agent named like a built-in (`default`, `worker`, `explorer`) takes precedence.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/.codex/agents/<name>.toml
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-subagents
+            mode: cite
+      - scope: scope.personal
+        path: $CODEX_HOME/agents/<name>.toml
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-subagents
+            mode: cite
+      - scope: scope.personal
+        path: $CODEX_HOME/config.toml
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: '`[agents.<name>]` with `description` and `config_file`'
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-reference
+            mode: cite
+            notes: '`agents.<name>.description` and `agents.<name>.config_file`.'
+      - scope: scope.builtin
+        path: <bundled>/default|worker|explorer
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-subagents
+            mode: cite
+  artifact.plugins_registry:
+    verification_status: verified
+    stability: stable
+    feature_flag: plugins
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: How local marketplaces work; installs land in the plugin cache and enablement lives in `config.toml`.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/.agents/plugins/marketplace.json
+        traversal_mode: repo_root
+        manifest_tier: declared_manifest
+        declared_manifest: marketplace.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+      - scope: scope.project
+        path: $PROJECT_ROOT/.claude-plugin/marketplace.json
+        traversal_mode: repo_root
+        manifest_tier: declared_manifest
+        declared_manifest: marketplace.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+            notes: Legacy-compatible marketplace.
+      - scope: scope.personal
+        path: $HOME/.agents/plugins/marketplace.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: marketplace.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+      - scope: scope.personal
+        path: $CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/
+        traversal_mode: fixed
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-plugins-packaging
+            mode: cite
+            notes: Installed copy; `<version>` is `local` for local plugins.
+      - scope: scope.personal
+        path: $CODEX_HOME/config.toml
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: '`[plugins."<plugin>@<marketplace>"] enabled` and `[marketplaces.<name>]`'
+        file_format: toml
+        verification_status: verified
+        citations:
+          - source_id: codex/docs-config-reference
+            mode: cite
+            notes: '`plugins.<plugin>.enabled` and `marketplaces.<name>.*` keys.'
+symlinks:
+  follows_directory_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-build-skills
+        mode: cite
+        notes: Codex supports symlinked skill folders and follows the symlink target.
+    notes: Documented for skill directories only.
+  follows_file_symlinks:
+    value: null
+    verification_status: unverified
+  tolerates_readonly_store_paths:
+    value: null
+    verification_status: unverified
+  resolves_realpath_in_logs:
+    value: null
+    verification_status: unverified

@@ -1,15 +1,96 @@
 # agent-harness-specs
 
 `agent-harness-specs` is a declarative, data-only specification registry for coding-agent harnesses.
-It captures normalized harness capabilities, per-harness profiles, and machine-readable schemas so downstream tools can consume consistent harness metadata.
+It maps Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex onto one vendor-neutral vocabulary of tools, lifecycle events, discovery scopes, plugin surfaces, enforcement layers, and observability elements, with every factual claim tied to a cited witness.
 
-## Structure
+## Consumption stages
 
-- **`canonical/`:** harness-agnostic concepts, capability definitions, and shared vocabularies.
-- **`harnesses/`:** individual coding-agent harness specifications mapped against canonical definitions.
-- **`schemas/`:** schemas for validating specification files across the registry.
-- **`docs/`:** documentation describing the registry model and conventions.
-- **`plans/`:** declarative plans tracking specification work.
+1. **Human reference:** browse `canonical/` for the shared vocabulary and `harnesses/<harness>/` for per-harness facts, gaps, and verification status.
+2. **Agent inference:** coding agents load only the canonical file and harness leaf for the task at hand, routed by [`AGENTS.md`](AGENTS.md).
+3. **Programmatic consumption:** compilers and adapters validate against the Babashka/Malli schemas in `schemas/` (or exported Draft 2020-12 JSON Schemas from `packages.<system>.schemas`) and read the YAML as data to emit native harness configs and surface capability gaps at build time.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| [`canonical/`](canonical/) | Harness-agnostic vocabularies: [`traits.yaml`](canonical/traits.yaml) plus one file per domain, enumerated by [`index.yaml`](canonical/index.yaml). |
+| [`harnesses/<harness>/`](harnesses/) | `meta.yaml` (identity and version pins) plus one leaf per domain mapping every canonical ID. |
+| [`schemas/`](schemas/) | Authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) exported offline as 18 Draft 2020-12 `.schema.json` files via `packages.<system>.schemas`. |
+| [`scripts/`](scripts/) | Pure-core/thin-shell Babashka validators (`registry/validate.clj`, `registry/refs.clj`), schema exporter (`export_schemas.clj`), and Markdown line check (`check_sentence_per_line.clj`). |
+| [`test/`](test/) | Pure Babashka `clojure.test` unit suite (`registry_test.clj`) for Malli schemas, referential integrity, citena report evaluation, and GFM alert filtering. |
+| [`sources.yaml`](sources.yaml) | Repo-root `citena` witness catalog keyed by namespaced `source_id`. |
+| [`watch.yaml`](watch.yaml) | Upstream watchlist consumed by `citena verify --watch`. |
+| `experiments/` | Observation ledgers and experiment specs added by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md). |
+| [`docs/`](docs/) | Historical discovery research and synthesis. |
+| [`plans/`](plans/) | Declarative plan graphs for registry work. |
+
+## Domains
+
+| Domain | Canonical file | Covers |
+| --- | --- | --- |
+| Tools | [`canonical/tools.yaml`](canonical/tools.yaml) | 13 tool classes, side-effect profiles, argument slots, native names. |
+| Lifecycle and hooks | [`canonical/lifecycle.yaml`](canonical/lifecycle.yaml) | `<domain>.<boundary>` event tree, capability verbs, hook execution models. |
+| Discovery and config | [`canonical/discovery.yaml`](canonical/discovery.yaml) | Scopes, path placeholders, artifact classes, precedence, symlink behavior. |
+| Plugin capabilities | [`canonical/plugins.yaml`](canonical/plugins.yaml) | Plugin surfaces and packaging invariants. |
+| Permissions and sandboxing | [`canonical/permissions-sandbox.yaml`](canonical/permissions-sandbox.yaml) | Permission rule classes, OS sandbox capabilities, bypass surfaces. |
+| Observability and transcripts | [`canonical/observability.yaml`](canonical/observability.yaml) | Telemetry channels, signals, transcript elements, fidelity and compaction enums. |
+
+## Capability traits
+
+Optional traits from [`canonical/traits.yaml`](canonical/traits.yaml), as declared in each `harnesses/<harness>/lifecycle.yaml`; open the leaf for evidence and caveats.
+
+| Trait | `claude-code` | `antigravity-cli` | `opencode` | `codex` |
+| --- | --- | --- | --- | --- |
+| `trait:stop_veto` | verified | verified | partial | verified |
+| `trait:compaction_guard` | partial | unsupported | partial | partial |
+| `trait:permission_intercept` | verified | unsupported | verified | verified |
+| `trait:per_llm_call_transform` | partial | verified | verified | unsupported |
+| `trait:governance_lifecycle` | verified | unsupported | partial | unsupported |
+| `trait:runtime_shaping` | partial | unsupported | verified | unsupported |
+| `trait:native_otel` | verified | unsupported | partial | verified |
+| `trait:post_tool_read_modify_write` | verified | partial | verified | partial |
+| `trait:push_channels` | verified | unsupported | verified | unverified |
+
+## Citations and witnesses
+
+Every `verified` or `partial` record carries claim-level `citations[]` whose `source_id` resolves in [`sources.yaml`](sources.yaml); `unsupported` records may cite negative evidence; `unverified` records carry no citations.
+Witnesses use four public kinds from `citena`'s witness union:
+
+- **`git_span`:** a file in a public repository pinned to a commit.
+- **`web_doc`:** a public documentation page with its retrieval date.
+- **`local_cli`:** a read-only command run against an installed harness, with its version.
+- **`experiment`:** an observation ledger entry under `experiments/`, backfilled by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md).
+
+Private `local_file` witnesses and host-specific paths never enter this repository.
+
+## Sibling repositories
+
+| Repository | Responsibility |
+| --- | --- |
+| `citena` | Citation engine, exported `citations`, `sources`, and `ledger` schemas, and `citena verify`. |
+| `agent-skills-citena` | Compliance provenance and fallback-ladder compilation over traits and enforcement specs. |
+| `agent-plugin-adapters` | Executable cross-harness hook and plugin adapters. |
+| `agent-plugins-nix` | Nix plugin builders and activation modules. |
+| `agent-skills-nix` | Nix skill builders and catalog reconciliation. |
+
+## Validation
+
+```bash
+nix flake check                      # registry pipeline, unit tests, plans check, treefmt
+nix build --no-link .#schemas        # export all 18 offline Draft 2020-12 JSON Schemas
+nix develop -c validate              # bb -m registry.validate against the working tree
+nix develop -c tests                 # bb -m registry-test unit suite
+nix develop -c plans-check           # plans check --strict
+```
+
+`bb -m registry.validate` ([`scripts/registry/validate.clj`](scripts/registry/validate.clj)) runs, offline and in order:
+
+- Offline export of all 18 Draft 2020-12 JSON Schemas from `schemas.core/export-json-schemas`, checked with `check-jsonschema --check-metaschema` plus a zero-remote-`$id` guard.
+- `yamllint --strict` with [`.yamllint.yaml`](.yamllint.yaml) and a structural `yq` guard rejecting anchors, aliases, and merge keys.
+- Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`sources.yaml` and observation ledgers validate against `citena`'s `sources.schema.json` and `ledger.schema.json`, with ledger `details` checked against `:ahs/ExperimentDetails`).
+- Pure extraction of all claim-level citations into `{schema_version: 1, citations: [...]}`, validated against `citena`'s `citations.schema.json`.
+- Pure cross-file referential integrity and per-harness completeness via `registry.refs/check-all` ([`scripts/registry/refs.clj`](scripts/registry/refs.clj)).
+- `citena verify --strict --format json --sources sources.yaml --citations <extracted> --watch watch.yaml` (plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on graph, schema, dangling `source_id`, watch-gap, context-drift, or ledger errors.
 
 ## License
 

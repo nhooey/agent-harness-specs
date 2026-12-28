@@ -1,13 +1,11 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - canonical-lifecycle-events
   - canonical-scopes-and-artifacts
 touches:
   - canonical/plugins.yaml
-  - schemas/canonical/plugins.schema.json
-  - schemas/harness/plugins.schema.json
 ---
 
 # Canonical plugin model
@@ -31,10 +29,10 @@ No canonical taxonomy of coding-agent plugin capabilities, manifest surfaces, or
     - `plugin.runtime_transforms`: in-process transforms over system prompt, messages, tool definitions, or shell environment.
     - `plugin.tui`: custom TUI panels, status badges, or themes.
   - **Packaging & distribution invariants:** manifest path & format, marketplace/index requirement, symlink tolerance inside plugin root, read-only Nix-store tolerance, hook-file path rules, and activation scope support (`scope.org`, `scope.personal`, `scope.project`).
-- `schemas/canonical/plugins.schema.json` and `schemas/harness/plugins.schema.json` validate the model and per-harness plugin specs offline with `additionalProperties: false`, optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
+- `:ahs/CanonicalPlugins` (`schemas/canonical.clj`) and `:ahs/HarnessPlugins` (`schemas/harness.clj`) — exported offline to `canonical/plugins.schema.json` and `harness/plugins.schema.json` — validate the model and per-harness plugin specs with `{:closed true}`, optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
 
 ## Transition
 
-- Create `schemas/canonical/plugins.schema.json` and `schemas/harness/plugins.schema.json` referencing `../common.schema.json`.
+- Define `:ahs/CanonicalPlugins` in `schemas/canonical.clj` and `:ahs/HarnessPlugins` in `schemas/harness.clj`.
 - Author `canonical/plugins.yaml` covering all plugin capability surfaces and packaging invariants.
-- Validate `canonical/plugins.yaml` offline with `check-jsonschema` and `yamllint`.
+- Validate `canonical/plugins.yaml` offline via `bb -m registry.validate` and `yamllint`.

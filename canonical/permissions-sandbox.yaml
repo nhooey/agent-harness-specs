@@ -1,0 +1,58 @@
+schema_version: 1
+
+decisions:
+  allow:
+    description: Run without prompting.
+  deny:
+    description: Refuse without prompting.
+  ask:
+    description: Prompt the user.
+  defer:
+    description: Pause for an external decision.
+
+rule_classes:
+  perm.tool_allow:
+    fallback_layer: harness_permission
+    description: Declarative rule auto-approving matching tool calls.
+  perm.tool_deny:
+    fallback_layer: harness_permission
+    description: Declarative rule refusing matching tool calls.
+  perm.tool_ask:
+    fallback_layer: harness_permission
+    description: Declarative rule forcing a prompt for matching tool calls.
+  perm.fs_deny_read:
+    fallback_layer: harness_permission
+    description: Rule refusing reads of matching paths.
+  perm.fs_deny_write:
+    fallback_layer: harness_permission
+    description: Rule refusing writes to matching paths.
+  perm.shell_command_pattern:
+    fallback_layer: harness_permission
+    description: Rule matching shell commands by prefix, glob, or parsed command structure.
+  perm.bypass_cache:
+    fallback_layer: harness_permission
+    description: Mechanism forcing a prompt even when a cached approval exists.
+
+sandbox_capabilities:
+  sandbox.os_exec:
+    fallback_layer: os_sandbox
+    description: Commands run inside a kernel-enforced sandbox.
+  sandbox.fs_isolation:
+    fallback_layer: os_sandbox
+    description: Sandbox restricts filesystem reads or writes to declared roots.
+  sandbox.network_isolation:
+    fallback_layer: os_sandbox
+    description: Sandbox restricts outbound network access.
+  sandbox.per_call_escape_hatch:
+    fallback_layer: os_sandbox
+    description: A single tool call can opt out of the sandbox, usually behind user approval.
+
+bypass_surfaces:
+  compound_shell_command:
+    description: Pipelines, subshells, or interpreters evade rules that match whole command strings or file tools only.
+  symlink_traversal:
+    description: Symlinks reach paths outside rule or sandbox roots.
+  subagent_inheritance:
+    description: Child agents run with different or broader permissions than the parent.
+  hook_trust_bypass:
+    description: A flag or mode skips hook trust checks or disables hooks.

@@ -1,0 +1,111 @@
+schema_version: 1
+
+telemetry_channels:
+  telemetry.otel_metrics:
+    description: OpenTelemetry metrics export.
+  telemetry.otel_logs:
+    description: OpenTelemetry log or event export.
+  telemetry.otel_traces:
+    description: OpenTelemetry trace export.
+  telemetry.cli_log_file:
+    description: Local CLI debug or diagnostic log file.
+  telemetry.internal_event_bus:
+    description: In-process event bus observable by plugins.
+
+signals:
+  signal.skill_activated:
+    description: A skill was loaded or invoked.
+  signal.instructions_loaded:
+    description: Instruction or rule files entered context.
+  signal.compaction:
+    description: Context compaction ran.
+  signal.tool_details:
+    description: Tool names, arguments, and results.
+  signal.cost_tokens:
+    description: Token usage or cost accounting.
+
+ui_surfaces:
+  ui.status_line:
+    description: Customizable status line rendered by the harness.
+  ui.osc_progress:
+    description: Terminal progress reporting via `OSC 9;4` escape sequences.
+
+storage_formats:
+  jsonl:
+    description: Append-only JSON Lines files.
+  sqlite:
+    description: SQLite database.
+  json:
+    description: Whole-document JSON files.
+
+subagent_storage_models:
+  separate_file:
+    description: Each child agent writes its own transcript file.
+  parent_fk_row:
+    description: Child sessions are rows referencing a parent session key.
+  inline:
+    description: Child agent activity is embedded in the parent transcript.
+
+transcript_elements:
+  transcript.skill_catalog:
+    description: The list of available skills shown to the model.
+  transcript.rules_instructions:
+    description: Rule and `AGENTS.md`-style instruction content in context.
+  transcript.skill_load_event:
+    description: The record that a specific skill was loaded.
+  transcript.skill_body:
+    description: The literal `SKILL.md` body that entered context.
+  transcript.tool_call:
+    description: Tool invocations with arguments.
+  transcript.tool_result:
+    description: Tool results.
+  transcript.subagent_link:
+    description: Linkage between parent and child agent records.
+  transcript.compaction_boundary:
+    description: Marker where compaction replaced earlier context.
+  transcript.post_compaction_skills:
+    description: Skills still present in context after compaction.
+
+persistence_fidelity:
+  verbatim:
+    description: Stored in full.
+  truncated:
+    description: Stored with length limits.
+  digest_only:
+    description: Only a hash or digest is stored.
+  inferred_from_tool:
+    description: Not stored directly; reconstructable from recorded tool calls.
+  omitted:
+    description: Not stored.
+
+path_fidelity:
+  resolved_realpath:
+    description: Resolved real path, including store paths behind symlinks.
+  symlink_path:
+    description: Path as discovered, without resolving symlinks.
+  discovery_dir_only:
+    description: Only the discovery directory, not the file path.
+  none:
+    description: No path recorded.
+
+hash_fidelity:
+  sha256_full:
+    description: Full SHA-256 digest.
+  truncated_digest:
+    description: Truncated digest.
+  none:
+    description: No hash recorded.
+
+compaction_retention:
+  explicitly_reinjected:
+    description: The harness re-injects loaded skills after compaction.
+  tail_window_only:
+    description: Only content inside a retained tail window survives.
+  evicted_summary_only:
+    description: Loaded content is evicted; only summary prose survives.
+
+capture_priorities:
+  mandatory:
+    description: Without the live capture, the blind spot cannot be reconstructed post hoc.
+  recommended:
+    description: The live capture improves fidelity of data partially available post hoc.

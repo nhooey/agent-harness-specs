@@ -1,0 +1,509 @@
+schema_version: 1
+harness: antigravity-cli
+discovery_layer: raw_harness
+external_layers:
+  agy-env:
+    description: Nix launcher that wraps `agy` and shapes its environment and customization roots before the binary runs.
+    verification_status: unverified
+    notes: No public source documents the wrapper; raw `agy` discovery below excludes it.
+artifacts:
+  artifact.skills:
+    precedence: [scope.project, scope.personal, scope.builtin]
+    collision_mode: shadow
+    reload: on_command
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-customization-discovery
+        mode: cite
+        notes: Where Antigravity looks, scan depth, discovery manifests, which customization wins, and when changes take effect.
+      - source_id: antigravity-cli/docs-skills
+        mode: cite
+        notes: CLI skill locations and slash command conversion.
+    notes: CLI-only `$HOME/.gemini/antigravity-cli/skills/` and `$HOME/.gemini/skills/` outrank every other scope and ignore manifest `exclude`; plugin skills are named `<plugin>:<skill>` and never collide; `/skills reload` or a new conversation refreshes the list.
+    locations:
+      - scope: scope.personal
+        path: $HOME/.gemini/antigravity-cli/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Which customization wins (CLI Global folder).
+      - scope: scope.personal
+        path: $HOME/.gemini/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Which customization wins (CLI Shared folder).
+      - scope: scope.project
+        path: $CWD/.agents/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Workspace folders and parent directories; scan depth.
+        notes: One level deep, plus versioned `<package>/<version>/SKILL.md` resolving `stable` or the highest SemVer; legacy `.agent/`, `_agents/`, and `_agent/` folders are also read.
+      - scope: scope.project
+        path: $CWD/.agents/skills.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: skills.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Discovery manifests (`entries`, `inherits`, `exclude`, `include_only`).
+      - scope: scope.project
+        path: $PROJECT_ROOT/<personal_customization_dir>/.agents/skills/<name>/SKILL.md
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Personal folders in a shared repository.
+        notes: Enabled by `personal_customization_dir` (with a `{user}` placeholder) in `$PROJECT_ROOT/.gemini/config.json`; outranks the project's own `.agents/`.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-skills
+            mode: cite
+            notes: CLI skill locations.
+        notes: Shared with the Antigravity App; wins over `$HOME/.agents/skills/` on name conflicts.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/skills.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: skills.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Discovery manifests; personal manifest paths start at `$HOME/.gemini/config/`.
+      - scope: scope.personal
+        path: $HOME/.agents/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-skills
+            mode: cite
+            notes: CLI skill locations (cross-tool Agent Skills location).
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-build-plugins
+            mode: cite
+            notes: Agent skills; `plugin.json` `skills` adds extra directories.
+      - scope: scope.builtin
+        path: $HOME/.gemini/antigravity-cli/builtin/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: unverified
+        notes: Built-in skills rank lowest per docs; the on-disk path matches observed local layout and is not publicly documented.
+  artifact.rules:
+    collision_mode: append_ordered
+    reload: per_turn
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-rules
+        mode: cite
+        notes: Where rules are stored, activation modes, size limits, Antigravity CLI section.
+      - source_id: antigravity-cli/docs-customization-discovery
+        mode: cite
+        notes: Which customization wins (rules do not replace each other) and when changes take effect.
+    notes: Rules are cumulative; each file truncates at 24,000 bytes and always-on rules share a 20,000-token budget beyond which the largest demote to path pointers.
+    locations:
+      - scope: scope.project
+        path: $CWD/AGENTS.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: Directory-scoped rules.
+        notes: '`GEMINI.md`, `.agents/AGENTS.md`, and `.agents/GEMINI.md` load at the same levels.'
+      - scope: scope.project
+        path: $CWD/.agents/rules/<name>.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, model_decision, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: YAML frontmatter and activation modes.
+        notes: Frontmatter `trigger` is mandatory; `manual` rules need `@` mentions, which the CLI does not support.
+      - scope: scope.project
+        path: $CWD/.agents/rules.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: rules.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: Sharing rules across projects.
+      - scope: scope.personal
+        path: $HOME/.gemini/AGENTS.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on]
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: Global rules.
+        notes: '`$HOME/.gemini/GEMINI.md`, `$HOME/.gemini/config/AGENTS.md`, and `$HOME/.gemini/config/GEMINI.md` load the same way.'
+      - scope: scope.personal
+        path: $HOME/.gemini/config/rules/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, model_decision, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: Global rules (modular).
+      - scope: scope.personal
+        path: $HOME/.gemini/config/rules.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: rules.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-rules
+            mode: cite
+            notes: Sharing rules across projects.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/rules/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        rule_triggers: [always_on, model_decision, glob_scoped]
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-build-plugins
+            mode: cite
+            notes: Rules (`rules/AGENTS.md` or `rules/GEMINI.md` always on; named rules use `trigger`).
+  artifact.settings:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-settings
+        mode: cite
+        notes: CLI settings file, `--settings` overrides, and how the CLI reads and saves `settings.json`.
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Configuration keys (`settings.json`).
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.5.32 adds MDM-deployed `admin_settings.json` governance (`agentControls`, `browserControls`, `mcpControls`, `featureControls`) beneath cloud admin controls.
+    notes: Org-level `admin_settings.json` is deployed by MDM; its on-disk path is unpublished, so it carries no location entry.
+    locations:
+      - scope: scope.personal
+        path: $HOME/.gemini/antigravity-cli/settings.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-cli-reference
+            mode: cite
+            notes: Configuration keys (`settings.json`).
+        notes: '`--settings` overlays keys for one session without saving; hooks placed here are ignored.'
+      - scope: scope.project
+        path: $PROJECT_ROOT/.gemini/config.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Personal folders in a shared repository (`personal_customization_dir`).
+      - scope: scope.personal
+        path: $HOME/.gemini/config/config.json
+        traversal_mode: fixed
+        file_format: json
+        verification_status: unverified
+        notes: No public page documents a personal `config.json` under this root.
+  artifact.hooks:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Managing hooks in Antigravity CLI.
+    locations:
+      - scope: scope.project
+        path: $PROJECT_ROOT/.agents/hooks.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-hooks
+            mode: cite
+            notes: Workspace level.
+        notes: Customization discovery reads every `.agents/` folder up to the repository root, so nested workspaces may also contribute.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/hooks.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-hooks
+            mode: cite
+            notes: Global level.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/hooks.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-build-plugins
+            mode: cite
+            notes: Lifecycle hooks.
+  artifact.mcp_servers:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-mcp
+        mode: cite
+        notes: Configuration file locations.
+    locations:
+      - scope: scope.personal
+        path: $HOME/.gemini/config/mcp_config.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-mcp
+            mode: cite
+            notes: Global configuration.
+      - scope: scope.project
+        path: $PROJECT_ROOT/.agents/mcp_config.json
+        traversal_mode: repo_root
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-mcp
+            mode: cite
+            notes: Workspace configuration.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/mcp_config.json
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-build-plugins
+            mode: cite
+            notes: MCP servers (namespaced `<plugin>_<server>`).
+  artifact.commands:
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-skills
+        mode: cite
+        notes: Slash command conversion.
+    notes: No standalone command files; every skill without `disable-slash-command` becomes `/<skill-name>`, so command discovery equals skill discovery.
+    locations:
+      - scope: scope.project
+        path: $CWD/.agents/skills/<name>/SKILL.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-skills
+            mode: cite
+            notes: Slash command conversion.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/skills/<name>/SKILL.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-skills
+            mode: cite
+            notes: Slash command conversion.
+  artifact.subagents:
+    precedence: [scope.project, scope.personal, scope.builtin]
+    collision_mode: shadow
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-subagents
+        mode: cite
+        notes: Agent location and discovery.
+      - source_id: antigravity-cli/docs-customization-discovery
+        mode: cite
+        notes: Which customization wins.
+    locations:
+      - scope: scope.project
+        path: $CWD/.agents/agents/<name>.md
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-subagents
+            mode: cite
+            notes: Workspace customizations; `agents/<name>/agent.md` also loads.
+      - scope: scope.project
+        path: $CWD/.agents/agents.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: agents.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-subagents
+            mode: cite
+            notes: Agent location and discovery.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/agents/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-subagents
+            mode: cite
+            notes: Global customizations.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/agents.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: agents.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-subagents
+            mode: cite
+            notes: Agent location and discovery.
+      - scope: scope.plugin
+        path: $PLUGIN_ROOT/agents/<name>.md
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        file_format: markdown
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-build-plugins
+            mode: cite
+            notes: Subagents.
+  artifact.plugins_registry:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-plugins
+        mode: cite
+        notes: Manual plugin installation and CLI filesystem location.
+      - source_id: antigravity-cli/docs-customization-discovery
+        mode: cite
+        notes: Discovery manifests (`plugins.json`).
+    locations:
+      - scope: scope.personal
+        path: $HOME/.gemini/config/plugins/<plugin>/
+        traversal_mode: fixed
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-plugins
+            mode: cite
+            notes: CLI filesystem location.
+        notes: One level deep; each folder needs `plugin.json`, `.antigravity-plugin/plugin.json`, or `.gemini-plugin/plugin.json`.
+      - scope: scope.personal
+        path: $HOME/.gemini/config/plugins.json
+        traversal_mode: fixed
+        manifest_tier: declared_manifest
+        declared_manifest: plugins.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Discovery manifests (`entries`, `inherits`, `exclude`).
+      - scope: scope.project
+        path: $CWD/.agents/plugins/<plugin>/
+        traversal_mode: cwd_to_root
+        manifest_tier: direct_scan
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-plugins
+            mode: cite
+            notes: Manual plugin installation (workspace level).
+      - scope: scope.project
+        path: $CWD/.agents/plugins.json
+        traversal_mode: cwd_to_root
+        manifest_tier: declared_manifest
+        declared_manifest: plugins.json
+        file_format: json
+        verification_status: verified
+        citations:
+          - source_id: antigravity-cli/docs-customization-discovery
+            mode: cite
+            notes: Discovery manifests.
+symlinks:
+  follows_directory_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.3 fixes management and listing of plugins installed as symbolic links; CLI 1.1.3 fixes rules loading twice through a symlinked rules directory.
+  follows_file_symlinks:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.2.15 deduplicates global `GEMINI.md`/`AGENTS.md` files that are symlinks to the same target.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.5.32 saves `settings.json` and `keybindings.json` through resolved symlinks instead of replacing them, and blocks rule `@` includes that escape the workspace through symlinks.
+  tolerates_readonly_store_paths:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Plugin path variables (installed plugins live in a read-only plugin directory).
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.5.32 stops rewriting valid `settings.json` on read, avoiding failures on read-only files.
+    notes: Read-only plugin roots load; `/nix/store` targets specifically are untested in public docs.
+  resolves_realpath_in_logs:
+    value: null
+    verification_status: unverified

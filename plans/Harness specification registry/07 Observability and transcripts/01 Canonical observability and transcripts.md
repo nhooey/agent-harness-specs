@@ -1,13 +1,11 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - canonical-lifecycle-events
   - canonical-scopes-and-artifacts
 touches:
   - canonical/observability.yaml
-  - schemas/canonical/observability.schema.json
-  - schemas/harness/observability.schema.json
 ---
 
 # Canonical observability and transcripts
@@ -33,10 +31,10 @@ No canonical YAML specification or JSON Schema exists for observability or trans
       - Hash fidelity: `sha256_full`, `truncated_digest`, `none`.
       - Compaction retention: `explicitly_reinjected`, `tail_window_only`, `evicted_summary_only`.
     - Live-capture gap model: structured `live_capture_requirements` entries linking each blind spot to the canonical `lifecycle` event and optional `tool` matcher required to close it (`mandatory` vs. `recommended`).
-- `schemas/canonical/observability.schema.json` and `schemas/harness/observability.schema.json` validate canonical and per-harness files offline with `additionalProperties: false`, optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
+- `:ahs/CanonicalObservability` (`schemas/canonical.clj`) and `:ahs/HarnessObservability` (`schemas/harness.clj`) — exported offline to `canonical/observability.schema.json` and `harness/observability.schema.json` — validate canonical and per-harness files with `{:closed true}`, optional `stability`/`deprecated_in`/`feature_flag`, and `verification_status` ↔ `citations[]` cardinality (`verified`/`partial` require `minItems: 1`, `unsupported` permits optional citations, `unverified` forbids citations; citation objects are validated in pass 2 against `citena`'s exported `citations.schema.json`).
 
 ## Transition
 
-- Create `schemas/canonical/observability.schema.json` and `schemas/harness/observability.schema.json` referencing `../common.schema.json`.
+- Define `:ahs/CanonicalObservability` in `schemas/canonical.clj` and `:ahs/HarnessObservability` in `schemas/harness.clj`.
 - Author `canonical/observability.yaml` encoding all live telemetry channels, observability signals, UI status surfaces, transcript elements, fidelity enums, and live-capture gap structures.
-- Validate `canonical/observability.yaml` offline with `check-jsonschema` and `yamllint`.
+- Validate `canonical/observability.yaml` offline via `bb -m registry.validate` and `yamllint`.
