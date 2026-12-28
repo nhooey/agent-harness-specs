@@ -68,12 +68,13 @@
 
 (defn schema-key-for-path
   "Returns the validation target for repo-relative `path`:
-  a Malli `:ahs/*` schema key, `:external/sources`, `:external/watch`, `:external/ledger`,
-  or `nil` when no pairing exists."
+  a Malli `:ahs/*` schema key, `:external/citena-config`, `:external/sources`,
+  `:external/watch`, `:external/ledger`, or `nil` when no pairing exists."
   [path]
   (cond
-    (= path "sources.yaml") :external/sources
-    (= path "watch.yaml") :external/watch
+    (= path "citena/citena.yaml") :external/citena-config
+    (= path "citena/sources.yaml") :external/sources
+    (= path "citena/watch.yaml") :external/watch
     (contains? canonical-file->schema-key path) (get canonical-file->schema-key path)
     (re-matches #"^harnesses/[^/]+/[^/]+\.yaml$" path)
     (get harness-leaf->schema-key (last (string/split path #"/")))

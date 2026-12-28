@@ -41,8 +41,12 @@
                                                "mode" "absence"
                                                "notes" "Absent from hooks catalog."}]}))))
 
-  (testing "watch.yaml maps to :external/watch"
-    (is (= :external/watch (schemas/schema-key-for-path "watch.yaml"))))
+  (testing "citena/ manifests map to external schema targets and root paths do not"
+    (is (= :external/citena-config (schemas/schema-key-for-path "citena/citena.yaml")))
+    (is (= :external/sources (schemas/schema-key-for-path "citena/sources.yaml")))
+    (is (= :external/watch (schemas/schema-key-for-path "citena/watch.yaml")))
+    (is (nil? (schemas/schema-key-for-path "sources.yaml")))
+    (is (nil? (schemas/schema-key-for-path "watch.yaml"))))
 
   (testing "closed maps reject unknown keys"
     (is (not (:ok? (schemas/validate :ahs/Claim
@@ -179,16 +183,22 @@
 
 (defn- minimal-valid-registry
   []
-  {"sources.yaml"
+  {"citena/sources.yaml"
    {"schema_version" 1
     "sources"
     {"claude-code/docs-hooks"
-     {"witness" {"witness_id" "claude-code/docs-hooks"
-                 "kind" "web_doc"
-                 "url" "https://example.com/hooks"}}}}
+     {"witness" {"kind" "web_doc"
+                 "url" "https://example.com/hooks"}}
+     "claude-code/changelog"
+     {"witness" {"kind" "git_file"
+                 "repo" "https://github.com/anthropics/claude-code"
+                 "rev" "83819c4d3b6d1bb188b5056a7e06dd41c49e0fdf"
+                 "path" "CHANGELOG.md"}}}}
 
-   "watch.yaml"
-   {"watch" [{"source_id" "claude-code/docs-hooks"}]}
+   "citena/watch.yaml"
+   {"schema_version" 1
+    "watch" [{"source_id" "claude-code/changelog"
+              "patterns" ["CHANGELOG.md"]}]}
 
    "canonical/index.yaml"
    {"schema_version" 1
@@ -451,14 +461,23 @@
           errs (refs/check-all bad)]
       (is (some #(string/includes? % "missing trait trait:hook_block_tool") errs))))
 
-  (testing "unused witness in sources.yaml is reported"
+  (testing "unused witness in citena/sources.yaml is reported"
     (let [bad (assoc-in (minimal-valid-registry)
-                        ["sources.yaml" "sources" "shared/orphan"]
-                        {"witness" {"witness_id" "shared/orphan"
-                                    "kind" "web_doc"
+                        ["citena/sources.yaml" "sources" "shared/orphan"]
+                        {"witness" {"kind" "web_doc"
                                     "url" "https://example.com/orphan"}})
           errs (refs/check-all bad)]
-      (is (some #(string/includes? % "sources.yaml: shared/orphan is never referenced") errs))))
+      (is (some #(string/includes? % "citena/sources.yaml: shared/orphan is never referenced") errs))))
+
+  (testing "legacy git_span witness kind and mismatched witness_id are rejected"
+    (let [bad (-> (minimal-valid-registry)
+                  (assoc-in ["citena/sources.yaml" "sources" "claude-code/changelog" "witness" "kind"]
+                            "git_span")
+                  (assoc-in ["citena/sources.yaml" "sources" "claude-code/docs-hooks" "witness" "witness_id"]
+                            "claude-code/wrong-id"))
+          errs (refs/check-all bad)]
+      (is (some #(string/includes? % "uses non-public witness kind git_span") errs))
+      (is (some #(string/includes? % "witness_id claude-code/wrong-id differs from key") errs))))
 
   (testing "privacy leak /Users/ or /home/ is reported"
     (let [bad (assoc-in (minimal-valid-registry)
@@ -545,46 +564,82 @@
             reader)))))
 
 (deftest evaluate-citena-report-test
-  (testing "clean exit 0 report passes"
+  (testing "clean exit 0 graph-only report passes"
     (let [res (validate/evaluate-citena-report
                0
                {"passed?" true
+                "strict?" true
+                "drift_skipped?" true
+                "exit_code" 0
                 "failures" []
+                "policy_findings" []
                 "unused_witnesses" []
-                "drift" {"summary" {"total" 0}
+                "drift" {"summary" {"total" 0 "watch_gaps" 0}
                          "results" []
                          "watch_gaps" []}
+                "synth" {"fresh?" true "results" [] "outputs" {} "summary" {"total" 0}}
                 "ledgers" []})]
       (is (:ok? res))
-      (is (= 0 (:unused res)))))
+      (is (= 0 (:unused res)))
+      (is (= 0 (:policy-findings res)))))
 
   (testing "non-zero exit or unused witnesses are rejected"
     (let [res (validate/evaluate-citena-report
                1
                {"passed?" false
+                "strict?" true
+                "drift_skipped?" true
+                "exit_code" 1
                 "failures" ["unused-witnesses"]
+                "policy_findings" [{"code" "policy/unused-witness"
+                                    "severity" "error"
+                                    "message" "Unused witness for source shared/orphan"
+                                    "path" ["sources" "shared/orphan" "witness"]}]
                 "unused_witnesses" [{"source_id" "shared/orphan"}]
-                "drift" {"summary" {"total" 0}
+                "drift" {"summary" {"total" 0 "watch_gaps" 0}
                          "results" []
                          "watch_gaps" []}
                 "ledgers" []})]
       (is (not (:ok? res)))
-      (is (= 1 (:unused res)))))
+      (is (= 1 (:unused res)))
+      (is (= 1 (:policy-findings res)))))
 
   (testing "top-level errors are rejected"
     (let [res (validate/evaluate-citena-report
                1
-               {"passed?" false
-                "errors" [{"code" "graph/dangling-source"}]
-                "drift" {"summary" {"total" 0} "results" [] "watch_gaps" []}})]
+               {"ok" false
+                "errors" [{"code" "graph/dangling-source"}]})]
       (is (not (:ok? res)))))
+
+  (testing "policy finding errors are rejected even if failures list is empty"
+    (let [res (validate/evaluate-citena-report
+               1
+               {"passed?" false
+                "strict?" true
+                "drift_skipped?" true
+                "exit_code" 1
+                "failures" []
+                "policy_findings" [{"code" "policy/non-public-witness"
+                                    "severity" "error"
+                                    "message" "local_file witness forbidden"}]
+                "unused_witnesses" []
+                "drift" {"summary" {"total" 0 "watch_gaps" 0}
+                         "results" []
+                         "watch_gaps" []}
+                "ledgers" []})]
+      (is (not (:ok? res)))
+      (is (= 1 (:policy-findings res)))))
 
   (testing "watch gaps are rejected"
     (let [res (validate/evaluate-citena-report
                1
                {"passed?" false
+                "strict?" true
+                "drift_skipped?" true
+                "exit_code" 1
                 "failures" ["watch-gaps"]
-                "drift" {"summary" {"total" 0}
+                "policy_findings" []
+                "drift" {"summary" {"total" 0 "watch_gaps" 1}
                          "results" []
                          "watch_gaps" [{"path" "foo.md"}]}
                 "ledgers" []})]

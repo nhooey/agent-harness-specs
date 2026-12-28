@@ -42,22 +42,28 @@
         "citations" (vec (concat claim-cits provenance-cits))}))))
 
 (defn evaluate-citena-report
-  "Pure evaluation of `citena verify --strict --public-only --no-drift --format json` output.
-  Requires exit code 0, `passed?: true`, zero top-level errors, zero failures,
-  zero unused witnesses, and zero watch gaps."
+  "Pure evaluation of `citena verify --strict --public-only --graph-only --format json` output.
+  Requires exit code 0, `passed?: true`, `exit_code: 0`, zero top-level errors,
+  zero failures, zero error/warning policy findings, zero unused witnesses, and zero watch gaps."
   [exit-code report]
   (if-not (map? report)
     {:ok? false
      :reasons [(str "citena verify exited " exit-code " without a JSON report")]}
     (let [has-errors? (boolean (seq (get report "errors")))
           failures (vec (get report "failures"))
+          policy-findings (vec (get report "policy_findings"))
+          failing-policy (vec (filter #(#{"error" "warning"} (get % "severity")) policy-findings))
           unused (vec (get report "unused_witnesses"))
           watch-gaps (vec (concat (get report "watch_gaps")
                                   (get-in report ["drift" "watch_gaps"])))
+          report-exit (get report "exit_code")
           passed? (true? (get report "passed?"))
           reasons (cond-> []
                     (not (zero? exit-code))
                     (conj (str "citena verify exited " exit-code))
+
+                    (and (some? report-exit) (not (zero? report-exit)))
+                    (conj (str "citena verify reported exit_code: " report-exit))
 
                     (not passed?)
                     (conj "citena verify reported passed?: false")
@@ -69,6 +75,9 @@
                     (conj (str "citena verify reported failures: "
                                (string/join ", " failures)))
 
+                    (seq failing-policy)
+                    (conj (str "citena verify reported " (count failing-policy) " policy finding(s)"))
+
                     (seq unused)
                     (conj (str "citena verify reported " (count unused) " unused witness(es)"))
 
@@ -78,7 +87,8 @@
       {:ok? (empty? reasons)
        :reasons reasons
        :ledgers ledger-count
-       :unused (count unused)})))
+       :unused (count unused)
+       :policy-findings (count policy-findings)})))
 
 (defn- step!
   [msg]
@@ -92,8 +102,10 @@
 
 (defn- run-cmd!
   "Runs a subprocess in `dir` and returns `{:exit :out :err}`, failing fast unless `:allow-fail?`."
-  [{:keys [dir allow-fail?]} & cmd]
-  (let [res (apply proc/shell {:dir dir :out :string :err :string :continue true} cmd)]
+  [{:keys [dir in allow-fail?]} & cmd]
+  (let [opts (cond-> {:dir dir :out :string :err :string :continue true}
+               (some? in) (assoc :in in))
+        res (apply proc/shell opts cmd)]
     (when (and (not allow-fail?) (not (zero? (:exit res))))
       (binding [*out* *err*]
         (when (seq (:out res)) (print (:out res)))
@@ -112,7 +124,7 @@
 
 (defn- discover-registry-files
   [root]
-  (let [top (vec (for [f ["sources.yaml" "watch.yaml"]
+  (let [top (vec (for [f ["citena/citena.yaml" "citena/sources.yaml" "citena/watch.yaml"]
                        :when (fs/regular-file? (fs/path root f))]
                    f))]
     (vec (concat top
@@ -160,13 +172,22 @@
           (fail! (str rel ": YAML anchors, aliases, and merge keys are forbidden (" (string/trim out) " found)")))))))
 
 (defn- validate-documents!
-  [root citena-schemas registry-files docs]
+  [root citena-schemas work-dir registry-files docs]
   (step! "Malli schema validation (canonical, harness, experiment specs) + external citena schemas")
   (doseq [rel registry-files]
     (let [target (schemas/schema-key-for-path rel)]
       (cond
         (nil? target)
         (fail! (str "no schema pairing for " rel))
+
+        (= target :external/citena-config)
+        (when-let [policy-doc (get-in docs [rel "policy"])]
+          (let [policy-path (str (fs/path work-dir "citena-policy.json"))]
+            (spit policy-path (json/generate-string policy-doc))
+            (run-cmd! {:dir root}
+                      "check-jsonschema" "--quiet" "--schemafile"
+                      (str (fs/path citena-schemas "policy.schema.json"))
+                      policy-path)))
 
         (= target :external/sources)
         (run-cmd! {:dir root}
@@ -206,8 +227,10 @@
   (step! "citations extraction against citena citations.schema.json")
   (let [extracted (extract-citations (map #(get docs %) harness-leaves)
                                      (map #(get docs %) harness-metas))
-        citations-path (str (fs/path work-dir "citations.json"))]
-    (spit citations-path (json/generate-string extracted))
+        citations-path (str (fs/path work-dir "citations.yaml"))
+        {:keys [out]} (run-cmd! {:dir root :in (json/generate-string extracted)}
+                                "yq" "--input-format=json" "--output-format=yaml" "--prettyPrint" ".")]
+    (spit citations-path (str (string/trim-newline out) "\n"))
     (run-cmd! {:dir root}
               "check-jsonschema" "--quiet" "--schemafile"
               (str (fs/path citena-schemas "citations.schema.json"))
@@ -226,13 +249,10 @@
 
 (defn- validate-citena!
   [root citations-path ledgers]
-  (when (fs/regular-file? (fs/path root "sources.yaml"))
-    (step! "citena verify (offline, clockless, strict, public-only, no-drift)")
-    (let [args (cond-> ["citena" "verify" "--strict" "--public-only" "--no-drift" "--format" "json"
-                        "--sources" "sources.yaml"
+  (when (fs/regular-file? (fs/path root "citena" "sources.yaml"))
+    (step! "citena verify (offline, clockless, strict, public-only, graph-only)")
+    (let [args (cond-> ["citena" "verify" "--strict" "--public-only" "--graph-only" "--format" "json"
                         "--citations" citations-path]
-                 (fs/regular-file? (fs/path root "watch.yaml"))
-                 (into ["--watch" "watch.yaml"])
                  (seq ledgers)
                  (into (mapcat (fn [l] ["--ledger" l]) ledgers)))
           {:keys [exit out err]} (apply run-cmd! {:dir root :allow-fail? true} args)
@@ -273,7 +293,7 @@
               (let [docs (into (sorted-map)
                                (map (fn [rel] [rel (parse-yaml-1-2! root rel)]))
                                registry-files)]
-                (validate-documents! root citena-schemas registry-files docs)
+                (validate-documents! root citena-schemas work-dir registry-files docs)
                 (let [citations-path (validate-citations! root citena-schemas work-dir harness-leaves harness-metas docs)]
                   (validate-refs! docs)
                   (validate-citena! root citations-path ledgers)))
