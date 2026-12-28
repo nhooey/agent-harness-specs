@@ -44,6 +44,9 @@ execution_model:
     - source_id: antigravity-cli/cli-changelog
       mode: cite
       notes: CLI 1.6.1 adds local-session loading for Agent Plugins 1.1.0 portable `hooks.json`; CLI 1.6.2 lists them read-only in `/hooks` and adds an interactive `/plugin` hook review step.
+    - source_id: shared/exp-lifecycle-hook-crash
+      mode: cite
+      notes: Live `agy 1.6.4` probe confirms workspace `PreToolUse` hooks exiting non-zero with malformed stdout fail open.
   notes: Hooks declared in `$HOME/.gemini/antigravity-cli/settings.json` are not loaded; native handlers run through `sh` on macOS and Linux and `cmd.exe` on Windows, whereas portable Agent Plugins 1.1.0 `hooks.json` handlers execute `command` directly with `args` (expanding `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` in `args` only) using `snake_case` stdin/stdout without `matcher`.
 traits:
   trait:stop_veto:
@@ -52,15 +55,21 @@ traits:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`Stop` output `decision: "continue"`.'
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: 'Live `agy 1.6.4` single-shot `Stop` veto confirms `decision: "continue"` re-enters the turn with `continuationActive: true`.'
   trait:per_llm_call_transform:
     verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`PreInvocation` fires before every model call with `invocationNum` and accepts `injectSteps`.'
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `PreInvocation` fires at `invocationNum` 0 and 1 around a tool call.
     notes: Injection appends steps that persist in history; the hook cannot rewrite earlier messages.
   trait:post_tool_read_modify_write:
-    verification_status: partial
+    verification_status: verified
     release_range:
       since: 1.5.22
     citations:
@@ -70,18 +79,19 @@ traits:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.21 adds `overwriteResult`; CLI 1.5.22 restores `PostToolUse` `result` in hook input.
-    notes: The `agy-customizations` hook reference bundled with `agy` 1.6.4 still states the hook does not receive the original result, contradicting the public hooks page (which documents `result` on stdin) and the 1.5.22 changelog.
-    gaps:
-      - code: result_delivery_unconfirmed
-        severity: degraded
-        summary: Runtime delivery of `result` to `PostToolUse` is documented inconsistently and awaits a live probe.
-        workaround: Treat `overwriteResult` as blind replacement until an `experiments/` ledger confirms `result` delivery.
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `PostToolUse` receives raw shell stdout in `result` and delivers read-modify-write `overwriteResult` to the model.
+    notes: Empirically confirmed on `agy` 1.6.4; the bundled `agy-customizations` hook reference still inaccurately claims `PostToolUse` operates blindly without receiving `result`.
   trait:compaction_guard:
     verification_status: unsupported
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: absence
         notes: The hooks event table enumerates the complete native hook set and includes no compaction event.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: absence
+        notes: Strict `agy 1.6.4` `plugin validate` flags `PreCompact` and `PostCompact` as unknown ignored events.
   trait:permission_intercept:
     verification_status: unsupported
     citations:
@@ -130,6 +140,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`SessionStart` section.'
+      - source_id: shared/exp-lifecycle-session-start
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `SessionStart` fires with `conversationId` and `rootConversationId` and delivers `injectSteps[].systemMessage.systemMessage` to the model.
     notes: Fires once when a new conversation starts, before the first model call; firing on resume or after compaction is undocumented.
   session.end:
     native_name: null
@@ -246,6 +259,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: absence
         notes: The hooks event table lists the complete native hook set.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: absence
+        notes: Strict `agy 1.6.4` `plugin validate` flags `UserPromptExpansion` as an unknown ignored event.
     gaps:
       - code: no_slash_command_hook
         severity: informational
@@ -273,6 +289,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`PreInvocation` section.'
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `PreInvocation` fires at `invocationNum` 0 and 1 across a single-tool turn.
   model.after_call:
     native_name: PostInvocation
     capabilities: [observe, block, inject_context, veto_stop]
@@ -289,6 +308,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`PostInvocation` section.'
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `PostInvocation` fires twice across a single-tool turn.
   model.before_switch:
     native_name: null
     verification_status: unsupported
@@ -347,6 +369,9 @@ events:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.6.2 fixes permission prompts, previews, and `agy acp` notifications to display `PreToolUse`-rewritten arguments rather than the original call.
+      - source_id: shared/exp-lifecycle-pre-tool-use
+        mode: cite
+        notes: 'Live `agy 1.6.4` probe confirms `decision: "deny"` blocks command execution and `overwrite.CommandLine` rewrites the executed command.'
     notes: Further decisions are `auto_approve` and `deny_unless_prior_grant`; `permissionOverrides` lists resource strings such as `command(npm test)` that override default tool permissions.
   tool.after_execute:
     native_name: PostToolUse
@@ -362,7 +387,7 @@ events:
     decision_encodings:
       mutate_output_blind: overwriteResult
       mutate_output_rmw: overwriteResult computed from input `result`
-    verification_status: partial
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
@@ -370,12 +395,10 @@ events:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.21 adds `overwriteResult`; CLI 1.5.22 restores `PostToolUse` `result` in hook input.
-    notes: '`result` arrives in CLI 1.5.22+ and `overwriteResult` works in CLI 1.5.21+; on 1.5.21 replacement is blind. The bundled `agy-customizations` hook reference in 1.6.4 still describes blind replacement only; portable Agent Plugins 1.1.0 `PostToolUse` receives `tool_result` and appends `additional_context`.'
-    gaps:
-      - code: result_delivery_unconfirmed
-        severity: degraded
-        summary: Runtime delivery of `result` is documented inconsistently and awaits a live probe.
-        workaround: Treat `overwriteResult` as blind replacement until an `experiments/` ledger confirms `result` delivery.
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: Live `agy 1.6.4` probe confirms `PostToolUse` receives raw shell stdout in `result` and delivers transformed `overwriteResult` to the model.
+    notes: '`result` arrives in CLI 1.5.22+ and `overwriteResult` works in CLI 1.5.21+; live testing on 1.6.4 confirms read-modify-write replacement, whereas the bundled `agy-customizations` hook reference still describes blind replacement only; portable Agent Plugins 1.1.0 `PostToolUse` receives `tool_result` and appends `additional_context`.'
   tool.after_failure:
     native_name: PostToolUse
     capabilities: [observe]
@@ -439,6 +462,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: absence
         notes: The hooks event table lists the complete native hook set.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: absence
+        notes: Strict `agy 1.6.4` `plugin validate` flags `PreCompact` as an unknown ignored event.
     emulation: Detect a drop in `initialNumSteps` on the next `PreInvocation`, or a `checkpoint` step in the transcript.
     gaps:
       - code: no_compaction_hook
@@ -451,6 +477,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: absence
         notes: The hooks event table lists the complete native hook set.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: absence
+        notes: Strict `agy 1.6.4` `plugin validate` flags `PostCompact` as an unknown ignored event.
     emulation: Re-inject critical context from `PreInvocation` once a checkpoint is detected.
     gaps:
       - code: no_compaction_hook
@@ -517,6 +546,9 @@ events:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: '`Stop` section.'
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: 'Live `agy 1.6.4` single-shot `Stop` veto confirms `decision: "continue"` transitions `continuationActive` from `false` to `true` and delivers the continuation reason.'
     notes: Any `decision` other than `continue` allows the stop; check `continuationActive` to avoid loops.
   turn.idle:
     native_name: Stop

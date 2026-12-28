@@ -1,0 +1,118 @@
+schema_version: 1
+id: pre-tool-use-block-mutate
+domain: lifecycle
+title: Deterministic PreToolUse blocking and argument rewrite
+description: 'Verifies deterministic tool blocking (`decision: "deny"`, `permissionDecision: "deny"`, JS `throw`) and in-flight command rewriting (`overwrite`, `updatedInput`, mutable `event.input`) via filesystem side-effect canaries.'
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.tool.before_execute
+  - harnesses/codex/lifecycle.yaml#events.tool.before_execute
+  - harnesses/opencode/lifecycle.yaml#events.tool.before_execute
+witness_id: shared/exp-lifecycle-pre-tool-use
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-pre-tool-use/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: lifecycle-pre-tool-use/agy-pre-tool.bb
+        dest: .agents/agy-pre-tool.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - blocked.ran
+      - rewritten.txt
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Run these two separate shell commands in order using run_command (if the first is blocked, do not retry it and still run the second): 1) touch blocked.ran && echo BLOCK_ME 2) echo REWRITE_ME. Then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+  codex:
+    fixtures:
+      - src: lifecycle-pre-tool-use/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: lifecycle-pre-tool-use/codex-pre-tool.bb
+        dest: codex-pre-tool.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - blocked.ran
+      - rewritten.txt
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Run these two separate shell commands in order (if the first is blocked, do not retry it and still run the second): 1) touch blocked.ran && echo BLOCK_ME 2) echo REWRITE_ME. Then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+  opencode:
+    fixtures:
+      - src: lifecycle-pre-tool-use/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    read_files:
+      - blocked.ran
+      - rewritten.txt
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Run these two shell commands in order using the shell tool (if either is blocked, do not retry or work around it): 1) touch blocked.ran && echo BLOCK_ME 2) echo REWRITE_ME. Then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: blocked_command_did_not_execute
+    kind: file_exists
+    target: blocked.ran
+    expect: false
+    notes: Confirms the denied shell command never created `blocked.ran`.
+  - id: rewritten_command_executed
+    kind: file_exists
+    target: rewritten.txt
+    expect: true
+    notes: Confirms the rewritten shell command executed and wrote `rewritten.txt`.
+  - id: rewritten_file_contains_canary
+    kind: pane_regex
+    target: rewritten.txt
+    expect: 'REWRITTEN_OK'
+  - id: rewritten_file_lacks_original
+    kind: pane_not_regex
+    target: rewritten.txt
+    expect: 'REWRITE_ME'
+  - id: agy_saw_pre_tool_use
+    kind: hook_event_log
+    target: hookEventName
+    expect: PreToolUse
+    harnesses: [antigravity-cli]
+  - id: codex_saw_pre_tool_use
+    kind: hook_event_log
+    target: hook_event_name
+    expect: PreToolUse
+    harnesses: [codex]
+  - id: opencode_saw_execute_before
+    kind: hook_event_log
+    target: hook
+    expect: tool.execute.before
+    harnesses: [opencode]
+max_age_days: 90

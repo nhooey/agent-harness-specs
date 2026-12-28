@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
   - Harness specification registry/canonical-tools-goal
@@ -25,7 +25,9 @@ touches:
 
 ## Observed state
 
-No automated `tmux` experiments exist to verify native tool payload schemas, `PreToolUse` interception verbs, `PostToolUse` output visibility, or hook error-handling behavior.
+Four standalone experiments under `experiments/tools/native-tool-payloads/` and `experiments/lifecycle/{pre-tool-use-block-mutate,post-tool-use-visibility,hook-crash-fail-policy}/` run cleanly in isolated `tmux` rooms with confirmed `results.yaml` ledgers, `sources.yaml` witnesses, and backfilled citations in `harnesses/*/{tools,lifecycle}.yaml`.
+Live runs verified native `PreToolUse` payloads, deterministic block and command-rewrite semantics, `PostToolUse` output visibility and read-modify-write transforms (confirming `antigravity-cli` `1.6.4` delivers `result` and applies `overwriteResult`, retiring the bundled-reference contradiction), and fail-open vs. fail-closed crash policy across `antigravity-cli` (`1.6.4`), `codex` (`0.180.0`), `opencode` (`2.5.1`), and zero-LLM `claude-code` (`2.1.358`).
+Single-turn LLM tool-call probes for `claude-code` (`native-tool-payloads`, `pre-tool-use-block-mutate`, `post-tool-use-visibility`) remain pending live API credentials.
 
 ## Desired state
 

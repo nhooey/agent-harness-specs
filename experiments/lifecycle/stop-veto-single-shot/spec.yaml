@@ -1,0 +1,115 @@
+schema_version: 1
+id: stop-veto-single-shot
+domain: lifecycle
+title: Single-shot Stop veto and continuation flag semantics
+description: 'Vetoes turn completion exactly once via a temp counter file (`max_vetoes: 1`), confirming bounded continuation and re-entry flags across Antigravity CLI (`decision: "continue"`, `continuationActive`), Codex (`decision: "block"`, `stop_hook_active`), and OpenCode (`experimental.idle` + `ctx.session.synthetic`).'
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.turn.before_stop
+  - harnesses/codex/lifecycle.yaml#events.turn.before_stop
+  - harnesses/opencode/lifecycle.yaml#events.turn.before_stop
+witness_id: shared/exp-lifecycle-stop-veto
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-stop-veto/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: lifecycle-stop-veto/agy-stop-veto.bb
+        dest: .agents/agy-stop-veto.bb
+        executable: true
+    hook_log: true
+    use_base_args: true
+    args:
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Reply FIRST_PASS."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+  codex:
+    fixtures:
+      - src: lifecycle-stop-veto/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: lifecycle-stop-veto/codex-stop-veto.bb
+        dest: codex-stop-veto.bb
+        executable: true
+    hook_log: true
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Reply FIRST_PASS."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+  opencode:
+    fixtures:
+      - src: lifecycle-stop-veto/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Reply FIRST_PASS."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 90000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: stop_veto_triggered_exactly_two_events
+    kind: json_count
+    target: hook_log
+    expect: 2
+    notes: Confirms one veto plus one terminating stop (bounded, no infinite loop).
+  - id: veto_continuation_reached_model
+    kind: pane_regex
+    target: probe_output
+    expect: 'VETO_PASSED_42'
+    notes: Confirms the model received the continuation instruction and emitted the continuation marker.
+  - id: agy_first_stop_continuation_false
+    kind: json_path
+    target: hook_log#0.continuationActive
+    expect: false
+    harnesses: [antigravity-cli]
+  - id: agy_second_stop_continuation_true
+    kind: json_path
+    target: hook_log#1.continuationActive
+    expect: true
+    harnesses: [antigravity-cli]
+  - id: codex_first_stop_hook_inactive
+    kind: json_path
+    target: hook_log#0.stop_hook_active
+    expect: false
+    harnesses: [codex]
+  - id: codex_second_stop_hook_active
+    kind: json_path
+    target: hook_log#1.stop_hook_active
+    expect: true
+    harnesses: [codex]
+  - id: opencode_first_idle_veto_zero
+    kind: json_path
+    target: hook_log#0.vetoCount
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_second_idle_veto_one
+    kind: json_path
+    target: hook_log#1.vetoCount
+    expect: 1
+    harnesses: [opencode]
+max_age_days: 90

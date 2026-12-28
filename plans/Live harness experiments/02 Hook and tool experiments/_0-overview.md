@@ -9,7 +9,9 @@ needs:
 
 ## Observed state
 
-Hook interception quirks (such as Antigravity CLI blind `PostToolUse` `overwriteResult`, `PreToolUse` `force_ask`, fail-open vs. fail-closed hook behavior, and `Stop` veto semantics) are documented from manual inspections and upstream docs without automated `tmux` probes or versioned `results.yaml` ledgers.
+Eight declarative clean-room experiments under `experiments/tools/native-tool-payloads/` and `experiments/lifecycle/{pre-tool-use-block-mutate,post-tool-use-visibility,hook-crash-fail-policy,session-start-injection,stop-veto-single-shot,per-llm-call-boundary,slash-command-and-compaction}/` have confirmed `results.yaml` ledgers and `sources.yaml` `citena.ExperimentWitness` entries across `antigravity-cli` (`1.6.4`), `codex` (`0.180.0`), `opencode` (`2.5.1`), and zero-LLM `claude-code` (`2.1.358`) hooks.
+Live probes empirically confirmed that `antigravity-cli` `1.6.4` delivers raw shell stdout in `PostToolUse` `result` and applies read-modify-write `overwriteResult`, resolving the contradiction with the stale bundled `agy-customizations` reference.
+Single-turn LLM probes for `claude-code` remain pending live API credentials.
 
 ## Non-goals
 

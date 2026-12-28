@@ -18,6 +18,9 @@ tools:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: Supported tools, system and execution (`run_command` arguments).
+      - source_id: shared/exp-tools-native-payloads
+        mode: cite
+        notes: Live `agy 1.6.4` `PreToolUse` payload confirms `toolCall.name` is `run_command` with `toolCall.args.CommandLine`.
     mappings:
       - native_name: run_command
         argument_paths:
@@ -32,6 +35,9 @@ tools:
       - source_id: antigravity-cli/cli-changelog
         mode: cite
         notes: CLI 1.6.1 omits `<line>:` line-number prefixes by default and enables multimodal options (`DocumentOptions`, `SpreadsheetOptions`, `VideoOptions`, `AudioOptions`, `ImageOptions`) by default on Linux, macOS, and Windows.
+      - source_id: shared/exp-tools-native-payloads
+        mode: cite
+        notes: Live `agy 1.6.4` `PreToolUse` payload confirms `toolCall.name` is `read_file` with `toolCall.args.Path`.
     mappings:
       - native_name: read_file
         argument_paths:

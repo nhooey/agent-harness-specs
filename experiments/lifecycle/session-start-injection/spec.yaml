@@ -1,0 +1,121 @@
+schema_version: 1
+id: session-start-injection
+domain: lifecycle
+title: SessionStart payload fields and context injection
+description: 'Verifies `SessionStart` execution, native metadata payload fields (`conversationId`/`rootConversationId` vs. `session_id`/`source: "startup"`), and startup context injection reaching the model in Antigravity CLI and Codex plus zero-LLM `SessionStart` execution in Claude Code.'
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.session.start
+  - harnesses/claude-code/lifecycle.yaml#events.session.start
+  - harnesses/codex/lifecycle.yaml#events.session.start
+witness_id: shared/exp-lifecycle-session-start
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-session-start/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: lifecycle-session-start/agy-session-start.bb
+        dest: .agents/agy-session-start.bb
+        executable: true
+    hook_log: true
+    use_base_args: true
+    args:
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Reply with ONLY the SESSION_MARKER token from the system context."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  claude-code:
+    fixtures:
+      - src: lifecycle-session-start/claude-settings.json
+        dest: $HOME/.claude/settings.json
+      - src: lifecycle-session-start/additional-context-session-start.bb
+        dest: additional-context-session-start.bb
+        executable: true
+    hook_log: true
+    args:
+      - --init-only
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 30000
+  codex:
+    fixtures:
+      - src: lifecycle-session-start/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: lifecycle-session-start/additional-context-session-start.bb
+        dest: additional-context-session-start.bb
+        executable: true
+    hook_log: true
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Reply with ONLY the SESSION_MARKER token from the startup context."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: agy_session_start_fired
+    kind: hook_event_log
+    target: hookEventName
+    expect: SessionStart
+    harnesses: [antigravity-cli]
+  - id: agy_session_start_has_conversation_ids
+    kind: pane_regex
+    target: hook_log
+    expect: '"conversationId":"[^"]+".*"rootConversationId":"[^"]+"|"rootConversationId":"[^"]+".*"conversationId":"[^"]+"'
+    harnesses: [antigravity-cli]
+    notes: Confirms Antigravity CLI `SessionStart` stdin carries both `conversationId` and `rootConversationId`.
+  - id: agy_session_start_injects_context
+    kind: pane_regex
+    target: probe_output
+    expect: 'SESSION_MARKER_ALPHA'
+    harnesses: [antigravity-cli]
+    notes: Confirms `injectSteps[].systemMessage.systemMessage` delivered the startup token to the model.
+  - id: claude_session_start_fired
+    kind: hook_event_log
+    target: hook_event_name
+    expect: SessionStart
+    harnesses: [claude-code]
+  - id: claude_session_start_source_startup
+    kind: hook_event_log
+    target: source
+    expect: startup
+    harnesses: [claude-code]
+  - id: claude_session_start_has_session_id
+    kind: pane_regex
+    target: hook_log
+    expect: '"session_id":"[^"]+"'
+    harnesses: [claude-code]
+  - id: codex_session_start_fired
+    kind: hook_event_log
+    target: hook_event_name
+    expect: SessionStart
+    harnesses: [codex]
+  - id: codex_session_start_source_startup
+    kind: hook_event_log
+    target: source
+    expect: startup
+    harnesses: [codex]
+  - id: codex_session_start_injects_context
+    kind: pane_regex
+    target: probe_output
+    expect: 'SESSION_MARKER_ALPHA'
+    harnesses: [codex]
+    notes: Confirms Codex `hookSpecificOutput.additionalContext` delivered the startup token to the model.
+max_age_days: 90

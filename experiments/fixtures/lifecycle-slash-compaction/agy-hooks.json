@@ -1,0 +1,19 @@
+{
+  "probe": {
+    "PreCompact": [
+      {
+        "command": "true"
+      }
+    ],
+    "PostCompact": [
+      {
+        "command": "true"
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "command": "true"
+      }
+    ]
+  }
+}

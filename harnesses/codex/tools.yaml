@@ -24,6 +24,9 @@ tools:
       - source_id: codex/docs-hooks
         mode: cite
         notes: Tool coverage table; shell and `exec_command` match as `Bash` with `tool_input.command`.
+      - source_id: shared/exp-tools-native-payloads
+        mode: cite
+        notes: Live `codex 0.180.0` `PreToolUse` payload confirms shell execution surfaces as `tool_name` `Bash` with `tool_input.command`.
     mappings:
       - native_name: exec_command
         argument_paths:

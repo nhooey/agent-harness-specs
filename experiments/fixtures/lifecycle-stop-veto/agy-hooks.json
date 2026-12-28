@@ -1,0 +1,10 @@
+{
+  "stop-veto-single-shot": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./agy-stop-veto.bb"
+      }
+    ]
+  }
+}

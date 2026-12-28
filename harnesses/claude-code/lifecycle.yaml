@@ -43,6 +43,9 @@ execution_model:
     - source_id: claude-code/docs-mods-reference
       mode: cite
       notes: Files section; mods export `register(on, options)` from a module named in `hooks/hooks.json`.
+    - source_id: shared/exp-lifecycle-hook-crash
+      mode: cite
+      notes: Clean-room `claude 2.1.358` probe confirms a crashing `UserPromptSubmit` hook (exit 1 + malformed stdout) fails open and still reaches `UserPromptExpansion`.
   notes: '`code_export` covers plugin mods, whose `hooks/hooks.json` names an ES module of in-process handlers; settings hooks use the grouped event → matcher group → handler shape.'
 traits:
   trait:stop_veto:
@@ -119,6 +122,9 @@ events:
       - source_id: claude-code/docs-hooks
         mode: cite
         notes: SessionStart section.
+      - source_id: shared/exp-lifecycle-session-start
+        mode: cite
+        notes: 'Clean-room `claude 2.1.358` `--init-only` probe confirms `SessionStart` fires with `source: "startup"` and `session_id`.'
     notes: Only `command` and `mcp_tool` handlers run; launch-time `mcp_tool` hooks are skipped. Output can also set `initialUserMessage`, `sessionTitle`, `watchPaths`, and `reloadSkills`.
   session.end:
     native_name: SessionEnd
@@ -284,6 +290,9 @@ events:
       - source_id: claude-code/docs-mods-events
         mode: cite
         notes: Change command arguments section.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: cite
+        notes: 'Clean-room `claude 2.1.358` probe confirms `UserPromptExpansion` fires for `/probe-cmd arg1` with `expansion_type: "slash_command"`.'
   prompt.after_command_execute:
     native_name: null
     verification_status: unsupported
@@ -540,6 +549,9 @@ events:
       - source_id: claude-code/docs-hooks
         mode: cite
         notes: PreCompact section.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: cite
+        notes: 'Clean-room `claude 2.1.358` `/compact` probe confirms `PreCompact` fires with `trigger: "manual"`.'
   compaction.after:
     native_name: PostCompact
     capabilities: [observe]

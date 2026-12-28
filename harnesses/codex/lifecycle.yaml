@@ -44,6 +44,9 @@ execution_model:
     - source_id: codex/docs-config-advanced
       mode: cite
       notes: Hooks section; project-local hooks load only for trusted `.codex/` layers.
+    - source_id: shared/exp-lifecycle-hook-crash
+      mode: cite
+      notes: Live `codex 0.180.0` probe confirms `PreToolUse` exiting non-zero with malformed stdout fails open.
   notes: Non-managed hooks run only after `/hooks` review records trust against the definition hash; `--dangerously-bypass-hook-trust` skips that check per invocation, and `[features] hooks = false` disables hooks.
 traits:
   trait:stop_veto:
@@ -52,6 +55,9 @@ traits:
       - source_id: codex/docs-hooks
         mode: cite
         notes: Stop section; `decision block` creates a continuation prompt.
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: 'Live `codex 0.180.0` single-shot `Stop` veto confirms `decision: "block"` re-enters with `stop_hook_active: true`.'
   trait:compaction_guard:
     verification_status: partial
     citations:
@@ -97,6 +103,9 @@ traits:
       - source_id: codex/docs-hooks
         mode: cite
         notes: PostToolUse receives `tool_response`; `decision block` replaces the tool result with hook feedback, while `updatedMCPToolOutput` is unsupported.
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: 'Live `codex 0.180.0` probe confirms `PostToolUse` receives raw shell stdout in `tool_response` and replaces model-visible output via `decision: "block"`.'
   trait:push_channels:
     verification_status: unverified
 events:
@@ -116,6 +125,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: SessionStart section.
+      - source_id: shared/exp-lifecycle-session-start
+        mode: cite
+        notes: 'Live `codex 0.180.0` probe confirms `SessionStart` fires with `source: "startup"` and injects `hookSpecificOutput.additionalContext` into model context.'
   session.end:
     native_name: SessionEnd
     capabilities: [observe]
@@ -208,6 +220,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: UserPromptSubmit section; matcher is ignored.
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `codex 0.180.0` probe confirms `UserPromptSubmit` fires once per turn while `PreModelRequest` fires twice across a single-tool turn.
     gaps:
       - code: no_prompt_rewrite
         severity: degraded
@@ -238,6 +253,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: PreModelRequest and PostModelRequest section; runs per attempt including retries.
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `codex 0.180.0` probe confirms `PreModelRequest` fires twice across a single-tool turn.
     gaps:
       - code: diagnostic_only
         severity: degraded
@@ -254,6 +272,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: PreModelRequest and PostModelRequest section.
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `codex 0.180.0` probe confirms `PostModelRequest` fires twice across a single-tool turn.
   model.before_switch:
     native_name: null
     verification_status: unsupported
@@ -307,6 +328,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: PreToolUse section, Tool coverage table, and Tool calls from code mode (a block rejects the nested JavaScript tool promise; `updatedInput` rewrites it before execution).
+      - source_id: shared/exp-lifecycle-pre-tool-use
+        mode: cite
+        notes: 'Live `codex 0.180.0` probe confirms `permissionDecision: "deny"` blocks execution and `updatedInput.command` rewrites the executed command.'
     gaps:
       - code: no_ask_decision
         severity: degraded
@@ -331,6 +355,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: 'PostToolUse section (`updatedMCPToolOutput` is parsed but unsupported) and Tool calls from code mode (`decision: "block"` or exit `2` rejects the nested promise; `continue: false` replaces model-visible output without rejecting it).'
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: 'Live `codex 0.180.0` probe confirms `PostToolUse` receives raw shell stdout in `tool_response` and `decision: "block"` delivers the replacement `reason` to the model.'
   tool.after_failure:
     native_name: PostToolUse
     capabilities: [observe, inject_context]
@@ -491,6 +518,9 @@ events:
       - source_id: codex/docs-hooks
         mode: cite
         notes: Stop section; stdout must be JSON when exiting `0`.
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: 'Live `codex 0.180.0` single-shot `Stop` veto confirms `decision: "block"` transitions `stop_hook_active` from `false` to `true` and delivers the continuation prompt.'
   turn.idle:
     native_name: null
     verification_status: unsupported

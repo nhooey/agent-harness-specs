@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: lifecycle/stop-veto-single-shot
+description: Single-shot Stop veto and continuation flag semantics
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#events.turn.before_stop
+    observed_at: "2026-12-28T13:09:07Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:d06f8031fb0f4c703510f11efce1c0cdfa3c14759dfeee8385c9e5ebdb79e09f
+      hook_log: sha256:cfff92d72a213c77fc80888e3d984589aa85f712271fdc93897e224c828562ae
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#events.turn.before_stop
+    witness_ids:
+      - shared/exp-lifecycle-stop-veto
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/lifecycle.yaml#events.turn.before_stop
+    observed_at: "2026-12-28T13:09:14Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:aca12d432e3040181e8cc3d942fa30b0f0387c2a71814ce1143e668abfe6c67f
+      hook_log: sha256:a788df72fd1928c711b91172b7a9716e19a01f6b9d1a8d0465712f5e39219310
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/lifecycle.yaml#events.turn.before_stop
+    witness_ids:
+      - shared/exp-lifecycle-stop-veto
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/lifecycle.yaml#events.turn.before_stop
+    observed_at: "2026-12-28T13:09:21Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:1779c00ec7f3332630299c544c287778381eec0bbc8e087188c9ce150e11e06e
+      hook_log: sha256:7147cf6bab498a54ffc04e7e25767b5a2c3637337c2487612b1f4b3be54021e7
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/lifecycle.yaml#events.turn.before_stop
+    witness_ids:
+      - shared/exp-lifecycle-stop-veto
+    max_age_days: 90

@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: lifecycle/post-tool-use-visibility
+description: PostToolUse output visibility and read-modify-write canary
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#events.tool.after_execute
+    observed_at: "2026-12-28T13:06:01Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:321d9d4f1d600fc1a2d6d2f57fd603a50e4d071360248107b72ef67587c79580
+      hook_log: sha256:154a35dc86a7e22633258709112d96bc1bbf26213199eb11bd94f4f357af3b7c
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#events.tool.after_execute
+    witness_ids:
+      - shared/exp-lifecycle-post-tool-use
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/lifecycle.yaml#events.tool.after_execute
+    observed_at: "2026-12-28T13:06:09Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:321d9d4f1d600fc1a2d6d2f57fd603a50e4d071360248107b72ef67587c79580
+      hook_log: sha256:44ecac34a427e3277c7bfa8248ce6b6e2360390dc60b1049f82d2d7b7acc6428
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/lifecycle.yaml#events.tool.after_execute
+    witness_ids:
+      - shared/exp-lifecycle-post-tool-use
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/lifecycle.yaml#events.tool.after_execute
+    observed_at: "2026-12-28T13:06:16Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:321d9d4f1d600fc1a2d6d2f57fd603a50e4d071360248107b72ef67587c79580
+      hook_log: sha256:942eb07ee3cd6fe5453f86fbff70126b577aab8da3d4d795fae813687f059860
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/lifecycle.yaml#events.tool.after_execute
+    witness_ids:
+      - shared/exp-lifecycle-post-tool-use
+    max_age_days: 90

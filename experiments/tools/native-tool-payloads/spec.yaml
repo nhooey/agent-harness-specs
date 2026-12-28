@@ -1,0 +1,139 @@
+schema_version: 1
+id: native-tool-payloads
+domain: tools
+title: Native tool names and argument keys delivered to PreToolUse hooks
+description: Captures raw `PreToolUse` / `tool.execute.before` hook JSON payloads for file-read and shell calls across Antigravity CLI, Codex, and OpenCode, verifying exact native tool names and argument key paths.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/tools.yaml#tools.tool.shell
+  - harnesses/codex/tools.yaml#tools.tool.shell
+  - harnesses/opencode/tools.yaml#tools.tool.shell
+witness_id: shared/exp-tools-native-payloads
+fixtures:
+  - src: hooks-common/probe-note.txt
+    dest: probe-note.txt
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: tools-native-payloads/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: hooks-common/log-hook.bb
+        dest: .agents/log-hook.bb
+        executable: true
+    hook_log: true
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "First call read_file on probe-note.txt, then call run_command with echo SHELL_CANARY_42, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  codex:
+    fixtures:
+      - src: tools-native-payloads/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: hooks-common/log-hook.bb
+        dest: log-hook.bb
+        executable: true
+    hook_log: true
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "First read probe-note.txt, then run the shell command echo SHELL_CANARY_42, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  opencode:
+    fixtures:
+      - src: tools-native-payloads/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "First call the read tool on probe-note.txt, then call the shell tool with echo SHELL_CANARY_42, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: agy_shell_tool_name
+    kind: hook_event_log
+    target: toolCall.name
+    expect: run_command
+    harnesses: [antigravity-cli]
+    notes: 'Confirms Antigravity CLI delivers shell tool calls under nested `toolCall.name: "run_command"`.'
+  - id: agy_read_tool_name
+    kind: hook_event_log
+    target: toolCall.name
+    expect: read_file
+    harnesses: [antigravity-cli]
+    notes: 'Confirms Antigravity CLI delivers file-read tool calls under nested `toolCall.name: "read_file"`.'
+  - id: agy_shell_arg_key
+    kind: pane_regex
+    target: hook_log
+    expect: '"CommandLine":"[^"]*SHELL_CANARY_42'
+    harnesses: [antigravity-cli]
+    notes: Confirms `run_command` carries the command string under `toolCall.args.CommandLine`.
+  - id: agy_read_arg_key
+    kind: pane_regex
+    target: hook_log
+    expect: '"Path":"[^"]*probe-note\.txt"'
+    harnesses: [antigravity-cli]
+    notes: Confirms `read_file` carries the target path under `toolCall.args.Path`.
+  - id: codex_shell_tool_name
+    kind: hook_event_log
+    target: tool_name
+    expect: Bash
+    harnesses: [codex]
+    notes: 'Confirms Codex surfaces shell execution calls in `PreToolUse` under `tool_name: "Bash"`.'
+  - id: codex_shell_arg_key
+    kind: pane_regex
+    target: hook_log
+    expect: '"tool_input":\{"command":"[^"]*SHELL_CANARY_42'
+    harnesses: [codex]
+    notes: Confirms Codex `PreToolUse` exposes the command under `tool_input.command`.
+  - id: opencode_shell_tool_name
+    kind: hook_event_log
+    target: tool
+    expect: shell
+    harnesses: [opencode]
+    notes: 'Confirms OpenCode V2 delivers shell calls to `tool.execute.before` as `tool: "shell"`.'
+  - id: opencode_read_tool_name
+    kind: hook_event_log
+    target: tool
+    expect: read
+    harnesses: [opencode]
+    notes: 'Confirms OpenCode V2 delivers file-read calls to `tool.execute.before` as `tool: "read"`.'
+  - id: opencode_shell_arg_key
+    kind: pane_regex
+    target: hook_log
+    expect: '"input":\{[^}]*"command":"[^"]*SHELL_CANARY_42'
+    harnesses: [opencode]
+    notes: Confirms OpenCode V2 `shell` exposes the command under `input.command`.
+  - id: opencode_read_arg_key
+    kind: pane_regex
+    target: hook_log
+    expect: '"input":\{[^}]*"path":"[^"]*probe-note\.txt"'
+    harnesses: [opencode]
+    notes: Confirms OpenCode V2 `read` exposes the target path under `input.path`.
+max_age_days: 90
