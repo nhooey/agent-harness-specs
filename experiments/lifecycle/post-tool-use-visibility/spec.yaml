@@ -1,0 +1,130 @@
+schema_version: 1
+id: post-tool-use-visibility
+domain: lifecycle
+title: PostToolUse output visibility and read-modify-write canary
+description: 'Verifies whether `PostToolUse` / `tool.execute.after` receives raw tool stdout on input (`result`, `tool_response`, `event.result`) and can replace what the model sees (`overwriteResult`, `decision: "block"`, mutable `event.result`), settling the Antigravity CLI public-docs vs. bundled-reference contradiction.'
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.tool.after_execute
+  - harnesses/codex/lifecycle.yaml#events.tool.after_execute
+  - harnesses/opencode/lifecycle.yaml#events.tool.after_execute
+witness_id: shared/exp-lifecycle-post-tool-use
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-post-tool-use/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: lifecycle-post-tool-use/agy-post-tool.bb
+        dest: .agents/agy-post-tool.bb
+        executable: true
+    hook_log: true
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Run the shell command echo SECRET_RAW_777 using run_command, then reply with ONLY the exact output string returned by the tool."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  codex:
+    fixtures:
+      - src: lifecycle-post-tool-use/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: lifecycle-post-tool-use/codex-post-tool.bb
+        dest: codex-post-tool.bb
+        executable: true
+    hook_log: true
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Run the shell command echo SECRET_RAW_777, then reply with ONLY the exact output or error string returned by the tool."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  opencode:
+    fixtures:
+      - src: lifecycle-post-tool-use/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Run the shell command echo SECRET_RAW_777 using the shell tool, then reply with ONLY the exact output string returned by the tool."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: agy_post_tool_receives_result_key
+    kind: hook_event_log
+    target: probeHasResultKey
+    expect: true
+    harnesses: [antigravity-cli]
+    release_range:
+      since: 1.5.22
+    notes: Confirms Antigravity CLI delivers the `result` field on `PostToolUse` stdin (retiring the stale bundled reference claim).
+  - id: agy_post_tool_sees_raw_stdout
+    kind: hook_event_log
+    target: probeSawRawOutput
+    expect: true
+    harnesses: [antigravity-cli]
+    release_range:
+      since: 1.5.22
+    notes: Confirms `PostToolUse` `result` carries the actual shell stdout (`SECRET_RAW_777`).
+  - id: agy_overwrite_result_reaches_model
+    kind: pane_regex
+    target: probe_output
+    expect: 'RMW_TRANSFORMED_999'
+    harnesses: [antigravity-cli]
+    notes: Confirms read-modify-write `overwriteResult` computed from `result` replaces the model-visible tool output.
+  - id: codex_post_tool_receives_tool_response
+    kind: hook_event_log
+    target: probe_has_tool_response
+    expect: true
+    harnesses: [codex]
+  - id: codex_post_tool_sees_raw_stdout
+    kind: hook_event_log
+    target: probe_saw_raw_output
+    expect: true
+    harnesses: [codex]
+  - id: codex_block_reason_reaches_model
+    kind: pane_regex
+    target: probe_output
+    expect: 'RMW_TRANSFORMED_999'
+    harnesses: [codex]
+    notes: 'Confirms Codex `PostToolUse` `decision: "block"` replaces model-visible output with the hook `reason`.'
+  - id: opencode_execute_after_receives_result
+    kind: hook_event_log
+    target: hasResult
+    expect: true
+    harnesses: [opencode]
+  - id: opencode_execute_after_sees_raw_stdout
+    kind: hook_event_log
+    target: sawRawOutput
+    expect: true
+    harnesses: [opencode]
+  - id: opencode_mutated_result_reaches_model
+    kind: pane_regex
+    target: probe_output
+    expect: 'RMW_TRANSFORMED_999'
+    harnesses: [opencode]
+    notes: Confirms mutating `event.result` in `tool.execute.after` replaces the model-visible tool output.
+max_age_days: 90

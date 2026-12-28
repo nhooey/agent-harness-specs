@@ -166,6 +166,30 @@
       (harness-launch-command harness binary expanded)
       (into [binary] expanded))))
 
+(defn assemble-observations
+  "Pure observation map builder wiring captured files, stdout/stderr/pane text,
+  exit codes, sqlite rows, and optional `hook_log` events, text, and parsed JSONL."
+  [{:keys [artifact artifact-file captured-files file-panes
+           scrubbed-output scrubbed-stdout scrubbed-stderr scrubbed-pane
+           exit-code sqlite-obs hook-capture]}]
+  (let [base-files (assoc captured-files artifact artifact-file)
+        base-panes (merge file-panes
+                          {artifact scrubbed-output
+                           "stdout" scrubbed-stdout
+                           "stderr" scrubbed-stderr
+                           "pane" scrubbed-pane})]
+    (cond-> {:files base-files
+             :panes base-panes
+             :exit-codes {artifact exit-code
+                          "probe" exit-code}
+             :sqlite sqlite-obs}
+      (some? hook-capture)
+      (-> (assoc :hooks (:events hook-capture))
+          (assoc-in [:panes "hook_log"] (:scrubbed hook-capture))
+          (assoc-in [:files "hook_log"] {:exists? (not (string/blank? (:scrubbed hook-capture)))
+                                         :text (:scrubbed hook-capture)
+                                         :data (:events hook-capture)})))))
+
 (defn- normalize-fixture-entry
   [entry vars]
   (if (string? entry)
@@ -638,16 +662,18 @@
                     file-panes (into {}
                                      (keep (fn [[k v]] (when (:text v) [k (:text v)])))
                                      captured-files)
-                    observations (cond-> {:files (assoc captured-files artifact artifact-file)
-                                          :panes (merge file-panes
-                                                        {artifact scrubbed-output
-                                                         "stdout" scrubbed-stdout
-                                                         "stderr" scrubbed-stderr
-                                                         "pane" scrubbed-pane})
-                                          :exit-codes {artifact exit-code
-                                                       "probe" exit-code}
-                                          :sqlite sqlite-obs}
-                                   (some? hook-capture) (assoc :hooks (:events hook-capture)))
+                    observations (assemble-observations
+                                  {:artifact artifact
+                                   :artifact-file artifact-file
+                                   :captured-files captured-files
+                                   :file-panes file-panes
+                                   :scrubbed-output scrubbed-output
+                                   :scrubbed-stdout scrubbed-stdout
+                                   :scrubbed-stderr scrubbed-stderr
+                                   :scrubbed-pane scrubbed-pane
+                                   :exit-code exit-code
+                                   :sqlite-obs sqlite-obs
+                                   :hook-capture hook-capture})
                     eval-res (cond
                                timed-out?
                                {:outcome "inconclusive"

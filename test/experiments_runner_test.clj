@@ -296,6 +296,44 @@
   (is (= 2 (ledger/outcomes->exit-code ["confirmed" "inconclusive"])))
   (is (= 2 (ledger/outcomes->exit-code []))))
 
+(deftest assemble-observations-hook-log-test
+  (let [events [{"hookEventName" "PreToolUse" "toolCall" {"name" "run_command"}}
+                {"hookEventName" "PostToolUse" "result" "SECRET_RAW_777"}]
+        scrubbed "{\"hookEventName\":\"PreToolUse\"}\n{\"hookEventName\":\"PostToolUse\",\"result\":\"SECRET_RAW_777\"}\n"
+        obs (cli/assemble-observations
+             {:artifact "probe_output"
+              :artifact-file {:exists? true :text "DONE"}
+              :captured-files {}
+              :file-panes {}
+              :scrubbed-output "DONE"
+              :scrubbed-stdout "DONE"
+              :scrubbed-stderr ""
+              :scrubbed-pane "DONE"
+              :exit-code 0
+              :sqlite-obs {}
+              :hook-capture {:events events :scrubbed scrubbed}})]
+    (is (= events (:hooks obs)))
+    (is (= scrubbed (get-in obs [:panes "hook_log"])))
+    (is (= events (get-in obs [:files "hook_log" :data])))
+    (is (= :confirmed
+           (:status (ledger/evaluate-assertion {"id" "saw_post_result"
+                                                "kind" "pane_regex"
+                                                "target" "hook_log"
+                                                "expect" "SECRET_RAW_777"}
+                                               "1.6.4" obs))))
+    (is (= :confirmed
+           (:status (ledger/evaluate-assertion {"id" "two_events"
+                                                "kind" "json_count"
+                                                "target" "hook_log"
+                                                "expect" 2}
+                                               "1.6.4" obs))))
+    (is (= :confirmed
+           (:status (ledger/evaluate-assertion {"id" "second_event_post"
+                                                "kind" "json_path"
+                                                "target" "hook_log#1.hookEventName"
+                                                "expect" "PostToolUse"}
+                                               "1.6.4" obs))))))
+
 (defn -main
   [& _args]
   (let [{:keys [fail error]} (run-tests 'experiments-runner-test)]

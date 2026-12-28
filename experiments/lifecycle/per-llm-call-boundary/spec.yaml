@@ -1,0 +1,132 @@
+schema_version: 1
+id: per-llm-call-boundary
+domain: lifecycle
+title: Per-LLM-call hook boundary vs. per-turn prompt boundary
+description: Triggers a single turn with one tool call and verifies that per-model-call hooks (`PreInvocation` at `invocationNum` 0 and 1, `PreModelRequest` x2, `session.context` x2) fire before every model request while prompt/session-start hooks fire once.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.model.before_call
+  - harnesses/codex/lifecycle.yaml#events.model.before_call
+  - harnesses/opencode/lifecycle.yaml#events.model.before_call
+witness_id: shared/exp-lifecycle-per-llm-call
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-per-llm-call/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: hooks-common/count-hook.bb
+        dest: .agents/count-hook.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - $TMP_ROOT/tmp/hook-counts.json
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Run the single shell command echo BOUNDARY_42 using run_command, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  codex:
+    fixtures:
+      - src: lifecycle-per-llm-call/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: hooks-common/count-hook.bb
+        dest: count-hook.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - $TMP_ROOT/tmp/hook-counts.json
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Run the single shell command echo BOUNDARY_42, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  opencode:
+    fixtures:
+      - src: lifecycle-per-llm-call/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    read_files:
+      - $TMP_ROOT/tmp/hook-counts.json
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Run the single shell command echo BOUNDARY_42 using the shell tool, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: probe_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+  - id: agy_session_start_once
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#SessionStart
+    expect: 1
+    harnesses: [antigravity-cli]
+  - id: agy_pre_invocation_zero
+    kind: hook_event_log
+    target: invocationNum
+    expect: 0
+    harnesses: [antigravity-cli]
+  - id: agy_pre_invocation_one
+    kind: hook_event_log
+    target: invocationNum
+    expect: 1
+    harnesses: [antigravity-cli]
+  - id: agy_pre_invocation_twice
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#PreInvocation
+    expect: 2
+    harnesses: [antigravity-cli]
+  - id: agy_post_invocation_twice
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#PostInvocation
+    expect: 2
+    harnesses: [antigravity-cli]
+  - id: codex_user_prompt_submit_once
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#UserPromptSubmit
+    expect: 1
+    harnesses: [codex]
+  - id: codex_pre_model_request_twice
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#PreModelRequest
+    expect: 2
+    harnesses: [codex]
+  - id: codex_post_model_request_twice
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#PostModelRequest
+    expect: 2
+    harnesses: [codex]
+  - id: opencode_prompt_once
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#session_prompt
+    expect: 1
+    harnesses: [opencode]
+  - id: opencode_context_twice
+    kind: json_path
+    target: $TMP_ROOT/tmp/hook-counts.json#session_context
+    expect: 2
+    harnesses: [opencode]
+max_age_days: 90

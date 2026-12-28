@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: tools/native-tool-payloads
+description: Native tool names and argument keys delivered to PreToolUse hooks
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/tools.yaml#tools.tool.shell
+    observed_at: "2026-12-28T13:07:24Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:708f7b0b8b6bc0b031491f72360349cb1051b1b0693a45fe098ff0daa5e649ba
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/tools.yaml#tools.tool.shell
+    witness_ids:
+      - shared/exp-tools-native-payloads
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/tools.yaml#tools.tool.shell
+    observed_at: "2026-12-28T13:07:34Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:399f41b4fe7bd5caf16287b8b9ad26d988108190689ec7a000bef1401ed72b49
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/tools.yaml#tools.tool.shell
+    witness_ids:
+      - shared/exp-tools-native-payloads
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/tools.yaml#tools.tool.shell
+    observed_at: "2026-12-28T13:07:44Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:c5d7ee4f43802c28ef39e4cabf12e7098781dc2a0aaf5d8e2af84d40abbb88a6
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/tools.yaml#tools.tool.shell
+    witness_ids:
+      - shared/exp-tools-native-payloads
+    max_age_days: 90

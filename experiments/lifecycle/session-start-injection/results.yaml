@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: lifecycle/session-start-injection
+description: SessionStart payload fields and context injection
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#events.session.start
+    observed_at: "2026-12-28T13:04:38Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:c5bfa31e8d68f023d6ece2e659c92705710251066371d052ca1080be098d8402
+      hook_log: sha256:872b5a8e5b0bbc93bea7cccf77e31ec5d254d3be3c3fbe4c7a3813fbb856ba4a
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#events.session.start
+    witness_ids:
+      - shared/exp-lifecycle-session-start
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/lifecycle.yaml#events.session.start
+    observed_at: "2026-12-28T13:04:44Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      hook_log: sha256:071509ee38f220485f36d6d6fe86a370b7459e88a5ce95dc5891caa6802fec53
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: single_turn_llm
+      canary_target: harnesses/claude-code/lifecycle.yaml#events.session.start
+    witness_ids:
+      - shared/exp-lifecycle-session-start
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/lifecycle.yaml#events.session.start
+    observed_at: "2026-12-28T13:04:46Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:c5bfa31e8d68f023d6ece2e659c92705710251066371d052ca1080be098d8402
+      hook_log: sha256:84952ca6f49a74f228b829536b1d574c56bef2e51911564028818c385d6459a0
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/lifecycle.yaml#events.session.start
+    witness_ids:
+      - shared/exp-lifecycle-session-start
+    max_age_days: 90

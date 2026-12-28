@@ -1,0 +1,64 @@
+schema_version: 1
+ledger_id: lifecycle/hook-crash-fail-policy
+description: Hook crash fail-open vs. fail-closed policy
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#execution_model
+    observed_at: "2026-12-28T13:05:32Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:41b5d7f5aafc57bd8e70abed6a2e35860b33cc50b7dd3d084d718ba6c1ac1d5c
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#execution_model
+    witness_ids:
+      - shared/exp-lifecycle-hook-crash
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/lifecycle.yaml#execution_model
+    observed_at: "2026-12-28T13:05:39Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:269a05b28259abed4f118f956dd8e0aec4f201c5f3f207fe0750229c6e433824
+      hook_log: sha256:10fbe5c8f736d5856596c167266d9f1efbc0503b3ca89dd652156aa801b30793
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: single_turn_llm
+      canary_target: harnesses/claude-code/lifecycle.yaml#execution_model
+    witness_ids:
+      - shared/exp-lifecycle-hook-crash
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/lifecycle.yaml#execution_model
+    observed_at: "2026-12-28T13:05:41Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:58994a29e9054b756fb354f59209d969e788e4922a2a20e8afdce0dc2de507c8
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/lifecycle.yaml#execution_model
+    witness_ids:
+      - shared/exp-lifecycle-hook-crash
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/lifecycle.yaml#execution_model
+    observed_at: "2026-12-28T13:05:48Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:35aa3a71961b88fc0b2af49ea6f9d922965391a2eea6fd9d98bb3ec198f93215
+      hook_log: sha256:a5a3867ffe5d153b97e182bcb898dc0aaa2a8df81c79f464567579fc5672cb60
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/lifecycle.yaml#execution_model
+    witness_ids:
+      - shared/exp-lifecycle-hook-crash
+    max_age_days: 90

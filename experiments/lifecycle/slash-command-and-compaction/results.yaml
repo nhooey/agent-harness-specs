@@ -1,0 +1,48 @@
+schema_version: 1
+ledger_id: lifecycle/slash-command-and-compaction
+description: Slash-command expansion and compaction hook boundary probes
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#events.compaction.before
+    observed_at: "2026-12-28T13:04:50Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:2853d84fdfed6002b0211abd5d5385204e06315eac688eb0a91ebd951a388d04
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#events.compaction.before
+    witness_ids:
+      - shared/exp-lifecycle-slash-compaction
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/lifecycle.yaml#events.compaction.before
+    observed_at: "2026-12-28T13:04:51Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:34c981768b6096e4d0854b6a51404da1dfac17ea87406324ca217b484f186515
+      hook_log: sha256:64b838c2323ed0c8d75d44c6fa71134a1f364739cc0b180fdc8a3a12032b2ef2
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: single_turn_llm
+      canary_target: harnesses/claude-code/lifecycle.yaml#events.compaction.before
+    witness_ids:
+      - shared/exp-lifecycle-slash-compaction
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/lifecycle.yaml#events.compaction.before
+    observed_at: "2026-12-28T13:04:53Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87
+      hook_log: sha256:e41769bf0b828e703853ba5f584b5a1ace627bd88602c41be71975f75cf1551c
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/lifecycle.yaml#events.compaction.before
+    witness_ids:
+      - shared/exp-lifecycle-slash-compaction
+    max_age_days: 90

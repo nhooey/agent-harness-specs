@@ -41,6 +41,9 @@ execution_model:
       notes: V1 plugin implementations do not run in V2.
     - source_id: opencode/src-plugin-readme
       mode: cite
+    - source_id: shared/exp-lifecycle-hook-crash
+      mode: cite
+      notes: Live `opencode 2.5.1` probe confirms throwing inside `tool.execute.before` fails closed and rejects tool execution.
 traits:
   trait:stop_veto:
     verification_status: partial
@@ -52,6 +55,9 @@ traits:
       - source_id: opencode/src-plugin-readme
         mode: cite
         notes: Runtime Hooks section, `experimental.idle`.
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: Live `opencode 2.5.1` single-shot probe confirms `experimental.idle` admitting `ctx.session.synthetic` continues execution once and terminates cleanly.
     notes: '`experimental.idle` continues the turn by admitting input such as `ctx.session.synthetic`; it has no explicit veto field and skips interrupted or failed executions.'
   trait:compaction_guard:
     verification_status: partial
@@ -62,6 +68,9 @@ traits:
       - source_id: opencode/src-schema-session-event
         mode: cite
         notes: '`session.compaction.ended`.'
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `ctx.session.hook("compaction")` fires with `messages` and mutable `system` during `ctx.session.compact`.
     notes: The pre-compaction hook observes and rewrites the summary request; post-compaction is an observe-only event.
   trait:permission_intercept:
     verification_status: verified
@@ -77,6 +86,9 @@ traits:
       - source_id: opencode/docs-build-plugins-server
         mode: cite
         notes: Model requests; `context` runs for the agent loop including tool-driven continuations.
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `ctx.session.hook("context")` fires twice across a single-tool turn while `prompt` fires once.
   trait:governance_lifecycle:
     verification_status: partial
     citations:
@@ -107,6 +119,9 @@ traits:
       - source_id: opencode/src-plugin-promise-tool
         mode: cite
         notes: '`ToolHooks["execute.after"]` exposes a mutable `result` alongside `status: "completed"`.'
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `tool.execute.after` reads raw stdout from `event.result` and mutates model-visible output in place.
   trait:push_channels:
     verification_status: verified
     citations:
@@ -240,6 +255,9 @@ events:
       - source_id: opencode/src-plugin-promise-session
         mode: cite
         notes: '`SessionPrompt`.'
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `ctx.session.hook("prompt")` fires once per user turn.
     notes: Runs once at durable admission; it exposes no typed rejection, and synthetic, shell, and compaction inputs skip it. V1 `chat.message` maps here.
   prompt.before_command_expand:
     native_name: ctx.session.hook("prompt")
@@ -273,6 +291,9 @@ events:
       - source_id: opencode/src-plugin-promise-session
         mode: cite
         notes: '`SessionContext`.'
+      - source_id: shared/exp-lifecycle-per-llm-call
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `ctx.session.hook("context")` fires before both the initial model call and the post-tool continuation.
     notes: Fires before every agent-loop model call including tool-result continuations; `generate`, `title`, and `compaction` requests have separate hooks, and `experimental.step` runs before each step. V1 `chat.params` maps here.
   model.after_call:
     native_name: ctx.session.hook("http.response")
@@ -369,6 +390,9 @@ events:
       - source_id: opencode/docs-build-plugins-migrate-v1
         mode: cite
         notes: V1 `tool.execute.before` maps here.
+      - source_id: shared/exp-lifecycle-pre-tool-use
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms throwing blocks execution and reassigning `event.input` rewrites the executed shell command.
     notes: 'A callback can escalate to the user by awaiting `ctx.permission.assert`; MCP tools inside Code Mode report `codemode: true`.'
   tool.after_execute:
     native_name: ctx.tool.hook("execute.after")
@@ -389,6 +413,9 @@ events:
       - source_id: opencode/docs-build-plugins-server
         mode: cite
         notes: Hooks > Tools.
+      - source_id: shared/exp-lifecycle-post-tool-use
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `tool.execute.after` receives raw shell stdout in `event.result` and delivers mutated content to the model.
   tool.after_failure:
     native_name: ctx.tool.hook("execute.after")
     capabilities: [observe]
@@ -472,6 +499,9 @@ events:
       - source_id: opencode/docs-build-plugins-migrate-v1
         mode: cite
         notes: V1 `experimental.session.compacting` maps here.
+      - source_id: shared/exp-lifecycle-slash-compaction
+        mode: cite
+        notes: Live `opencode 2.5.1` probe confirms `ctx.session.hook("compaction")` fires with `messages` and mutable `system` when `ctx.session.compact` runs.
   compaction.after:
     native_name: session.compaction.ended
     capabilities: [observe]
@@ -548,6 +578,9 @@ events:
       - source_id: opencode/src-plugin-readme
         mode: cite
         notes: Runtime Hooks section.
+      - source_id: shared/exp-lifecycle-stop-veto
+        mode: cite
+        notes: Live `opencode 2.5.1` single-shot probe confirms `experimental.idle` admitting `ctx.session.synthetic` continues execution once and terminates on the second idle pass.
     notes: Skipped after interruption, failure, or control-only work; a plugin that always admits input must bound its own loop.
   turn.idle:
     native_name: session.status

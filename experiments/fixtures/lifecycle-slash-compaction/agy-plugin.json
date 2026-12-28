@@ -1,0 +1,5 @@
+{
+  "name": "compact-canary",
+  "version": "0.1.0",
+  "description": "Absence canary verifying Antigravity CLI lacks compaction and slash-command hook events"
+}

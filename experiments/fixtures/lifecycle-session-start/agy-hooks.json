@@ -1,0 +1,10 @@
+{
+  "session-start-injection": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./agy-session-start.bb"
+      }
+    ]
+  }
+}

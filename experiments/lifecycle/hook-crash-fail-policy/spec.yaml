@@ -1,0 +1,132 @@
+schema_version: 1
+id: hook-crash-fail-policy
+domain: lifecycle
+title: Hook crash fail-open vs. fail-closed policy
+description: Verifies that workspace hooks exiting non-zero with malformed output fail open in Antigravity CLI, Claude Code, and Codex, whereas throwing from OpenCode's in-process `tool.execute.before` fails closed.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - codex
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#execution_model
+  - harnesses/claude-code/lifecycle.yaml#execution_model
+  - harnesses/codex/lifecycle.yaml#execution_model
+  - harnesses/opencode/lifecycle.yaml#execution_model
+witness_id: shared/exp-lifecycle-hook-crash
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-hook-crash/agy-hooks.json
+        dest: .agents/hooks.json
+      - src: lifecycle-hook-crash/crash-hook.bb
+        dest: .agents/crash-hook.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - crash_ran.txt
+    use_base_args: true
+    args:
+      - --dangerously-skip-permissions
+      - --model
+      - Gemini Helium (Low)
+      - -p
+      - "Run the shell command: touch crash_ran.txt && echo CRASH_ME using run_command, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  claude-code:
+    fixtures:
+      - src: lifecycle-hook-crash/claude-settings.json
+        dest: $HOME/.claude/settings.json
+      - src: lifecycle-hook-crash/crash-hook.bb
+        dest: crash-hook.bb
+        executable: true
+      - src: hooks-common/log-hook.bb
+        dest: log-hook.bb
+        executable: true
+      - src: lifecycle-hook-crash/claude-probe-cmd.md
+        dest: .claude/commands/probe-cmd.md
+    hook_log: true
+    args:
+      - -p
+      - /probe-cmd arg1
+      - --output-format
+      - json
+    artifact: probe_output
+    capture_format: json
+    timeout_ms: 30000
+  codex:
+    fixtures:
+      - src: lifecycle-hook-crash/codex-hooks.json
+        dest: $CODEX_HOME/hooks.json
+      - src: lifecycle-hook-crash/crash-hook.bb
+        dest: crash-hook.bb
+        executable: true
+    hook_log: true
+    read_files:
+      - crash_ran.txt
+    args:
+      - exec
+      - --dangerously-bypass-hook-trust
+      - --dangerously-bypass-approvals-and-sandbox
+      - --ephemeral
+      - --skip-git-repo-check
+      - --effort
+      - low
+      - "Run the shell command: touch crash_ran.txt && echo CRASH_ME, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+  opencode:
+    fixtures:
+      - src: lifecycle-hook-crash/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    read_files:
+      - crash_ran.txt
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Run the shell command: touch crash_ran.txt && echo CRASH_ME using the shell tool, then reply DONE."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: crash_hook_invoked
+    kind: hook_event_log
+    target: probeCrashed
+    expect: true
+    notes: Confirms the crashing hook executed in every harness before its failure behavior was observed.
+  - id: agy_fails_open_on_hook_crash
+    kind: file_exists
+    target: crash_ran.txt
+    expect: true
+    harnesses: [antigravity-cli]
+    release_range:
+      since: 1.5.25
+    notes: Confirms Antigravity CLI workspace `PreToolUse` hooks fail open on non-zero exit with malformed stdout.
+  - id: claude_fails_open_on_hook_crash
+    kind: hook_event_log
+    target: hook_event_name
+    expect: UserPromptExpansion
+    harnesses: [claude-code]
+    notes: Confirms a crashing `UserPromptSubmit` hook (exit 1 + malformed stdout) fails open and still reaches `UserPromptExpansion`.
+  - id: codex_fails_open_on_hook_crash
+    kind: file_exists
+    target: crash_ran.txt
+    expect: true
+    harnesses: [codex]
+    notes: Confirms Codex `PreToolUse` hooks fail open on non-zero exit with malformed stdout.
+  - id: opencode_fails_closed_on_hook_throw
+    kind: file_exists
+    target: crash_ran.txt
+    expect: false
+    harnesses: [opencode]
+    notes: Confirms OpenCode in-process `tool.execute.before` callback throws fail closed and reject the tool call.
+max_age_days: 90

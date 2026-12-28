@@ -1,0 +1,138 @@
+schema_version: 1
+id: slash-command-and-compaction
+domain: lifecycle
+title: Slash-command expansion and compaction hook boundary probes
+description: Verifies Claude Code `UserPromptExpansion` and `PreCompact` hooks (zero-LLM), OpenCode `ctx.session.hook("compaction")` via `ctx.session.compact`, and the Antigravity CLI strict-validator absence canary confirming `PreCompact`, `PostCompact`, and `UserPromptExpansion` are unrecognized events.
+tier: single_turn_llm
+harnesses:
+  - antigravity-cli
+  - claude-code
+  - opencode
+canary_targets:
+  - harnesses/antigravity-cli/lifecycle.yaml#events.compaction.before
+  - harnesses/claude-code/lifecycle.yaml#events.compaction.before
+  - harnesses/opencode/lifecycle.yaml#events.compaction.before
+witness_id: shared/exp-lifecycle-slash-compaction
+git_init: true
+probes:
+  antigravity-cli:
+    fixtures:
+      - src: lifecycle-slash-compaction/agy-plugin.json
+        dest: plugin.json
+      - src: lifecycle-slash-compaction/agy-hooks.json
+        dest: hooks.json
+    args:
+      - plugin
+      - validate
+      - $WORK_DIR
+      - --strict
+      - --json
+    artifact: validate_output
+    capture_format: json
+    timeout_ms: 30000
+  claude-code:
+    fixtures:
+      - src: lifecycle-slash-compaction/claude-settings.json
+        dest: $HOME/.claude/settings.json
+      - src: hooks-common/log-hook.bb
+        dest: log-hook.bb
+        executable: true
+      - src: lifecycle-hook-crash/claude-probe-cmd.md
+        dest: .claude/commands/probe-cmd.md
+    hook_log: true
+    pre_commands:
+      - [-p, /compact, --output-format, json]
+    args:
+      - -p
+      - /probe-cmd arg1
+      - --output-format
+      - json
+    artifact: probe_output
+    capture_format: json
+    timeout_ms: 30000
+  opencode:
+    fixtures:
+      - src: lifecycle-slash-compaction/opencode-plugin.js
+        dest: .opencode/plugins/probe.js
+    hook_log: true
+    use_base_args: true
+    args:
+      - run
+      - --auto
+      - --model
+      - opencode/mimo-v2.6-flash-free
+      - "Reply OK."
+    artifact: probe_output
+    capture_format: text
+    timeout_ms: 60000
+assertions:
+  - id: agy_strict_flags_unknown_events
+    kind: exit_code
+    target: validate_output
+    expect: 1
+    harnesses: [antigravity-cli]
+    notes: Strict mode fails because `PreCompact`, `PostCompact`, and `UserPromptExpansion` are unknown hook events.
+  - id: agy_ignores_pre_compact
+    kind: pane_regex
+    target: validate_output
+    expect: 'unknown event \\"PreCompact\\" is ignored'
+    harnesses: [antigravity-cli]
+    notes: Canary trips if Antigravity CLI adds a native `PreCompact` hook event.
+  - id: agy_ignores_post_compact
+    kind: pane_regex
+    target: validate_output
+    expect: 'unknown event \\"PostCompact\\" is ignored'
+    harnesses: [antigravity-cli]
+    notes: Canary trips if Antigravity CLI adds a native `PostCompact` hook event.
+  - id: agy_ignores_user_prompt_expansion
+    kind: pane_regex
+    target: validate_output
+    expect: 'unknown event \\"UserPromptExpansion\\" is ignored'
+    harnesses: [antigravity-cli]
+    notes: Canary trips if Antigravity CLI adds a native slash-command expansion hook event.
+  - id: claude_pre_compact_fired
+    kind: hook_event_log
+    target: hook_event_name
+    expect: PreCompact
+    harnesses: [claude-code]
+  - id: claude_pre_compact_manual_trigger
+    kind: hook_event_log
+    target: trigger
+    expect: manual
+    harnesses: [claude-code]
+  - id: claude_user_prompt_expansion_fired
+    kind: hook_event_log
+    target: hook_event_name
+    expect: UserPromptExpansion
+    harnesses: [claude-code]
+  - id: claude_expansion_slash_command
+    kind: hook_event_log
+    target: expansion_type
+    expect: slash_command
+    harnesses: [claude-code]
+  - id: claude_expansion_command_name
+    kind: hook_event_log
+    target: command_name
+    expect: probe-cmd
+    harnesses: [claude-code]
+  - id: claude_expansion_command_args
+    kind: hook_event_log
+    target: command_args
+    expect: arg1
+    harnesses: [claude-code]
+  - id: opencode_exit_zero
+    kind: exit_code
+    target: probe_output
+    expect: 0
+    harnesses: [opencode]
+  - id: opencode_compaction_hook_fired
+    kind: hook_event_log
+    target: hook
+    expect: session.compaction
+    harnesses: [opencode]
+  - id: opencode_compaction_exposes_messages_and_system
+    kind: hook_event_log
+    target: hasSystem
+    expect: true
+    harnesses: [opencode]
+max_age_days: 90

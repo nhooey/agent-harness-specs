@@ -1,0 +1,22 @@
+{
+  "per-llm-call-boundary": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./count-hook.bb"
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./count-hook.bb"
+      }
+    ],
+    "PostInvocation": [
+      {
+        "type": "command",
+        "command": "./count-hook.bb"
+      }
+    ]
+  }
+}

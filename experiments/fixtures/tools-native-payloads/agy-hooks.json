@@ -1,0 +1,15 @@
+{
+  "tools-payload-probe": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./log-hook.bb"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+schema_version: 1
+ledger_id: lifecycle/per-llm-call-boundary
+description: Per-LLM-call hook boundary vs. per-turn prompt boundary
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/lifecycle.yaml#events.model.before_call
+    observed_at: "2026-12-28T13:04:16Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:6761ed3e5d882ff3eb074d9dc85c007c39f4a11d1cde5dbf948a63b940f17863
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: single_turn_llm
+      canary_target: harnesses/antigravity-cli/lifecycle.yaml#events.model.before_call
+    witness_ids:
+      - shared/exp-lifecycle-per-llm-call
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/lifecycle.yaml#events.model.before_call
+    observed_at: "2026-12-28T13:04:22Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:b1505992f8f4207e42dbddfb7301ad8752d40deb2bbf784210ca175c522b2e86
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: single_turn_llm
+      canary_target: harnesses/codex/lifecycle.yaml#events.model.before_call
+    witness_ids:
+      - shared/exp-lifecycle-per-llm-call
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/lifecycle.yaml#events.model.before_call
+    observed_at: "2026-12-28T13:04:30Z"
+    outcome: confirmed
+    artifact_hashes:
+      probe_output: sha256:8221ac66be71558c921fb44cfb66f7997699aea754d917763882d6d9eddc836e
+      hook_log: sha256:fac0a61fa891a48718be57fbfc96babf1abe0574d97ea46d2e544d81b46e811a
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: single_turn_llm
+      canary_target: harnesses/opencode/lifecycle.yaml#events.model.before_call
+    witness_ids:
+      - shared/exp-lifecycle-per-llm-call
+    max_age_days: 90

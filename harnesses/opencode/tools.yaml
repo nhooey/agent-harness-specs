@@ -25,6 +25,9 @@ tools:
       - source_id: opencode/src-core-tool-shell
         mode: cite
         notes: '`Input` schema.'
+      - source_id: shared/exp-tools-native-payloads
+        mode: cite
+        notes: Live `opencode 2.5.1` `tool.execute.before` payload confirms `tool` is `shell` with `input.command`.
     mappings:
       - native_name: shell
         argument_paths:
@@ -41,6 +44,9 @@ tools:
       - source_id: opencode/src-core-tool-read
         mode: cite
         notes: '`LocationInput` schema.'
+      - source_id: shared/exp-tools-native-payloads
+        mode: cite
+        notes: Live `opencode 2.5.1` `tool.execute.before` payload confirms `tool` is `read` with `input.path`.
     mappings:
       - native_name: read
         argument_paths:

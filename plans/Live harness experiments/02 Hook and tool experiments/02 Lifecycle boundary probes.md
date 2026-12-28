@@ -1,6 +1,6 @@
 ---
-state: proposed
-observed-commit: fd64a19
+state: in-progress
+observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
   - Harness specification registry/lifecycle-and-hooks-goal
@@ -20,7 +20,9 @@ touches:
 
 ## Observed state
 
-Session startup injection, synchronous `Stop` veto behavior, per-LLM-call hooks, slash-command interception, and compaction hooks have no automated `tmux` verification probes or committed `results.yaml` ledgers.
+Four standalone experiments under `experiments/lifecycle/{session-start-injection,stop-veto-single-shot,per-llm-call-boundary,slash-command-and-compaction}/` run cleanly in isolated `tmux` rooms with confirmed `results.yaml` ledgers, `sources.yaml` witnesses, and backfilled citations in `harnesses/*/lifecycle.yaml`.
+Live runs verified `SessionStart` metadata and context injection (`antigravity-cli` `1.6.4`, `codex` `0.180.0`, and zero-LLM `claude-code` `2.1.358`), single-shot counter-bounded `Stop` veto continuation (`antigravity-cli`, `codex`, and `opencode` `2.5.1` `experimental.idle` + `ctx.session.synthetic`), per-LLM-call vs. per-turn hook boundaries (`PreInvocation` `invocationNum` `0`/`1`, `PreModelRequest` vs. `UserPromptSubmit`, `session.context` vs. `session.prompt`), and slash-command/compaction boundaries (`claude-code` zero-LLM `UserPromptExpansion` and `PreCompact`, `opencode` `compaction` hook, and `antigravity-cli` strict-validator absence canary).
+Single-turn LLM lifecycle probes for `claude-code` (`stop-veto-single-shot`, `PostCompact`, and model-visible `SessionStart` echo) remain pending live API credentials.
 
 ## Desired state
 

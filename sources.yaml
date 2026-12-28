@@ -2158,3 +2158,75 @@ sources:
       accessed_at: 2026-12-28
       visibility: public
     tags: [observability]
+  shared/exp-tools-native-payloads:
+    witness:
+      witness_id: shared/exp-tools-native-payloads
+      kind: experiment
+      experiment_id: native-tool-payloads
+      title: Native tool names and argument keys PreToolUse clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [tools, experiment]
+  shared/exp-lifecycle-pre-tool-use:
+    witness:
+      witness_id: shared/exp-lifecycle-pre-tool-use
+      kind: experiment
+      experiment_id: pre-tool-use-block-mutate
+      title: Deterministic PreToolUse block and argument rewrite clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-post-tool-use:
+    witness:
+      witness_id: shared/exp-lifecycle-post-tool-use
+      kind: experiment
+      experiment_id: post-tool-use-visibility
+      title: PostToolUse output visibility and read-modify-write clean-room canary
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-hook-crash:
+    witness:
+      witness_id: shared/exp-lifecycle-hook-crash
+      kind: experiment
+      experiment_id: hook-crash-fail-policy
+      title: Hook crash fail-open vs. fail-closed policy clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-session-start:
+    witness:
+      witness_id: shared/exp-lifecycle-session-start
+      kind: experiment
+      experiment_id: session-start-injection
+      title: SessionStart payload fields and context injection clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-stop-veto:
+    witness:
+      witness_id: shared/exp-lifecycle-stop-veto
+      kind: experiment
+      experiment_id: stop-veto-single-shot
+      title: Single-shot Stop veto and continuation flag clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-per-llm-call:
+    witness:
+      witness_id: shared/exp-lifecycle-per-llm-call
+      kind: experiment
+      experiment_id: per-llm-call-boundary
+      title: Per-LLM-call vs. per-turn prompt hook boundary clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
+  shared/exp-lifecycle-slash-compaction:
+    witness:
+      witness_id: shared/exp-lifecycle-slash-compaction
+      kind: experiment
+      experiment_id: slash-command-and-compaction
+      title: Slash-command expansion and compaction hook clean-room probe
+      observed_at: 2026-12-28
+      visibility: public
+    tags: [lifecycle, experiment]
