@@ -124,6 +124,9 @@ transcript_stores:
       - source_id: claude-code/docs-claude-directory
         mode: cite
         notes: Cleaned up automatically section; transcripts include messages, tool calls, tool results, and request parameters, and age out after `cleanupPeriodDays` (30).
+      - source_id: claude-code/changelog
+        mode: cite
+        notes: CLI 2.1.353 adds `earlier_results` to `claude -p --output-format json`; CLI 2.1.354 saves connector-offered files under `~/.claude/projects/.../connector-downloads/`.
     notes: The entry format is internal and changes between versions; `CLAUDE_CONFIG_DIR` relocates the root and `CLAUDE_CODE_PROJECT_DIR_NAME` names the project directory.
   subagent_jsonl:
     path: $HOME/.claude/projects/<encoded-cwd>/<session-id>/subagents/agent-<agent-id>.jsonl

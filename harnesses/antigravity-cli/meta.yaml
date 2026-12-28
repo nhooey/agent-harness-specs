@@ -3,9 +3,9 @@ harness: antigravity-cli
 display_name: Antigravity CLI
 vendor: Google
 binary: agy
-verified_local_version: 1.6.0
-verified_docs_version: 1.6.0
-verified_at: 2026-12-19
+verified_local_version: 1.6.4
+verified_docs_version: 1.6.3
+verified_at: 2026-12-28
 version_source_ids:
   - antigravity-cli/cli-version
   - antigravity-cli/changelog

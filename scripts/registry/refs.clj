@@ -393,6 +393,63 @@
                       [(str "canonical/index.yaml: " d " paths or Malli keys break the schemas.core pairing convention")]))))
                (get index "domains"))))))
 
+(defn- check-experiment-specs
+  [docs registered-harnesses source-ids sources]
+  (mapcat
+   (fn [[path data]]
+     (when-let [[_ domain id] (re-matches #"^experiments/([^/]+)/([^/]+)/spec\.yaml$" path)]
+       (let [harnesses (vec (get data "harnesses"))
+             probes (get data "probes")
+             witness-id (get data "witness_id")
+             witness (get-in sources ["sources" witness-id "witness"])]
+         (concat
+          (when (not= (get data "domain") domain)
+            [(str path ": domain " (get data "domain") " differs from directory " domain)])
+          (when (not= (get data "id") id)
+            [(str path ": id " (get data "id") " differs from directory " id)])
+          (ref-errors path "harness"
+                      [harnesses
+                       (keys probes)
+                       (map #(get % "harnesses") (get data "assertions"))]
+                      registered-harnesses)
+          (for [h harnesses
+                :when (not (contains? probes h))]
+            (str path ": missing probe definition for harness " h))
+          (for [target (get data "canary_targets")
+                :let [file-part (first (string/split target #"#" 2))]
+                :when (not (contains? docs file-part))]
+            (str path ": canary_target references missing file " file-part))
+          (when witness-id
+            (concat
+             (ref-errors path "witness_id" witness-id source-ids)
+             (when (and witness (not= "experiment" (get witness "kind")))
+               [(str path ": witness_id " witness-id " must have kind experiment")])
+             (when (and witness (not= id (get witness "experiment_id")))
+               [(str path ": witness_id " witness-id " experiment_id " (get witness "experiment_id") " differs from " id)])))))))
+   docs))
+
+(defn- check-experiment-ledgers
+  [docs registered-harnesses source-ids]
+  (mapcat
+   (fn [[path data]]
+     (when-let [[_ domain id] (re-matches #"^experiments/([^/]+)/([^/]+)/results\.yaml$" path)]
+       (let [spec-path (str "experiments/" domain "/" id "/spec.yaml")]
+         (concat
+          (when-not (contains? docs spec-path)
+            [(str path ": missing sibling spec " spec-path)])
+          (mapcat
+           (fn [entry]
+             (let [details (get entry "details")
+                   target (get details "canary_target")
+                   file-part (when (string? target) (first (string/split target #"#" 2)))]
+               (concat
+                (ref-errors path "ledger harness" (get details "harness") registered-harnesses)
+                (ref-errors path "ledger witness_id" (get entry "witness_ids") source-ids)
+                (when (and file-part (not (contains? docs file-part)))
+                  [(str path ": ledger canary_target references missing file " file-part)]))))
+           (get data "entries"))))))
+   docs))
+
 (defn check-all
   "Runs all cross-file referential integrity checks over `docs` (a map of
   `{\"repo/relative/path.yaml\" parsed-data}`). Returns a sorted, deduplicated
@@ -409,6 +466,7 @@
         perm (get docs "canonical/permissions-sandbox.yaml")
         obs (get docs "canonical/observability.yaml")
         source-ids (key-set (get sources "sources"))
+        registered-harnesses (key-set (get index "harnesses"))
         events (key-set (get life "events"))
         caps (key-set (get life "capabilities"))
         trait-ids (key-set (get traits "traits"))
@@ -443,5 +501,7 @@
                      "observability" (check-harness-observability path data obs events tool-ids)
                      nil))
                  leaves)
-         (index-errors docs index leaves harness-dirs))]
+         (index-errors docs index leaves harness-dirs)
+         (check-experiment-specs docs registered-harnesses source-ids sources)
+         (check-experiment-ledgers docs registered-harnesses source-ids))]
     (vec (sort (distinct errors)))))

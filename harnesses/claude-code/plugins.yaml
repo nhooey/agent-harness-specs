@@ -50,6 +50,9 @@ surfaces:
       - source_id: claude-code/docs-mods-reference
         mode: cite
         notes: Files section; `hooks/hooks.json` `modules` names the hooks module.
+      - source_id: claude-code/changelog
+        mode: cite
+        notes: 'CLI 2.1.353 adds `{ asApp: true }` to `$.mcp.call` for calling app-only MCP tools hidden from the model.'
     notes: Mod-registered tools surface to Claude as `mcp__<plugin>__<name>` without an MCP server process.
   plugin.subagents:
     paths: [agents/]
@@ -161,6 +164,9 @@ packaging:
       - source_id: shared/spec-agent-plugins
         mode: cite
         notes: Agent Plugins 1.0.0 standard layout.
+      - source_id: shared/exp-agent-plugins-layout
+        mode: cite
+        notes: 'Clean-room `claude plugin validate --json` probe on 2.1.358 returns `manifest: null` and `contents: []` for a root Agent Plugins 1.0.0 directory.'
   packaging.vendor_namespace_dir:
     value: null
     verification_status: unsupported

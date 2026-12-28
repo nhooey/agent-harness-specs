@@ -3,9 +3,9 @@ harness: claude-code
 display_name: Claude Code
 vendor: Anthropic
 binary: claude
-verified_local_version: 2.1.352
-verified_docs_version: 2.1.353
-verified_at: 2026-12-19
+verified_local_version: 2.1.358
+verified_docs_version: 2.1.358
+verified_at: 2026-12-28
 version_source_ids:
   - claude-code/cli-version
   - claude-code/changelog

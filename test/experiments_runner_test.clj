@@ -18,7 +18,9 @@
                   "OPENCODE_SERVER" "http://127.0.0.1:4096"}
         env (cli/build-clean-env host-env "/tmp/ahs-exp-123" "antigravity-cli")]
     (is (= "/tmp/ahs-exp-123/home" (get env "HOME")))
+    (is (= "/tmp/ahs-exp-123/cache" (get env "XDG_CACHE_HOME")))
     (is (= "/tmp/ahs-exp-123/codex" (get env "CODEX_HOME")))
+    (is (= "/tmp/ahs-exp-123/tmp" (get env "TMPDIR")))
     (is (= "1" (get env "AGY_RAW")))
     (is (nil? (get env "TMUX")))
     (is (nil? (get env "TMUX_PANE")))
@@ -28,7 +30,7 @@
     (is (nil? (get env "AGY_SESSION_ID")))
     (is (nil? (get env "OPENCODE_SERVER")))))
 
-(deftest harness-launch-command-test
+(deftest harness-launch-and-probe-command-test
   (is (= ["agy-unwrapped" "--no-server" "--version"]
          (cli/harness-launch-command "antigravity-cli" "agy-unwrapped" ["--version"])))
   (is (= ["opencode" "--standalone" "run"]
@@ -36,13 +38,26 @@
   (is (= ["codex" "--no-daemon" "--no-alt-screen" "--dangerously-bypass-hook-trust"]
          (cli/harness-launch-command "codex" "codex" [])))
   (is (= ["claude" "--ax-screen-reader"]
-         (cli/harness-launch-command "claude-code" "claude" []))))
+         (cli/harness-launch-command "claude-code" "claude" [])))
+  (is (= ["claude" "plugin" "validate" "/tmp/work" "--json"]
+         (cli/build-probe-command "claude-code" "claude"
+                                  {"args" ["plugin" "validate" "$WORK_DIR" "--json"]}
+                                  {"$WORK_DIR" "/tmp/work"})))
+  (is (= ["agy-unwrapped" "--no-server" "plugin" "validate" "/tmp/work"]
+         (cli/build-probe-command "antigravity-cli" "agy-unwrapped"
+                                  {"args" ["plugin" "validate" "$WORK_DIR"]
+                                   "use_base_args" true}
+                                  {"$WORK_DIR" "/tmp/work"})))
+  (is (= "2.5.1" (ledger/normalize-version "opencode v2.5.1\n")))
+  (is (= "2.1.358" (ledger/normalize-version "2.1.358 (Claude Code)")))
+  (is (= "0.180.0" (ledger/normalize-version "codex-cli 0.180.0")))
+  (is (= "1.6.4" (ledger/normalize-version "1.6.4"))))
 
 (deftest privacy-scrub-and-sha256-test
   (let [scrubbed (ledger/scrub-text
-                  "ran at 2026-12-28T10:00:00Z in /tmp/ahs-exp-1/work and /Users/alice/.config"
-                  "/tmp/ahs-exp-1")]
-    (is (= "ran at <TIMESTAMP> in $TMP_ROOT/work and $HOME/.config" scrubbed)))
+                  "ran at 2026-12-28T10:00:00Z in /var/folders/x/ahs-exp-1/work and /private/var/folders/x/ahs-exp-1/home and /Users/alice/.config"
+                  ["/var/folders/x/ahs-exp-1" "/private/var/folders/x/ahs-exp-1"])]
+    (is (= "ran at <TIMESTAMP> in $TMP_ROOT/work and $TMP_ROOT/home and $HOME/.config" scrubbed)))
   (is (= (ledger/sha256-utf8 "a\nb\n")
          (ledger/sha256-utf8 "a\r\nb\r\n")))
   (is (string/starts-with? (ledger/sha256-utf8 "hello") "sha256:"))
@@ -52,6 +67,36 @@
   (is (:applicable? (ledger/version-in-range? "1.6.1" {"since" "1.5.0" "changed_in" "2.0.0"})))
   (is (not (:applicable? (ledger/version-in-range? "1.4.9" {"since" "1.5.0"}))))
   (is (not (:applicable? (ledger/version-in-range? "2.0.0" {"changed_in" "2.0.0"})))))
+
+(deftest json-path-null-vs-missing-and-exit-code-test
+  (testing "lookup-dot-path distinguishes explicit null from missing keys"
+    (is (= {:found? true :value nil}
+           (ledger/lookup-dot-path {"manifest" nil} "manifest")))
+    (is (= {:found? false}
+           (ledger/lookup-dot-path {} "manifest")))
+    (is (= {:found? true :value 1}
+           (ledger/lookup-dot-path {"components" {"skills" 1}} "components.skills"))))
+
+  (testing "json_path with expect nil confirms explicit null and fails on missing key"
+    (let [assertion {"id" "claude_no_manifest"
+                     "kind" "json_path"
+                     "target" "validate_output#manifest"
+                     "expect" nil}]
+      (is (= :confirmed
+             (:status (ledger/evaluate-assertion assertion "2.1.358"
+                                                 {:files {"validate_output" {:exists? true :data {"manifest" nil}}}}))))
+      (is (= :changed
+             (:status (ledger/evaluate-assertion assertion "2.1.358"
+                                                 {:files {"validate_output" {:exists? true :data {}}}}))))))
+
+  (testing "exit_code assertion evaluates confirmed, changed, and inconclusive"
+    (let [assertion {"id" "exit_zero"
+                     "kind" "exit_code"
+                     "target" "validate_output"
+                     "expect" 0}]
+      (is (= :confirmed (:status (ledger/evaluate-assertion assertion "1.6.4" {:exit-codes {"validate_output" 0}}))))
+      (is (= :changed (:status (ledger/evaluate-assertion assertion "1.6.4" {:exit-codes {"validate_output" 1}}))))
+      (is (= :inconclusive (:status (ledger/evaluate-assertion assertion "1.6.4" {:exit-codes {}})))))))
 
 (deftest evaluate-experiment-three-state-test
   (let [spec {"assertions"
@@ -88,7 +133,7 @@
   (let [e1 {"observed_at" "2026-12-28T00:00:00Z"
             "outcome" "confirmed"
             "artifact_hashes" {"validate_output" (ledger/sha256-utf8 "ok")}
-            "details" {"harness" "codex" "harness_version" "0.179.0" "tier" "zero_llm"
+            "details" {"harness" "codex" "harness_version" "0.180.0" "tier" "zero_llm"
                        "canary_target" "harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard"}}
         e2 (assoc e1 "outcome" "changed")
         merged1 (ledger/merge-ledger-entry nil {:ledger-id "plugins/agent-plugins-layout" :description "Test"} e1)

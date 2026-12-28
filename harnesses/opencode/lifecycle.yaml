@@ -140,6 +140,10 @@ events:
   session.setup:
     native_name: null
     verification_status: unsupported
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: absence
+        notes: Durable session event schema defines no standalone repository setup event.
   session.config_changed:
     native_name: config.updated
     capabilities: [observe]
@@ -285,6 +289,10 @@ events:
   model.before_switch:
     native_name: null
     verification_status: unsupported
+    citations:
+      - source_id: opencode/src-plugin-readme
+        mode: absence
+        notes: V2 Promise plugin API enumerates no pre-model-switch gate hook.
     emulation: '`experimental.model.resolve` reroutes a single request to another model of the same provider without gating the session selection.'
   model.after_switch:
     native_name: session.model.selected
@@ -396,6 +404,10 @@ events:
   tool.after_batch:
     native_name: null
     verification_status: unsupported
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: absence
+        notes: Tool hook interface exposes only `execute.before` and `execute.after`, with no post-batch hook.
   tool.before_skill_shell:
     native_name: null
     verification_status: unsupported
@@ -495,6 +507,10 @@ events:
   subagent.teammate_idle:
     native_name: null
     verification_status: unsupported
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: absence
+        notes: Session event schema has no teammate-idle event; child sessions use `experimental.idle`.
   task.created:
     native_name: ctx.tool.hook("execute.before")
     capabilities: [observe, block]

@@ -40,6 +40,9 @@ telemetry:
       - source_id: codex/docs-environment-variables
         mode: cite
         notes: Diagnostics; the interactive CLI records diagnostics in bounded local stores by default.
+      - source_id: codex/release-latest
+        mode: cite
+        notes: Codex 0.180.0 writes rotating diagnostic logs for each TUI launch by default.
   telemetry.internal_event_bus:
     verification_status: unsupported
     notes: Codex has no in-process plugin runtime; `codex exec --json` emits an external JSONL event stream instead.
@@ -131,6 +134,9 @@ transcript_stores:
       - source_id: codex/docs-hooks
         mode: cite
         notes: '`SubagentStop` reports a separate `agent_transcript_path`; transcript format is not a stable hook interface.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: Codex 0.180.0 adds opt-in `rollout_image_blobs` (`under development`, off) for deduplicated SQLite rollout image storage.
   state_sqlite:
     path: $CODEX_HOME/state_5.sqlite
     format: sqlite

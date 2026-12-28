@@ -8,7 +8,10 @@ surfaces:
     citations:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
-        notes: Lifecycle hooks; Agent Plugins 1.1.0 portable `hooks.json` targets the Antigravity App only.
+        notes: Lifecycle hooks and portable Agent Plugins 1.1.0 `hooks.json` (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`).
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 adds local-session loading of Agent Plugins 1.1.0 portable `hooks.json` (not `--remote-agent`); CLI 1.6.2 lists them read-only in `/hooks` and adds an interactive `/plugin` hook review step.
   plugin.skills:
     paths: [skills/<name>/SKILL.md]
     verification_status: verified
@@ -37,6 +40,10 @@ surfaces:
         notes: MCP servers; servers are namespaced `<plugin-name>_<server-key>` and Agent Plugins packages use `mcp.json`.
   plugin.custom_tools:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: absence
+        notes: Plugin directory structure enumerates skills, agents, rules, hooks, MCP servers, themes, and sidecars with no native custom-tool API.
     notes: Plugins add tools only through MCP servers.
   plugin.subagents:
     paths: [agents/<name>.md, agents/<name>/agent.md]
@@ -56,16 +63,20 @@ surfaces:
     verification_status: unsupported
     citations:
       - source_id: antigravity-cli/docs-build-plugins
-        mode: cite
+        mode: absence
         notes: Sidecars run only in the Antigravity App for global plugins; the CLI does not run them.
   plugin.runtime_transforms:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: absence
+        notes: Plugin directory structure defines no in-process runtime transform surface.
   plugin.tui:
     verification_status: unsupported
     citations:
       - source_id: antigravity-cli/docs-build-plugins
-        mode: cite
-        notes: Directory structure (`themes/` holds Antigravity App UI theme definitions).
+        mode: absence
+        notes: Directory structure (`themes/` holds Antigravity App UI theme definitions; no CLI TUI plugin surface is documented).
 packaging:
   packaging.manifest:
     value: plugin.json
@@ -75,6 +86,9 @@ packaging:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
         notes: Manifest file (`plugin.json`) and full JSON schema.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.3 tolerates comments and trailing commas in `plugin.json` and `mcp_config.json`.
     notes: '`.antigravity-plugin/plugin.json` takes precedence over a root `plugin.json`; only `name` is required.'
   packaging.marketplace:
     value: false
@@ -91,6 +105,9 @@ packaging:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.6 refuses plugins containing symlinks that point outside the plugin; CLI 1.5.3 supports plugins installed as symbolic links.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 confines workspace and cached plugin directories, `plugin.json`, `mcp_config.json`/`mcp.json`, and `auth.json` to their allowed root so escaping symlinks are ignored.
   packaging.readonly_store:
     value: true
     verification_status: partial
@@ -115,19 +132,35 @@ packaging:
         notes: Manual plugin installation (`$HOME/.gemini/config/plugins/` and `.agents/plugins/`).
     notes: '`plugins.json` manifests register plugins stored elsewhere; organization-managed plugins also exist but their delivery path is undocumented.'
   packaging.agent_plugins_standard:
-    value: '1.0.0'
+    value: '1.1.0'
+    release_range:
+      since: 1.6.1
     verification_status: partial
+    citations:
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 adds local-session loading for Agent Plugins 1.1.0 plugins and portable `hooks.json` (not `--remote-agent`); CLI 1.6.2 lists them read-only in `/hooks`.
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 and 1.1.0 `$schema` detection, `skills/`, `mcp.json`, and portable `hooks.json`.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 and 1.1.0 standard layout.
+      - source_id: shared/spec-agent-plugins-hooks-schema
+        mode: cite
+        notes: Agent Plugins 1.1.0 `hooks.json` JSON Schema.
+      - source_id: shared/exp-agent-plugins-layout
+        mode: cite
+        notes: 'Clean-room `agy plugin validate --json` probe confirms `agentPluginsSpec: true` and portable skill discovery on 1.6.4.'
+    notes: '`agy plugin validate` detects both 1.0.0 and 1.1.0 `$schema` URLs and notes runtime gating behind `enable-agent-plugins-spec` and `enable-agent-plugins-spec-1-1`; public docs still attribute 1.1.0 portable hooks to the Antigravity App despite CLI 1.6.1+ support.'
+  packaging.vendor_namespace_dir:
+    value: com.google.antigravity
+    verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-build-plugins
         mode: cite
-        notes: Supports root `plugin.json`, `skills/`, and `mcp.json` for Agent Plugins packages, while Agent Plugins 1.1.0 portable `hooks.json` targets Antigravity App only.
-      - source_id: shared/spec-agent-plugins
-        mode: cite
-        notes: Agent Plugins 1.0.0 standard layout.
-  packaging.vendor_namespace_dir:
-    value: null
-    verification_status: unverified
-    notes: Uses `.antigravity-plugin/plugin.json` override; reverse-domain `extensions` namespace handling is undocumented in CLI docs.
+        notes: Agent Plugins specification section; Antigravity uses `extensions["com.google.antigravity"]` in `plugin.json` and merges MCP overlays from `<plugin-root>/com.google.antigravity/mcp_config.json`.
+    notes: Native non-portable plugins continue to support `.antigravity-plugin/plugin.json` overrides.
   packaging.component_isolation:
     value: null
     verification_status: unverified

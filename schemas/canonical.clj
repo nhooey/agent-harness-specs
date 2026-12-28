@@ -179,10 +179,22 @@
      ["compaction_retention" [:ref :ahs/Definitions]]
      ["capture_priorities" [:ref :ahs/Definitions]]])
 
+   :ahs/ExperimentProbe
+   (c/closed-map
+    {:json-schema/description "Declarative per-harness probe command and artifact capture configuration."}
+    [["args" [:vector {:min 1} [:ref :ahs/Text]]]
+     ["artifact" {:optional true :json-schema/description "Captured artifact name (defaults to `stdout`)."}
+      [:ref :ahs/SnakeId]]
+     ["capture_format" {:optional true :json-schema/description "Stdout parsing mode (`text` or `json`, defaults to `text`)."}
+      [:enum "text" "json"]]
+     ["use_base_args" {:optional true :json-schema/description "Prepend harness profile base args before probe args (defaults to false)."}
+      :boolean]
+     ["timeout_ms" {:optional true} [:int {:min 100}]]])
+
    :ahs/ExperimentAssertion
    (c/closed-map
     [["id" [:ref :ahs/SnakeId]]
-     ["kind" [:enum "file_exists" "json_path" "yaml_path" "sqlite_query" "pane_regex" "hook_event_log"]]
+     ["kind" [:enum "file_exists" "json_path" "yaml_path" "sqlite_query" "pane_regex" "hook_event_log" "exit_code"]]
      ["target" [:ref :ahs/Text]]
      ["expect" [:or :string number? :boolean :nil]]
      ["harnesses" {:optional true} (c/unique-vec {:min 1} [:ref :ahs/HarnessId])]
@@ -201,8 +213,12 @@
      ["harnesses" (c/unique-vec {:min 1} [:ref :ahs/HarnessId])]
      ["canary_targets" {:json-schema/description "Registry claims this experiment confirms or falsifies."}
       (c/unique-vec {:min 1} [:ref :ahs/CanaryTarget])]
+     ["witness_id" {:optional true :json-schema/description "Optional sources.yaml experiment witness ID emitted into ledger entries."}
+      [:ref :ahs/SourceId]]
      ["fixtures" {:optional true :json-schema/description "Experiment-relative fixture paths."}
       (c/unique-vec [:re #"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"])]
+     ["probes" {:json-schema/description "Per-harness declarative probe commands keyed by harness ID."}
+      (c/map-of {:min 1} [:ref :ahs/HarnessId] [:ref :ahs/ExperimentProbe])]
      ["assertions" [:vector {:min 1} [:ref :ahs/ExperimentAssertion]]]
      ["max_age_days" {:optional true} [:int {:min 1}]]])
 

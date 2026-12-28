@@ -14,20 +14,67 @@ canary_targets:
   - harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard
   - harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard
   - harnesses/opencode/plugins.yaml#packaging.packaging.agent_plugins_standard
+witness_id: shared/exp-agent-plugins-layout
 fixtures:
   - agent-plugins-minimal/plugin.json
   - agent-plugins-minimal/skills/probe-skill/SKILL.md
   - agent-plugins-minimal/mcp.json
+probes:
+  antigravity-cli:
+    args: [plugin, validate, $WORK_DIR, --json]
+    artifact: validate_output
+    capture_format: json
+  claude-code:
+    args: [plugin, validate, $WORK_DIR, --json]
+    artifact: validate_output
+    capture_format: json
+  codex:
+    args: [plugin, --help]
+    artifact: validate_output
+    capture_format: text
+  opencode:
+    args: [plugin, --help]
+    artifact: validate_output
+    capture_format: text
 assertions:
   - id: plugin_manifest_present
     kind: file_exists
     target: plugin.json
     expect: true
     notes: Baseline sanity check that the clean-room plugin fixture was staged into the workspace.
-  - id: claude_rejects_root_manifest
+  - id: probe_exit_zero
+    kind: exit_code
+    target: validate_output
+    expect: 0
+    notes: Each clean-room validation or CLI surface probe completes with exit code 0.
+  - id: agy_detects_agent_plugins_spec
+    kind: json_path
+    target: validate_output#agentPluginsSpec
+    expect: true
+    harnesses: [antigravity-cli]
+    notes: Confirms Antigravity CLI detects the portable Agent Plugins `$schema` in root `plugin.json`.
+  - id: agy_discovers_portable_skill
+    kind: json_path
+    target: validate_output#components.skills
+    expect: 1
+    harnesses: [antigravity-cli]
+    notes: Confirms Antigravity CLI discovers the portable skill bundled under `skills/`.
+  - id: claude_ignores_root_manifest
+    kind: json_path
+    target: validate_output#manifest
+    expect: null
+    harnesses: [claude-code]
+    notes: Canary trips when Claude Code starts recognizing root `plugin.json` without `.claude-plugin/plugin.json`.
+  - id: codex_plugin_cli_marketplace_driven
     kind: pane_regex
     target: validate_output
-    expect: 'plugin\.json|invalid|missing'
-    harnesses: [claude-code]
-    notes: Canary detects when Claude Code starts accepting portable root `plugin.json` without `.claude-plugin/plugin.json`.
+    expect: 'marketplace'
+    harnesses: [codex]
+    notes: Confirms `codex plugin` installs from configured marketplaces and offers no standalone offline manifest validator.
+  - id: opencode_plugin_cli_package_driven
+    kind: pane_regex
+    target: validate_output
+    expect: 'Manage plugins'
+    harnesses: [opencode]
+    notes: Confirms `opencode plugin` manages JS/TS package plugins rather than portable Agent Plugins manifests.
 max_age_days: 90

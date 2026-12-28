@@ -29,13 +29,16 @@ tools:
       - source_id: antigravity-cli/docs-hooks
         mode: cite
         notes: Supported tools, file and directory operations.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 omits `<line>:` line-number prefixes by default and enables multimodal options (`DocumentOptions`, `SpreadsheetOptions`, `VideoOptions`, `AudioOptions`, `ImageOptions`) by default on Linux, macOS, and Windows.
     mappings:
       - native_name: read_file
         argument_paths:
           path: Path
           start_line: StartLine
           end_line: EndLine
-        notes: Optional `ByteOffset` continues a read past the 46,080-byte page limit.
+        notes: Optional `ByteOffset` continues a read past the 46,080-byte page limit; multimodal reads accept per-media options (`DocumentOptions`, `SpreadsheetOptions`, `VideoOptions`, `AudioOptions`, `ImageOptions`), and CLI 1.6.1+ omits line-number prefixes by default.
   tool.file_write:
     verification_status: verified
     citations:
@@ -66,10 +69,18 @@ tools:
         notes: Multi-edit calls carry an `Edits` list of `Target`/`Replacement` pairs; the list key is unverified in public docs and matches observed tool declarations.
   tool.file_search:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: absence
+        notes: Supported tools catalog lists no dedicated glob or file-finder tool.
     mappings: []
     notes: No dedicated glob or file-finder tool appears in the documented CLI tool list or observed declarations; the agent searches through `run_command`.
   tool.content_search:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: absence
+        notes: Supported tools catalog lists no dedicated grep or content-search tool.
     mappings: []
     notes: No dedicated grep tool appears in the documented CLI tool list or observed declarations; the user-facing `/codesearch` panel was removed and is not a model tool.
   tool.web_fetch:
@@ -214,6 +225,9 @@ native_only_tools:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.30 fixes a `run_workflow` completion race; argument keys are undocumented.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 documents `with_budget`, `tokens_used`, and `BudgetExceeded` primitives in the built-in `run-workflow` skill.
   swarm:
     description: Coordinates a native swarm of workers (add, status, model, kill, title).
     verification_status: unverified

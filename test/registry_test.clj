@@ -60,7 +60,26 @@
                                 {"harness" "claude-code"
                                  "harness_version" "1.0.0"
                                  "tier" "zero_llm"
-                                 "canary_target" "harnesses/claude-code/tools.yaml#tools.tool.shell"})))))
+                                 "canary_target" "harnesses/claude-code/tools.yaml#tools.tool.shell"}))))
+
+  (testing "ExperimentSpec requires declarative probes and accepts exit_code assertions"
+    (let [valid-spec {"schema_version" 1
+                      "id" "agent-plugins-layout"
+                      "domain" "plugins"
+                      "title" "Probe"
+                      "tier" "zero_llm"
+                      "harnesses" ["claude-code"]
+                      "canary_targets" ["harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard"]
+                      "witness_id" "shared/exp-agent-plugins-layout"
+                      "probes" {"claude-code" {"args" ["plugin" "validate" "$WORK_DIR" "--json"]
+                                               "artifact" "validate_output"
+                                               "capture_format" "json"}}
+                      "assertions" [{"id" "exit_zero"
+                                     "kind" "exit_code"
+                                     "target" "validate_output"
+                                     "expect" 0}]}]
+      (is (:ok? (schemas/validate :ahs/ExperimentSpec valid-spec)))
+      (is (not (:ok? (schemas/validate :ahs/ExperimentSpec (dissoc valid-spec "probes"))))))))
 
 (deftest malli-identifier-and-constraint-test
   (testing "trait_id format"
@@ -421,7 +440,36 @@
                          "latency" "inline"
                          "description" "Duplicate order."})
           errs (refs/check-all bad)]
-      (is (some #(string/includes? % "fallback layer order 1 is not unique") errs)))))
+      (is (some #(string/includes? % "fallback layer order 1 is not unique") errs))))
+
+  (testing "experiment spec and ledger cross-reference errors are reported"
+    (let [bad (-> (minimal-valid-registry)
+                  (assoc "experiments/plugins/sample/spec.yaml"
+                         {"schema_version" 1
+                          "id" "sample"
+                          "domain" "plugins"
+                          "title" "Sample"
+                          "tier" "zero_llm"
+                          "harnesses" ["claude-code"]
+                          "canary_targets" ["harnesses/claude-code/missing.yaml#x"]
+                          "probes" {}
+                          "assertions" [{"id" "ok" "kind" "exit_code" "target" "stdout" "expect" 0}]})
+                  (assoc "experiments/plugins/orphan/results.yaml"
+                         {"schema_version" 1
+                          "entries" [{"observed_at" "2026-12-28T00:00:00Z"
+                                      "outcome" "confirmed"
+                                      "artifact_hashes" {}
+                                      "witness_ids" ["shared/missing"]
+                                      "details" {"harness" "unknown-harness"
+                                                 "harness_version" "1.0.0"
+                                                 "tier" "zero_llm"
+                                                 "canary_target" "harnesses/claude-code/plugins.yaml#x"}}]}))
+          errs (refs/check-all bad)]
+      (is (some #(string/includes? % "missing probe definition for harness claude-code") errs))
+      (is (some #(string/includes? % "canary_target references missing file harnesses/claude-code/missing.yaml") errs))
+      (is (some #(string/includes? % "missing sibling spec experiments/plugins/orphan/spec.yaml") errs))
+      (is (some #(string/includes? % "unknown ledger harness unknown-harness") errs))
+      (is (some #(string/includes? % "unknown ledger witness_id shared/missing") errs)))))
 
 (deftest filter-alert-findings-test
   (let [lines {"README.md" {1 "> [!NOTE]"

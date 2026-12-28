@@ -175,7 +175,7 @@ sandbox:
         notes: Linux and WSL2 setup requires bubblewrap and socat.
     notes: Off by default; without `failIfUnavailable` commands run unsandboxed when the sandbox cannot start. Built-in file and web tools, hooks, MCP servers, and mods run outside it.
   sandbox.fs_isolation:
-    mechanism: Writes limited to the start directory and a session temp directory; `sandbox.filesystem.allowWrite`, `denyWrite`, `allowRead`, and `denyRead` plus `Edit`/`Read` rules shape access.
+    mechanism: Writes limited to the start directory and a session temp directory; `sandbox.filesystem.allowWrite`, `denyWrite`, `allowRead`, `denyRead`, and `ask` (v2.1.354+) plus `Edit`/`Read` rules shape access.
     platforms: [macos, linux]
     determinism: deterministic
     verification_status: verified
@@ -183,7 +183,13 @@ sandbox:
       - source_id: claude-code/docs-sandbox-reference
         mode: cite
         notes: Default access for sandboxed commands, Block reads outside your working directories, and Permission rules that change sandbox access sections.
-    notes: Reads default to most of the home directory; `permissions.blockReadsOutsideWorkingDirectories` narrows them.
+      - source_id: claude-code/docs-settings-reference
+        mode: cite
+        notes: '`sandbox.filesystem.ask` (v2.1.354+) blocks sandboxed access to listed paths until approved on a prompt, with optional `access: "write"`, `reason`, and `yesLasts: "session"`.'
+      - source_id: claude-code/changelog
+        mode: cite
+        notes: CLI 2.1.354 adds `sandbox.filesystem.ask`.
+    notes: Reads default to most of the home directory; `permissions.blockReadsOutsideWorkingDirectories` narrows them, and `sandbox.filesystem.ask` prompts on blocked paths in interactive sessions (blocking without prompt in `-p`).
   sandbox.network_isolation:
     mechanism: Direct connections are blocked and traffic goes through a local proxy that checks hostnames against `sandbox.network.allowedDomains` and `WebFetch(domain:...)` rules.
     platforms: [macos, linux]

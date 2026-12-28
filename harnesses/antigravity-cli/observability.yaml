@@ -5,12 +5,20 @@ telemetry:
     verification_status: unsupported
     citations:
       - source_id: antigravity-cli/docs-cli-reference
-        mode: cite
-        notes: '`Enable Telemetry` is an account-level toggle with no `settings.json` key and no exporter configuration.'
+        mode: absence
+        notes: '`Enable Telemetry` is an account-level toggle with no `settings.json` key and no OTel metrics exporter configuration.'
   telemetry.otel_logs:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: absence
+        notes: Configuration keys document no OTel logs exporter configuration.
   telemetry.otel_traces:
     verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: absence
+        notes: Configuration keys document no OTel traces exporter configuration.
   telemetry.cli_log_file:
     native_name: --log-file
     config: [--log-file]
@@ -77,6 +85,9 @@ ui:
       - source_id: antigravity-cli/docs-cli-statusline
         mode: cite
         notes: Status line configuration and available JSON fields.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.2 fixes `transcript_path` and Auto-mode sandbox reporting; CLI 1.6.3 forwards remote workspace `vcs` in `--remote-agent` sessions.
     notes: Script runs at most every 300 ms with a 5-second limit and receives `transcript_path`, `subagents`, `context_window`, and `cost`.
   ui.osc_progress:
     native_name: AGY_CLI_OSC94
@@ -85,6 +96,9 @@ ui:
       - source_id: antigravity-cli/docs-cli-statusline
         mode: cite
         notes: Terminal progress bar (OSC 9;4).
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 turns OSC `9;4` auto-detection on inside `tmux` by default (including SSH from local `tmux`) and sends the conversation title in OSC `7501` `title` on every state.
 transcript_stores:
   session_jsonl:
     path: $HOME/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl
@@ -194,7 +208,10 @@ compaction:
     - source_id: antigravity-cli/docs-compact
       mode: cite
       notes: Overview and what compaction preserves.
-  notes: Older raw steps, including `read_file` skill bodies, are replaced by a structured summary; rules, the skill catalog, tools, and MCP servers stay active.
+    - source_id: antigravity-cli/cli-changelog
+      mode: cite
+      notes: CLI 1.6.2 lists already-read skills during compaction and reminds the agent to re-read them.
+  notes: Older raw steps, including `read_file` skill bodies, are replaced by a structured summary (CLI 1.6.2+ lists already-read skill names as a re-read reminder without re-injecting bodies); rules, the skill catalog, tools, and MCP servers stay active.
 live_capture_requirements:
   - closes: [transcript.skill_catalog, transcript.rules_instructions]
     event: session.start

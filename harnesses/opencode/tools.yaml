@@ -218,6 +218,9 @@ native_only_tools:
       - source_id: opencode/docs-tools
         mode: cite
         notes: Automation > Execute.
+      - source_id: opencode/release-latest
+        mode: cite
+        notes: OpenCode v2.6.7 raises the Code Mode `tools.shell` output cap to 1 MiB and removes its line cap (following stateless Code Mode `llm()` calls in v2.6.5).
   generate_image:
     description: Generates or edits images with a connected image model.
     verification_status: verified

@@ -1,0 +1,60 @@
+schema_version: 1
+ledger_id: plugins/agent-plugins-layout
+description: Portable Agent Plugins 1.0.0 root layout validation
+entries:
+  - id: antigravity-cli@1.6.4
+    subject: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.agent_plugins_standard
+    observed_at: "2026-12-28T10:13:47Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:f05eed0ae4aa7203eae7884d58cccd57ab82905b386b708f7ce035f2de3192dc
+    details:
+      harness: antigravity-cli
+      harness_version: 1.6.4
+      tier: zero_llm
+      canary_target: harnesses/antigravity-cli/plugins.yaml#packaging.packaging.agent_plugins_standard
+    witness_ids:
+      - shared/exp-agent-plugins-layout
+    max_age_days: 90
+  - id: claude-code@2.1.358
+    subject: harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard
+    observed_at: "2026-12-28T10:13:47Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:18dd4bbd392bf27dd56addfaf050fb7c6fed42820d18e56bdd0682d7732c3f4a
+    details:
+      harness: claude-code
+      harness_version: 2.1.358
+      tier: zero_llm
+      canary_target: harnesses/claude-code/plugins.yaml#packaging.packaging.agent_plugins_standard
+    witness_ids:
+      - shared/exp-agent-plugins-layout
+    max_age_days: 90
+  - id: codex@0.180.0
+    subject: harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard
+    observed_at: "2026-12-28T10:13:47Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:3d0b8fee597e5f2ab8bbd97373d0f1d1a530f095697854f5a587db9811aba3da
+    details:
+      harness: codex
+      harness_version: 0.180.0
+      tier: zero_llm
+      canary_target: harnesses/codex/plugins.yaml#packaging.packaging.agent_plugins_standard
+    witness_ids:
+      - shared/exp-agent-plugins-layout
+    max_age_days: 90
+  - id: opencode@2.5.1
+    subject: harnesses/opencode/plugins.yaml#packaging.packaging.agent_plugins_standard
+    observed_at: "2026-12-28T10:13:47Z"
+    outcome: confirmed
+    artifact_hashes:
+      validate_output: sha256:fee38abdf44545fb5adbf39bc94a13d53daf8bd46f5e46f7c94a371a860a2710
+    details:
+      harness: opencode
+      harness_version: 2.5.1
+      tier: zero_llm
+      canary_target: harnesses/opencode/plugins.yaml#packaging.packaging.agent_plugins_standard
+    witness_ids:
+      - shared/exp-agent-plugins-layout
+    max_age_days: 90

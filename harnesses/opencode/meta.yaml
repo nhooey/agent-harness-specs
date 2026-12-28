@@ -4,8 +4,8 @@ display_name: OpenCode
 vendor: Anomaly
 binary: opencode
 verified_local_version: 2.5.1
-verified_docs_version: 2.6.4
-verified_at: 2026-12-19
+verified_docs_version: 2.6.7
+verified_at: 2026-12-28
 version_source_ids:
   - opencode/cli-version
   - opencode/release-latest

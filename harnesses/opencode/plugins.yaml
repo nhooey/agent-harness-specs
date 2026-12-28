@@ -93,7 +93,10 @@ surfaces:
       - source_id: opencode/docs-build-plugins
         mode: cite
         notes: Parts section (`./tui` export).
-    notes: A GUI part (`./gui-experimental` pointing at `plugin.toml`) extends OpenCode Desktop separately.
+      - source_id: opencode/release-latest
+        mode: cite
+        notes: OpenCode v2.6.6–v2.6.7 extends experimental `./gui-experimental` plugins to OpenCode Web and remote servers with live file watching and bundle limits (512 files / 2 MiB per file / 16 MiB total).
+    notes: A GUI part (`./gui-experimental` pointing at `plugin.toml`) extends OpenCode Desktop, OpenCode Web, and remote clients separately.
 packaging:
   packaging.manifest:
     value: package.json
@@ -151,6 +154,9 @@ packaging:
       - source_id: shared/spec-agent-plugins
         mode: cite
         notes: Agent Plugins 1.0.0 standard layout.
+      - source_id: shared/exp-agent-plugins-layout
+        mode: cite
+        notes: Clean-room `opencode plugin --help` probe on 2.5.1 confirms npm/package plugin management CLI.
   packaging.vendor_namespace_dir:
     value: null
     verification_status: unsupported

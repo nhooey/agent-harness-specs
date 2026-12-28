@@ -301,6 +301,9 @@ artifacts:
       - source_id: antigravity-cli/docs-mcp
         mode: cite
         notes: Configuration file locations.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.2 accepts comments, trailing commas, and UTF-8 BOM in `mcp_config.json` (rewriting without comments on CLI save); CLI 1.6.3 accepts comments and trailing commas in plugin `plugin.json` and `mcp_config.json`.
     locations:
       - scope: scope.personal
         path: $HOME/.gemini/config/mcp_config.json
@@ -483,6 +486,9 @@ symlinks:
       - source_id: antigravity-cli/changelog
         mode: cite
         notes: CLI 1.5.3 fixes management and listing of plugins installed as symbolic links; CLI 1.1.3 fixes rules loading twice through a symlinked rules directory.
+      - source_id: antigravity-cli/cli-changelog
+        mode: cite
+        notes: CLI 1.6.1 fixes symlinked and Windows NTFS-junctioned skills and rules under `~/.gemini/config/` and `~/.gemini/antigravity-cli/skills` and confines workspace/cached plugin symlinks to their allowed root.
   follows_file_symlinks:
     value: true
     verification_status: partial
@@ -492,7 +498,7 @@ symlinks:
         notes: CLI 1.2.15 deduplicates global `GEMINI.md`/`AGENTS.md` files that are symlinks to the same target.
       - source_id: antigravity-cli/cli-changelog
         mode: cite
-        notes: CLI 1.5.32 saves `settings.json` and `keybindings.json` through resolved symlinks instead of replacing them, and blocks rule `@` includes that escape the workspace through symlinks.
+        notes: CLI 1.5.32 saves `settings.json` and `keybindings.json` through resolved symlinks and blocks workspace-escaping rule `@` includes; CLI 1.6.1 stops symlinked `hooks.json` from hard-denying; CLI 1.6.2 deduplicates global `AGENTS.md` symlinked to a workspace rule.
   tolerates_readonly_store_paths:
     value: true
     verification_status: partial

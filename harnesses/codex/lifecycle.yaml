@@ -73,9 +73,17 @@ traits:
         notes: '`PreModelRequest` output is diagnostic only and cannot change context or block.'
   trait:governance_lifecycle:
     verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: absence
+        notes: The event table lists the complete hook set and includes no configuration-change or instruction-load events.
     notes: No hook fires on configuration changes or instruction loads; only `SubagentStart` exists.
   trait:runtime_shaping:
     verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: absence
+        notes: The event table lists the complete hook set and includes no shell-environment or tool-definition transform hook.
     notes: No hook rewrites shell environment or tool definitions; `shell_environment_policy` is static configuration.
   trait:native_otel:
     verification_status: verified
@@ -111,7 +119,7 @@ events:
   session.end:
     native_name: SessionEnd
     capabilities: [observe]
-    matcher: '`reason` (always `other` in 0.179.0).'
+    matcher: '`reason` (always `other` in 0.180.0).'
     input_paths:
       session_id: session_id
       reason: reason
@@ -126,28 +134,28 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.config_changed:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.cwd_changed:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.directory_added:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.instructions_loaded:
     native_name: null
@@ -155,28 +163,28 @@ events:
     emulation: Read `AGENTS.md` sources at `SessionStart`; discovery runs once per session.
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.worktree_created:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set; `--worktree` creates managed worktrees without a hook.
   session.worktree_removed:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.file_changed:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   session.shell_env:
     native_name: null
@@ -184,7 +192,7 @@ events:
     emulation: Set static variables with `shell_environment_policy.set`.
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   prompt.before_submit:
     native_name: UserPromptSubmit
@@ -209,14 +217,14 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   prompt.after_command_execute:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   model.before_call:
     native_name: PreModelRequest
@@ -251,35 +259,35 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   model.after_switch:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   model.system_transform:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   model.messages_transform:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   model.tool_definition_transform:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   tool.before_execute:
     native_name: PreToolUse
@@ -298,7 +306,7 @@ events:
     citations:
       - source_id: codex/docs-hooks
         mode: cite
-        notes: PreToolUse section and Tool coverage table.
+        notes: PreToolUse section, Tool coverage table, and Tool calls from code mode (a block rejects the nested JavaScript tool promise; `updatedInput` rewrites it before execution).
     gaps:
       - code: no_ask_decision
         severity: degraded
@@ -322,7 +330,7 @@ events:
     citations:
       - source_id: codex/docs-hooks
         mode: cite
-        notes: PostToolUse section; `updatedMCPToolOutput` is parsed but unsupported.
+        notes: 'PostToolUse section (`updatedMCPToolOutput` is parsed but unsupported) and Tool calls from code mode (`decision: "block"` or exit `2` rejects the nested promise; `continue: false` replaces model-visible output without rejecting it).'
   tool.after_failure:
     native_name: PostToolUse
     capabilities: [observe, inject_context]
@@ -341,14 +349,14 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   tool.before_skill_shell:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   permission.before_ask:
     native_name: PermissionRequest
@@ -371,21 +379,21 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   permission.elicitation_before:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   permission.elicitation_after:
     native_name: null
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   compaction.before:
     native_name: PreCompact
@@ -451,7 +459,7 @@ events:
     verification_status: unsupported
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   task.created:
     native_name: null
@@ -459,7 +467,7 @@ events:
     emulation: Match `PreToolUse` on `update_plan` and inspect `tool_input.plan`.
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set; Tool coverage names `update_plan` as hookable.
   task.completed:
     native_name: null
@@ -467,7 +475,7 @@ events:
     emulation: Match `PostToolUse` on `update_plan` and diff step statuses.
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set; Tool coverage names `update_plan` as hookable.
   turn.before_stop:
     native_name: Stop
@@ -489,7 +497,7 @@ events:
     emulation: Configure `notify` for `agent-turn-complete` payloads.
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   turn.error:
     native_name: null
@@ -497,7 +505,7 @@ events:
     emulation: '`PostModelRequest` reports per-attempt `status: failed` with `error`.'
     citations:
       - source_id: codex/docs-hooks
-        mode: cite
+        mode: absence
         notes: The event table lists the complete hook set.
   turn.interrupt:
     native_name: Interrupt

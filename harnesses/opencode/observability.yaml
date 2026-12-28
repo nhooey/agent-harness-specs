@@ -119,6 +119,9 @@ transcript_stores:
       - source_id: opencode/docs-cli
         mode: cite
         notes: '`opencode debug paths db` prints the path for the release channel.'
+      - source_id: opencode/release-latest
+        mode: cite
+        notes: OpenCode v2.6.7 removes the `env_secrets` and `idle_compaction` experiments while preserving the V2 SQLite transcript tables.
     notes: Rows carry `time_updated`, so append-only behavior is not assumed; inspect only a backup or fixture copy.
   v1_legacy_tables:
     path: $XDG_DATA_HOME/opencode/opencode.db
