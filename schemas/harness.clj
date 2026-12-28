@@ -36,7 +36,7 @@
      ["verified_docs_version" {:json-schema/description "Latest upstream release covered by the cited documentation."}
       [:ref :ahs/Version]]
      ["verified_at" [:ref :ahs/Iso8601]]
-     ["version_source_ids" {:json-schema/description "sources.yaml witnesses backing both version pins."}
+     ["version_source_ids" {:json-schema/description "citena/sources.yaml witnesses backing both version pins."}
       (c/unique-vec {:min 1} [:ref :ahs/SourceId])]
      ["architecture"
       (c/closed-map

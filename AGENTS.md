@@ -16,7 +16,7 @@ Open only the files for your task; each harness leaf maps every canonical ID of 
 | Compile a compliance check onto the fallback ladder | `canonical/traits.yaml`, `canonical/permissions-sandbox.yaml` | `harnesses/<harness>/permissions-sandbox.yaml`, `harnesses/<harness>/lifecycle.yaml` |
 | Inspect telemetry, transcripts, or compaction | `canonical/observability.yaml` | `harnesses/<harness>/observability.yaml` |
 | Check versions and upstream links | `canonical/index.yaml` | `harnesses/<harness>/meta.yaml` |
-| Resolve a citation | `sources.yaml` | — |
+| Resolve a citation | `citena/sources.yaml` | — |
 
 Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) and export 18 offline Draft 2020-12 `.schema.json` files via `packages.<system>.schemas` (listed in `canonical/index.yaml`).
 
@@ -28,7 +28,7 @@ Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `
 - **Complete coverage:** every canonical ID appears in every harness leaf of its domain, as a mapping or an explicit `unsupported`/`unverified` entry.
 - **Verification status drives citations:** `verified` and `partial` require `citations` (`minItems: 1`); `unsupported` permits them for negative evidence; `unverified` forbids them.
 - **Unsupported means absent:** `unsupported` entries keep `native_name: null`, `mappings: []`, or `locations: []`.
-- **Witnesses live in `sources.yaml`:** namespaced `source_id`s (`claude-code/*`, `antigravity-cli/*`, `opencode/*`, `codex/*`, `grok-build/*`, `shared/*`) using only `git_span`, `web_doc`, `local_cli`, or `experiment` witnesses; `experiment` witnesses come only from `experiments/` ledgers.
+- **Witnesses live in `citena/sources.yaml`:** namespaced `source_id`s (`claude-code/*`, `antigravity-cli/*`, `opencode/*`, `codex/*`, `grok-build/*`, `shared/*`) using only `git_file`, `web_doc`, `local_cli`, or `experiment` witnesses; `experiment` witnesses come only from `experiments/` ledgers.
 - **Structural anchoring only:** citations name sources and sections (`notes`, `container`), never raw line numbers or `line_range`.
 - **Provenance pins:** `harnesses/<harness>/meta.yaml` records `verified_local_version`, `verified_docs_version`, and `verified_at`; a leaf may override them with a `verification` block.
 - **No host details:** paths use placeholders from `canonical/discovery.yaml` (`$HOME`, `$XDG_CONFIG_HOME`, `$PROJECT_ROOT`, ...); never `/Users/`, `/home/`, or private repository names.

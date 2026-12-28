@@ -318,7 +318,7 @@
      ["harnesses" (c/unique-vec {:min 1} [:ref :ahs/HarnessId])]
      ["canary_targets" {:json-schema/description "Registry claims this experiment confirms or falsifies."}
       (c/unique-vec {:min 1} [:ref :ahs/CanaryTarget])]
-     ["witness_id" {:optional true :json-schema/description "Optional sources.yaml experiment witness ID emitted into ledger entries."}
+     ["witness_id" {:optional true :json-schema/description "Optional citena/sources.yaml experiment witness ID emitted into ledger entries."}
       [:ref :ahs/SourceId]]
      ["fixtures" {:optional true :json-schema/description "Shared fixtures staged before per-harness fixtures."}
       (c/unique-vec {:min 1} [:ref :ahs/FixtureEntry])]

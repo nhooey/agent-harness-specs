@@ -145,7 +145,7 @@
    :ahs/SignalId [:re #"^signal\.[a-z][a-z0-9_]*$"]
    :ahs/UiId [:re #"^ui\.[a-z][a-z0-9_]*$"]
    :ahs/TranscriptElementId [:re #"^transcript\.[a-z][a-z0-9_]*$"]
-   :ahs/SourceId [:re {:json-schema/description "Namespaced key into repo-root sources.yaml."}
+   :ahs/SourceId [:re {:json-schema/description "Namespaced key into citena/sources.yaml."}
                   #"^(claude-code|antigravity-cli|opencode|codex|grok-build|shared)/[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"]
    :ahs/Iso8601 [:re {:json-schema/anyOf [{:format "date"} {:format "date-time"}]}
                  #"^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$"]
@@ -174,7 +174,7 @@
                 ["fails_in" {:optional true} [:ref :ahs/Text]]])
 
    :ahs/NavLink
-   (closed-map {:json-schema/description "Human navigation pointer; distinct from sources.yaml witnesses."}
+   (closed-map {:json-schema/description "Human navigation pointer; distinct from citena/sources.yaml witnesses."}
                [["label" [:ref :ahs/Text]]
                 ["url" [:ref :ahs/Uri]]
                 ["kind" [:enum "homepage" "official_docs" "source_code" "changelog" "upstream_oracle"]]])

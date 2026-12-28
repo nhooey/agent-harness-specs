@@ -18,8 +18,7 @@ It maps Claude Code, Antigravity CLI, OpenCode, OpenAI Codex, and xAI Grok Build
 | [`schemas/`](schemas/) | Authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) exported offline as 18 Draft 2020-12 `.schema.json` files via `packages.<system>.schemas`. |
 | [`scripts/`](scripts/) | Pure-core/thin-shell Babashka validators (`registry/validate.clj`, `registry/refs.clj`), schema exporter (`export_schemas.clj`), and Markdown line check (`check_sentence_per_line.clj`). |
 | [`test/`](test/) | Pure Babashka `clojure.test` unit suite (`registry_test.clj`) for Malli schemas, referential integrity, citena report evaluation, and GFM alert filtering. |
-| [`sources.yaml`](sources.yaml) | Repo-root `citena` witness catalog keyed by namespaced `source_id`. |
-| [`watch.yaml`](watch.yaml) | Upstream watchlist consumed by `citena verify --watch`. |
+| [`citena/`](citena/) | `citena` project directory holding [`citena.yaml`](citena/citena.yaml) (verification policy), [`sources.yaml`](citena/sources.yaml) (witness catalog keyed by namespaced `source_id`), and [`watch.yaml`](citena/watch.yaml) (upstream watchlist). |
 | `experiments/` | Observation ledgers and experiment specs added by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md). |
 | [`docs/`](docs/) | Historical discovery research and synthesis. |
 | [`plans/`](plans/) | Declarative plan graphs for registry work. |
@@ -53,10 +52,10 @@ Optional traits from [`canonical/traits.yaml`](canonical/traits.yaml), as declar
 
 ## Citations and witnesses
 
-Every `verified` or `partial` record carries claim-level `citations[]` whose `source_id` resolves in [`sources.yaml`](sources.yaml); `unsupported` records may cite negative evidence; `unverified` records carry no citations.
+Every `verified` or `partial` record carries claim-level `citations[]` whose `source_id` resolves in [`citena/sources.yaml`](citena/sources.yaml); `unsupported` records may cite negative evidence; `unverified` records carry no citations.
 Witnesses use four public kinds from `citena`'s witness union:
 
-- **`git_span`:** a file in a public repository pinned to a commit.
+- **`git_file`:** a file in a public repository pinned to a commit.
 - **`web_doc`:** a public documentation page with its retrieval date.
 - **`local_cli`:** a read-only command run against an installed harness, with its version.
 - **`experiment`:** an observation ledger entry under `experiments/`, backfilled by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md).
@@ -67,7 +66,7 @@ Private `local_file` witnesses and host-specific paths never enter this reposito
 
 | Repository | Responsibility |
 | --- | --- |
-| `citena` | Citation engine, exported `citations`, `sources`, and `ledger` schemas, and `citena verify`. |
+| `citena` | Citation engine, exported `citations`, `sources`, `watch`, `policy`, and `ledger` schemas, and `citena verify`. |
 | `agent-skills-citena` | Compliance provenance and fallback-ladder compilation over traits and enforcement specs. |
 | `agent-plugin-adapters` | Executable cross-harness hook and plugin adapters. |
 | `agent-plugins-nix` | Nix plugin builders and activation modules. |
@@ -87,10 +86,10 @@ nix develop -c plans-check           # plans check --strict
 
 - Offline export of all 18 Draft 2020-12 JSON Schemas from `schemas.core/export-json-schemas`, checked with `check-jsonschema --check-metaschema` plus a zero-remote-`$id` guard.
 - `yamllint --strict` with [`.yamllint.yaml`](.yamllint.yaml) and a structural `yq` guard rejecting anchors, aliases, and merge keys.
-- Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`sources.yaml` and observation ledgers validate against `citena`'s `sources.schema.json` and `ledger.schema.json`, with ledger `details` checked against `:ahs/ExperimentDetails`).
-- Pure extraction of all claim-level citations into `{schema_version: 1, citations: [...]}`, validated against `citena`'s `citations.schema.json`.
+- Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`citena/sources.yaml`, `citena/watch.yaml`, `citena/citena.yaml` policy, and observation ledgers validate against `citena`'s exported JSON Schemas, with ledger `details` checked against `:ahs/ExperimentDetails`).
+- Pure extraction of all claim-level and provenance citations into strict YAML 1.2 (`{schema_version: 1, citations: [...]}`), validated against `citena`'s `citations.schema.json`.
 - Pure cross-file referential integrity and per-harness completeness via `registry.refs/check-all` ([`scripts/registry/refs.clj`](scripts/registry/refs.clj)).
-- `citena verify --strict --format json --sources sources.yaml --citations <extracted> --watch watch.yaml` (plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on graph, schema, dangling `source_id`, watch-gap, context-drift, or ledger errors.
+- `citena verify --strict --public-only --graph-only --format json --citations <extracted>` (auto-discovering `citena/`, plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on graph, schema, dangling `source_id`, policy, unused-witness, watch-gap, or ledger errors.
 
 ## License
 

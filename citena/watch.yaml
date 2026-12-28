@@ -1,5 +1,6 @@
-# Upstream watchlist for `citena verify --watch watch.yaml`.
+# Upstream watchlist for `citena verify` (auto-discovered at `citena/watch.yaml`).
 # Entries flag added or modified upstream files matching `patterns` once a checkout is supplied via `--source <source_id>=<path>`.
+schema_version: 1
 watch:
   - source_id: claude-code/changelog
     patterns: [CHANGELOG.md]

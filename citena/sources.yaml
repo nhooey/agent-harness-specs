@@ -2,7 +2,6 @@ schema_version: 1
 sources:
   claude-code/cli-version:
     witness:
-      witness_id: claude-code/cli-version
       kind: local_cli
       command: [claude, --version]
       tool: claude
@@ -13,8 +12,7 @@ sources:
     tags: [version]
   claude-code/changelog:
     witness:
-      witness_id: claude-code/changelog
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anthropics/claude-code
       rev: 83819c4d3b6d1bb188b5056a7e06dd41c49e0fdf
       path: CHANGELOG.md
@@ -24,7 +22,6 @@ sources:
     tags: [version, changelog]
   claude-code/cli-help:
     witness:
-      witness_id: claude-code/cli-help
       kind: local_cli
       command: [claude, --help]
       tool: claude
@@ -35,7 +32,6 @@ sources:
     tags: [permissions-sandbox, observability, lifecycle]
   claude-code/docs-hooks:
     witness:
-      witness_id: claude-code/docs-hooks
       kind: web_doc
       url: https://code.claude.com/docs/en/hooks.md
       title: Hooks reference
@@ -44,7 +40,6 @@ sources:
     tags: [lifecycle, tools, observability]
   claude-code/docs-settings:
     witness:
-      witness_id: claude-code/docs-settings
       kind: web_doc
       url: https://code.claude.com/docs/en/settings.md
       title: Settings files and precedence
@@ -53,7 +48,6 @@ sources:
     tags: [discovery]
   claude-code/docs-settings-reference:
     witness:
-      witness_id: claude-code/docs-settings-reference
       kind: web_doc
       url: https://code.claude.com/docs/en/settings-reference.md
       title: All settings
@@ -62,7 +56,6 @@ sources:
     tags: [discovery, permissions-sandbox, observability]
   claude-code/docs-managed-settings:
     witness:
-      witness_id: claude-code/docs-managed-settings
       kind: web_doc
       url: https://code.claude.com/docs/en/managed-settings.md
       title: Deploy managed settings
@@ -71,7 +64,6 @@ sources:
     tags: [discovery]
   claude-code/docs-claude-directory:
     witness:
-      witness_id: claude-code/docs-claude-directory
       kind: web_doc
       url: https://code.claude.com/docs/en/claude-directory.md
       title: Explore the .claude directory
@@ -80,7 +72,6 @@ sources:
     tags: [discovery, observability]
   claude-code/docs-memory:
     witness:
-      witness_id: claude-code/docs-memory
       kind: web_doc
       url: https://code.claude.com/docs/en/memory.md
       title: How Claude remembers your project
@@ -89,7 +80,6 @@ sources:
     tags: [discovery]
   claude-code/docs-skills:
     witness:
-      witness_id: claude-code/docs-skills
       kind: web_doc
       url: https://code.claude.com/docs/en/skills.md
       title: Extend Claude with skills
@@ -98,7 +88,6 @@ sources:
     tags: [discovery, tools, observability]
   claude-code/docs-sub-agents:
     witness:
-      witness_id: claude-code/docs-sub-agents
       kind: web_doc
       url: https://code.claude.com/docs/en/sub-agents.md
       title: Create custom subagents
@@ -107,7 +96,6 @@ sources:
     tags: [discovery, permissions-sandbox, observability]
   claude-code/docs-mcp:
     witness:
-      witness_id: claude-code/docs-mcp
       kind: web_doc
       url: https://code.claude.com/docs/en/mcp.md
       title: Connect Claude Code to tools via MCP
@@ -116,7 +104,6 @@ sources:
     tags: [tools, discovery, plugins]
   claude-code/docs-tools-reference:
     witness:
-      witness_id: claude-code/docs-tools-reference
       kind: web_doc
       url: https://code.claude.com/docs/en/tools-reference.md
       title: Tools reference
@@ -125,7 +112,6 @@ sources:
     tags: [tools]
   claude-code/docs-sdk-todo-tracking:
     witness:
-      witness_id: claude-code/docs-sdk-todo-tracking
       kind: web_doc
       url: https://code.claude.com/docs/en/agent-sdk/todo-tracking.md
       title: Track todos
@@ -134,7 +120,6 @@ sources:
     tags: [tools]
   claude-code/docs-permissions:
     witness:
-      witness_id: claude-code/docs-permissions
       kind: web_doc
       url: https://code.claude.com/docs/en/permissions.md
       title: Configure permissions
@@ -143,7 +128,6 @@ sources:
     tags: [permissions-sandbox]
   claude-code/docs-sandboxing:
     witness:
-      witness_id: claude-code/docs-sandboxing
       kind: web_doc
       url: https://code.claude.com/docs/en/sandboxing.md
       title: Bash sandboxing overview
@@ -152,7 +136,6 @@ sources:
     tags: [permissions-sandbox]
   claude-code/docs-sandbox-reference:
     witness:
-      witness_id: claude-code/docs-sandbox-reference
       kind: web_doc
       url: https://code.claude.com/docs/en/sandbox-reference.md
       title: Bash sandboxing reference
@@ -161,7 +144,6 @@ sources:
     tags: [permissions-sandbox]
   claude-code/docs-sandbox-setup:
     witness:
-      witness_id: claude-code/docs-sandbox-setup
       kind: web_doc
       url: https://code.claude.com/docs/en/sandbox-setup.md
       title: Set up Bash sandboxing
@@ -170,7 +152,6 @@ sources:
     tags: [permissions-sandbox]
   claude-code/docs-plugins-manifest:
     witness:
-      witness_id: claude-code/docs-plugins-manifest
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/manifest-reference.md
       title: Plugin manifest reference
@@ -179,7 +160,6 @@ sources:
     tags: [plugins, lifecycle]
   claude-code/docs-plugins-loading:
     witness:
-      witness_id: claude-code/docs-plugins-loading
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/loading.md
       title: Plugin loading reference
@@ -188,7 +168,6 @@ sources:
     tags: [plugins, discovery]
   claude-code/docs-plugins-install:
     witness:
-      witness_id: claude-code/docs-plugins-install
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/install.md
       title: Install and manage plugins
@@ -197,7 +176,6 @@ sources:
     tags: [plugins, discovery]
   claude-code/docs-mods-overview:
     witness:
-      witness_id: claude-code/docs-mods-overview
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/overview.md
       title: Mods overview
@@ -206,7 +184,6 @@ sources:
     tags: [plugins, lifecycle, observability]
   claude-code/docs-mods-events:
     witness:
-      witness_id: claude-code/docs-mods-events
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/events.md
       title: React to events with a mod
@@ -215,7 +192,6 @@ sources:
     tags: [plugins, lifecycle]
   claude-code/docs-mods-api:
     witness:
-      witness_id: claude-code/docs-mods-api
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/api.md
       title: Use the mods API
@@ -224,7 +200,6 @@ sources:
     tags: [plugins]
   claude-code/docs-mods-reference:
     witness:
-      witness_id: claude-code/docs-mods-reference
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/reference.md
       title: Mods reference
@@ -233,7 +208,6 @@ sources:
     tags: [plugins, lifecycle]
   claude-code/docs-channels:
     witness:
-      witness_id: claude-code/docs-channels
       kind: web_doc
       url: https://code.claude.com/docs/en/channels.md
       title: Push events into a running session with channels
@@ -242,7 +216,6 @@ sources:
     tags: [plugins]
   claude-code/docs-monitoring:
     witness:
-      witness_id: claude-code/docs-monitoring
       kind: web_doc
       url: https://code.claude.com/docs/en/monitoring-usage.md
       title: Monitoring
@@ -251,7 +224,6 @@ sources:
     tags: [observability]
   claude-code/docs-statusline:
     witness:
-      witness_id: claude-code/docs-statusline
       kind: web_doc
       url: https://code.claude.com/docs/en/statusline.md
       title: Customize your status line
@@ -260,7 +232,6 @@ sources:
     tags: [observability]
   claude-code/docs-sessions:
     witness:
-      witness_id: claude-code/docs-sessions
       kind: web_doc
       url: https://code.claude.com/docs/en/sessions.md
       title: Manage sessions
@@ -269,7 +240,6 @@ sources:
     tags: [observability]
   claude-code/docs-context-window:
     witness:
-      witness_id: claude-code/docs-context-window
       kind: web_doc
       url: https://code.claude.com/docs/en/context-window.md
       title: Explore the context window
@@ -278,7 +248,6 @@ sources:
     tags: [observability]
   claude-code/docs-cli-reference:
     witness:
-      witness_id: claude-code/docs-cli-reference
       kind: web_doc
       url: https://code.claude.com/docs/en/cli-reference.md
       title: CLI reference
@@ -288,7 +257,6 @@ sources:
 
   antigravity-cli/cli-version:
     witness:
-      witness_id: antigravity-cli/cli-version
       kind: local_cli
       command: [agy, --version]
       tool: agy
@@ -299,7 +267,6 @@ sources:
     tags: [version]
   antigravity-cli/changelog:
     witness:
-      witness_id: antigravity-cli/changelog
       kind: web_doc
       url: https://antigravity.google/docs/changelog.md
       title: Google Antigravity changelog (Antigravity CLI section)
@@ -308,7 +275,6 @@ sources:
     tags: [version, changelog]
   antigravity-cli/cli-changelog:
     witness:
-      witness_id: antigravity-cli/cli-changelog
       kind: local_cli
       command: [agy, changelog]
       tool: agy
@@ -319,7 +285,6 @@ sources:
     tags: [version, changelog]
   antigravity-cli/cli-help:
     witness:
-      witness_id: antigravity-cli/cli-help
       kind: local_cli
       command: [agy, --help]
       tool: agy
@@ -330,7 +295,6 @@ sources:
     tags: [permissions-sandbox, observability]
   antigravity-cli/docs-hooks:
     witness:
-      witness_id: antigravity-cli/docs-hooks
       kind: web_doc
       url: https://antigravity.google/docs/hooks.md
       title: Hooks
@@ -339,7 +303,6 @@ sources:
     tags: [lifecycle, tools, permissions-sandbox]
   antigravity-cli/docs-build-plugins:
     witness:
-      witness_id: antigravity-cli/docs-build-plugins
       kind: web_doc
       url: https://antigravity.google/docs/build-plugins.md
       title: Build plugins
@@ -348,7 +311,6 @@ sources:
     tags: [plugins, lifecycle, discovery]
   antigravity-cli/docs-plugins:
     witness:
-      witness_id: antigravity-cli/docs-plugins
       kind: web_doc
       url: https://antigravity.google/docs/plugins.md
       title: Plugins
@@ -357,7 +319,6 @@ sources:
     tags: [plugins, discovery]
   antigravity-cli/docs-customization-discovery:
     witness:
-      witness_id: antigravity-cli/docs-customization-discovery
       kind: web_doc
       url: https://antigravity.google/docs/customization-discovery.md
       title: Customization discovery
@@ -366,7 +327,6 @@ sources:
     tags: [discovery]
   antigravity-cli/docs-skills:
     witness:
-      witness_id: antigravity-cli/docs-skills
       kind: web_doc
       url: https://antigravity.google/docs/skills.md
       title: Agent skills
@@ -375,7 +335,6 @@ sources:
     tags: [discovery, tools, observability]
   antigravity-cli/docs-rules:
     witness:
-      witness_id: antigravity-cli/docs-rules
       kind: web_doc
       url: https://antigravity.google/docs/rules.md
       title: Rules
@@ -384,7 +343,6 @@ sources:
     tags: [discovery]
   antigravity-cli/docs-mcp:
     witness:
-      witness_id: antigravity-cli/docs-mcp
       kind: web_doc
       url: https://antigravity.google/docs/mcp.md
       title: Model Context Protocol (MCP)
@@ -393,7 +351,6 @@ sources:
     tags: [tools, discovery]
   antigravity-cli/docs-sandbox:
     witness:
-      witness_id: antigravity-cli/docs-sandbox
       kind: web_doc
       url: https://antigravity.google/docs/sandbox.md
       title: Terminal sandbox
@@ -402,7 +359,6 @@ sources:
     tags: [permissions-sandbox]
   antigravity-cli/docs-permissions:
     witness:
-      witness_id: antigravity-cli/docs-permissions
       kind: web_doc
       url: https://antigravity.google/docs/permissions.md
       title: Agent permissions
@@ -411,7 +367,6 @@ sources:
     tags: [permissions-sandbox]
   antigravity-cli/docs-subagents:
     witness:
-      witness_id: antigravity-cli/docs-subagents
       kind: web_doc
       url: https://antigravity.google/docs/subagents.md
       title: Custom subagents
@@ -420,7 +375,6 @@ sources:
     tags: [discovery, tools, permissions-sandbox]
   antigravity-cli/docs-settings:
     witness:
-      witness_id: antigravity-cli/docs-settings
       kind: web_doc
       url: https://antigravity.google/docs/settings.md
       title: Settings
@@ -429,7 +383,6 @@ sources:
     tags: [discovery, observability]
   antigravity-cli/docs-cli-reference:
     witness:
-      witness_id: antigravity-cli/docs-cli-reference
       kind: web_doc
       url: https://antigravity.google/docs/cli/reference.md
       title: CLI commands
@@ -438,7 +391,6 @@ sources:
     tags: [permissions-sandbox, observability, discovery]
   antigravity-cli/docs-cli-modes:
     witness:
-      witness_id: antigravity-cli/docs-cli-modes
       kind: web_doc
       url: https://antigravity.google/docs/cli/modes.md
       title: Choose an execution mode
@@ -447,7 +399,6 @@ sources:
     tags: [permissions-sandbox]
   antigravity-cli/docs-cli-statusline:
     witness:
-      witness_id: antigravity-cli/docs-cli-statusline
       kind: web_doc
       url: https://antigravity.google/docs/cli/statusline.md
       title: Status line customization
@@ -456,7 +407,6 @@ sources:
     tags: [observability]
   antigravity-cli/docs-cli-headless:
     witness:
-      witness_id: antigravity-cli/docs-cli-headless
       kind: web_doc
       url: https://antigravity.google/docs/cli/headless.md
       title: Headless mode
@@ -465,7 +415,6 @@ sources:
     tags: [observability]
   antigravity-cli/docs-compact:
     witness:
-      witness_id: antigravity-cli/docs-compact
       kind: web_doc
       url: https://antigravity.google/docs/commands/compact.md
       title: Compact command (/compact)
@@ -474,7 +423,6 @@ sources:
     tags: [observability, lifecycle]
   antigravity-cli/docs-cli-context:
     witness:
-      witness_id: antigravity-cli/docs-cli-context
       kind: web_doc
       url: https://antigravity.google/docs/cli/commands/context.md
       title: Context command (/context)
@@ -484,7 +432,6 @@ sources:
 
   opencode/cli-version:
     witness:
-      witness_id: opencode/cli-version
       kind: local_cli
       command: [opencode, --version]
       tool: opencode
@@ -495,7 +442,6 @@ sources:
     tags: [version]
   opencode/release-latest:
     witness:
-      witness_id: opencode/release-latest
       kind: web_doc
       url: https://github.com/anomalyco/opencode/releases/tag/v2.6.7
       title: OpenCode v2.6.7 release
@@ -504,7 +450,6 @@ sources:
     tags: [version, changelog]
   opencode/docs-plugins:
     witness:
-      witness_id: opencode/docs-plugins
       kind: web_doc
       url: https://opencode.ai/docs/plugins/
       title: Configure plugins
@@ -513,7 +458,6 @@ sources:
     tags: [plugins, discovery]
   opencode/docs-build-plugins:
     witness:
-      witness_id: opencode/docs-build-plugins
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/
       title: Building plugins
@@ -522,7 +466,6 @@ sources:
     tags: [plugins]
   opencode/docs-build-plugins-server:
     witness:
-      witness_id: opencode/docs-build-plugins-server
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/server/
       title: Server plugins (Promise API, transforms, hooks)
@@ -531,7 +474,6 @@ sources:
     tags: [lifecycle, plugins, tools]
   opencode/docs-build-plugins-migrate-v1:
     witness:
-      witness_id: opencode/docs-build-plugins-migrate-v1
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/migrate-v1/
       title: Migrate plugins from V1
@@ -540,7 +482,6 @@ sources:
     tags: [lifecycle, plugins]
   opencode/docs-build-plugins-cli:
     witness:
-      witness_id: opencode/docs-build-plugins-cli
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/cli/
       title: TUI plugins
@@ -549,7 +490,6 @@ sources:
     tags: [plugins, observability]
   opencode/docs-cli-plugins:
     witness:
-      witness_id: opencode/docs-cli-plugins
       kind: web_doc
       url: https://opencode.ai/docs/cli/plugins/
       title: CLI plugins
@@ -558,7 +498,6 @@ sources:
     tags: [plugins, discovery]
   opencode/docs-tools:
     witness:
-      witness_id: opencode/docs-tools
       kind: web_doc
       url: https://opencode.ai/docs/tools/
       title: Tools
@@ -567,7 +506,6 @@ sources:
     tags: [tools]
   opencode/docs-permissions:
     witness:
-      witness_id: opencode/docs-permissions
       kind: web_doc
       url: https://opencode.ai/docs/permissions/
       title: Permissions
@@ -576,7 +514,6 @@ sources:
     tags: [permissions-sandbox, tools]
   opencode/docs-policies:
     witness:
-      witness_id: opencode/docs-policies
       kind: web_doc
       url: https://opencode.ai/docs/policies/
       title: Policies
@@ -585,7 +522,6 @@ sources:
     tags: [permissions-sandbox]
   opencode/docs-config:
     witness:
-      witness_id: opencode/docs-config
       kind: web_doc
       url: https://opencode.ai/docs/config/
       title: Config
@@ -594,7 +530,6 @@ sources:
     tags: [discovery]
   opencode/docs-skills:
     witness:
-      witness_id: opencode/docs-skills
       kind: web_doc
       url: https://opencode.ai/docs/skills/
       title: Skills
@@ -603,7 +538,6 @@ sources:
     tags: [discovery, tools]
   opencode/docs-instructions:
     witness:
-      witness_id: opencode/docs-instructions
       kind: web_doc
       url: https://opencode.ai/docs/instructions/
       title: Instructions
@@ -612,7 +546,6 @@ sources:
     tags: [discovery, observability]
   opencode/docs-agents:
     witness:
-      witness_id: opencode/docs-agents
       kind: web_doc
       url: https://opencode.ai/docs/agents/
       title: Agents
@@ -621,7 +554,6 @@ sources:
     tags: [discovery]
   opencode/docs-commands:
     witness:
-      witness_id: opencode/docs-commands
       kind: web_doc
       url: https://opencode.ai/docs/commands/
       title: Commands
@@ -630,7 +562,6 @@ sources:
     tags: [discovery]
   opencode/docs-mcp-servers:
     witness:
-      witness_id: opencode/docs-mcp-servers
       kind: web_doc
       url: https://opencode.ai/docs/mcp-servers/
       title: MCP servers
@@ -639,7 +570,6 @@ sources:
     tags: [discovery, tools]
   opencode/docs-compaction:
     witness:
-      witness_id: opencode/docs-compaction
       kind: web_doc
       url: https://opencode.ai/docs/compaction/
       title: Compaction
@@ -648,7 +578,6 @@ sources:
     tags: [observability]
   opencode/docs-troubleshooting:
     witness:
-      witness_id: opencode/docs-troubleshooting
       kind: web_doc
       url: https://opencode.ai/docs/troubleshooting/
       title: Troubleshooting (logs, telemetry export, database)
@@ -657,7 +586,6 @@ sources:
     tags: [observability]
   opencode/docs-cli:
     witness:
-      witness_id: opencode/docs-cli
       kind: web_doc
       url: https://opencode.ai/docs/cli/
       title: CLI intro (debug paths)
@@ -666,7 +594,6 @@ sources:
     tags: [observability]
   opencode/docs-cli-commands:
     witness:
-      witness_id: opencode/docs-cli-commands
       kind: web_doc
       url: https://opencode.ai/docs/cli/commands/
       title: CLI commands
@@ -675,7 +602,6 @@ sources:
     tags: [permissions-sandbox]
   opencode/docs-cli-config:
     witness:
-      witness_id: opencode/docs-cli-config
       kind: web_doc
       url: https://opencode.ai/docs/cli/config/
       title: CLI settings (`cli.json`)
@@ -684,7 +610,6 @@ sources:
     tags: [discovery, observability]
   opencode/cli-help:
     witness:
-      witness_id: opencode/cli-help
       kind: local_cli
       command: [opencode, --help]
       tool: opencode
@@ -695,7 +620,6 @@ sources:
     tags: [permissions-sandbox, observability]
   opencode/cli-run-help:
     witness:
-      witness_id: opencode/cli-run-help
       kind: local_cli
       command: [opencode, run, --help]
       tool: opencode
@@ -706,7 +630,6 @@ sources:
     tags: [permissions-sandbox]
   opencode/cli-plugin-help:
     witness:
-      witness_id: opencode/cli-plugin-help
       kind: local_cli
       command: [opencode, plugin, --help]
       tool: opencode
@@ -717,8 +640,7 @@ sources:
     tags: [plugins]
   opencode/src-plugin-readme:
     witness:
-      witness_id: opencode/src-plugin-readme
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/README.md
@@ -728,8 +650,7 @@ sources:
     tags: [lifecycle, plugins]
   opencode/src-plugin-promise-plugin:
     witness:
-      witness_id: opencode/src-plugin-promise-plugin
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/plugin.ts
@@ -739,8 +660,7 @@ sources:
     tags: [lifecycle, plugins]
   opencode/src-plugin-promise-session:
     witness:
-      witness_id: opencode/src-plugin-promise-session
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/session.ts
@@ -750,8 +670,7 @@ sources:
     tags: [lifecycle, observability]
   opencode/src-plugin-promise-tool:
     witness:
-      witness_id: opencode/src-plugin-promise-tool
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/tool.ts
@@ -761,8 +680,7 @@ sources:
     tags: [lifecycle, plugins, tools]
   opencode/src-plugin-promise-permission:
     witness:
-      witness_id: opencode/src-plugin-promise-permission
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/permission.ts
@@ -772,8 +690,7 @@ sources:
     tags: [lifecycle, permissions-sandbox]
   opencode/src-plugin-promise-shell:
     witness:
-      witness_id: opencode/src-plugin-promise-shell
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/shell.ts
@@ -783,8 +700,7 @@ sources:
     tags: [lifecycle]
   opencode/src-plugin-promise-event:
     witness:
-      witness_id: opencode/src-plugin-promise-event
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/event.ts
@@ -794,8 +710,7 @@ sources:
     tags: [lifecycle, observability]
   opencode/src-core-plugin-hooks:
     witness:
-      witness_id: opencode/src-core-plugin-hooks
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/plugin/hooks.ts
@@ -805,8 +720,7 @@ sources:
     tags: [lifecycle]
   opencode/src-core-plugin-module:
     witness:
-      witness_id: opencode/src-core-plugin-module
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/plugin/module.ts
@@ -816,8 +730,7 @@ sources:
     tags: [plugins]
   opencode/src-core-event-logger:
     witness:
-      witness_id: opencode/src-core-event-logger
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/event-logger.ts
@@ -827,8 +740,7 @@ sources:
     tags: [observability]
   opencode/src-core-tool-shell:
     witness:
-      witness_id: opencode/src-core-tool-shell
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/shell.ts
@@ -838,8 +750,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-read:
     witness:
-      witness_id: opencode/src-core-tool-read
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/read.ts
@@ -849,8 +760,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-write:
     witness:
-      witness_id: opencode/src-core-tool-write
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/write.ts
@@ -860,8 +770,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-edit:
     witness:
-      witness_id: opencode/src-core-tool-edit
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/edit.ts
@@ -871,8 +780,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-patch:
     witness:
-      witness_id: opencode/src-core-tool-patch
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/patch.ts
@@ -882,8 +790,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-glob:
     witness:
-      witness_id: opencode/src-core-tool-glob
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/glob.ts
@@ -893,8 +800,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-grep:
     witness:
-      witness_id: opencode/src-core-tool-grep
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/grep.ts
@@ -904,8 +810,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-webfetch:
     witness:
-      witness_id: opencode/src-core-tool-webfetch
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/webfetch.ts
@@ -915,8 +820,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-websearch:
     witness:
-      witness_id: opencode/src-core-tool-websearch
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/websearch.ts
@@ -926,8 +830,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-skill:
     witness:
-      witness_id: opencode/src-core-tool-skill
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/skill.ts
@@ -937,8 +840,7 @@ sources:
     tags: [tools, observability]
   opencode/src-core-tool-subagent:
     witness:
-      witness_id: opencode/src-core-tool-subagent
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/subagent.ts
@@ -948,8 +850,7 @@ sources:
     tags: [tools, observability]
   opencode/src-core-tool-question:
     witness:
-      witness_id: opencode/src-core-tool-question
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/question.ts
@@ -959,8 +860,7 @@ sources:
     tags: [tools]
   opencode/src-core-tool-todo:
     witness:
-      witness_id: opencode/src-core-tool-todo
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/todo.ts
@@ -970,8 +870,7 @@ sources:
     tags: [tools, lifecycle]
   opencode/src-core-tool-mcp:
     witness:
-      witness_id: opencode/src-core-tool-mcp
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/mcp.ts
@@ -981,8 +880,7 @@ sources:
     tags: [tools]
   opencode/src-core-config-discovery:
     witness:
-      witness_id: opencode/src-core-config-discovery
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/config/discovery.ts
@@ -992,8 +890,7 @@ sources:
     tags: [discovery]
   opencode/src-core-config-plugin-skill:
     witness:
-      witness_id: opencode/src-core-config-plugin-skill
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/config/plugin/skill.ts
@@ -1003,8 +900,7 @@ sources:
     tags: [discovery]
   opencode/src-util-global:
     witness:
-      witness_id: opencode/src-util-global
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/util/src/global.ts
@@ -1014,8 +910,7 @@ sources:
     tags: [discovery, observability]
   opencode/src-core-instruction-discovery:
     witness:
-      witness_id: opencode/src-core-instruction-discovery
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/instruction-discovery.ts
@@ -1025,8 +920,7 @@ sources:
     tags: [discovery, observability]
   opencode/src-core-instructions-index:
     witness:
-      witness_id: opencode/src-core-instructions-index
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/instructions/index.ts
@@ -1036,8 +930,7 @@ sources:
     tags: [observability]
   opencode/src-core-session-sql:
     witness:
-      witness_id: opencode/src-core-session-sql
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/session/sql.ts
@@ -1047,8 +940,7 @@ sources:
     tags: [observability]
   opencode/src-core-database-schema-gen:
     witness:
-      witness_id: opencode/src-core-database-schema-gen
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/database/schema.gen.ts
@@ -1058,8 +950,7 @@ sources:
     tags: [observability]
   opencode/src-core-session-compaction:
     witness:
-      witness_id: opencode/src-core-session-compaction
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/session/compaction.ts
@@ -1069,8 +960,7 @@ sources:
     tags: [observability]
   opencode/src-schema-session-event:
     witness:
-      witness_id: opencode/src-schema-session-event
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/session-event.ts
@@ -1080,8 +970,7 @@ sources:
     tags: [lifecycle, observability]
   opencode/src-schema-session-status-event:
     witness:
-      witness_id: opencode/src-schema-session-status-event
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/session-status-event.ts
@@ -1091,8 +980,7 @@ sources:
     tags: [lifecycle]
   opencode/src-schema-permission:
     witness:
-      witness_id: opencode/src-schema-permission
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/permission.ts
@@ -1102,8 +990,7 @@ sources:
     tags: [lifecycle, permissions-sandbox]
   opencode/src-schema-filesystem:
     witness:
-      witness_id: opencode/src-schema-filesystem
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/filesystem.ts
@@ -1113,8 +1000,7 @@ sources:
     tags: [lifecycle]
   opencode/src-schema-config:
     witness:
-      witness_id: opencode/src-schema-config
-      kind: git_span
+      kind: git_file
       repo: https://github.com/anomalyco/opencode
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/config.ts
@@ -1125,7 +1011,6 @@ sources:
 
   codex/cli-version:
     witness:
-      witness_id: codex/cli-version
       kind: local_cli
       command: [codex, --version]
       tool: codex
@@ -1136,7 +1021,6 @@ sources:
     tags: [version]
   codex/release-latest:
     witness:
-      witness_id: codex/release-latest
       kind: web_doc
       url: https://github.com/openai/codex/releases/tag/rust-v0.180.0
       title: Codex rust-v0.180.0 release
@@ -1145,7 +1029,6 @@ sources:
     tags: [version, changelog]
   codex/docs-hooks:
     witness:
-      witness_id: codex/docs-hooks
       kind: web_doc
       url: https://learn.chatgpt.com/docs/hooks.md
       title: Codex hooks reference
@@ -1154,7 +1037,6 @@ sources:
     tags: [lifecycle, plugins, permissions-sandbox, tools]
   codex/docs-config-basic:
     witness:
-      witness_id: codex/docs-config-basic
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-basic.md
       title: Codex config basics
@@ -1163,7 +1045,6 @@ sources:
     tags: [discovery, observability]
   codex/docs-config-advanced:
     witness:
-      witness_id: codex/docs-config-advanced
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-advanced.md
       title: Codex advanced configuration
@@ -1172,7 +1053,6 @@ sources:
     tags: [discovery, observability, lifecycle]
   codex/docs-config-reference:
     witness:
-      witness_id: codex/docs-config-reference
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-reference.md
       title: Codex configuration reference
@@ -1181,7 +1061,6 @@ sources:
     tags: [discovery, observability, tools, permissions-sandbox]
   codex/docs-environment-variables:
     witness:
-      witness_id: codex/docs-environment-variables
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/environment-variables.md
       title: Codex environment variables
@@ -1190,7 +1069,6 @@ sources:
     tags: [discovery, observability]
   codex/docs-sandboxing:
     witness:
-      witness_id: codex/docs-sandboxing
       kind: web_doc
       url: https://learn.chatgpt.com/docs/sandboxing.md
       title: Codex sandbox
@@ -1199,7 +1077,6 @@ sources:
     tags: [permissions-sandbox]
   codex/docs-permissions:
     witness:
-      witness_id: codex/docs-permissions
       kind: web_doc
       url: https://learn.chatgpt.com/docs/permissions.md
       title: Codex permission profiles
@@ -1208,7 +1085,6 @@ sources:
     tags: [permissions-sandbox]
   codex/docs-agent-approvals-security:
     witness:
-      witness_id: codex/docs-agent-approvals-security
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-approvals-security.md
       title: Codex agent approvals and security
@@ -1217,7 +1093,6 @@ sources:
     tags: [permissions-sandbox, observability, tools]
   codex/docs-agents-md:
     witness:
-      witness_id: codex/docs-agents-md
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/agents-md.md
       title: Custom instructions with AGENTS.md
@@ -1226,7 +1101,6 @@ sources:
     tags: [discovery]
   codex/docs-rules:
     witness:
-      witness_id: codex/docs-rules
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/rules.md
       title: Codex command rules
@@ -1235,7 +1109,6 @@ sources:
     tags: [permissions-sandbox]
   codex/docs-subagents:
     witness:
-      witness_id: codex/docs-subagents
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/subagents.md
       title: Codex subagents
@@ -1244,7 +1117,6 @@ sources:
     tags: [discovery, permissions-sandbox, tools]
   codex/docs-build-skills:
     witness:
-      witness_id: codex/docs-build-skills
       kind: web_doc
       url: https://learn.chatgpt.com/docs/build-skills.md
       title: Build skills
@@ -1253,7 +1125,6 @@ sources:
     tags: [discovery, tools]
   codex/docs-plugins-packaging:
     witness:
-      witness_id: codex/docs-plugins-packaging
       kind: web_doc
       url: https://developers.openai.com/plugins/build/plugins.md
       title: Package your plugin
@@ -1262,7 +1133,6 @@ sources:
     tags: [plugins, discovery]
   codex/docs-mcp:
     witness:
-      witness_id: codex/docs-mcp
       kind: web_doc
       url: https://learn.chatgpt.com/docs/extend/mcp.md
       title: Codex Model Context Protocol
@@ -1271,7 +1141,6 @@ sources:
     tags: [discovery, plugins]
   codex/docs-non-interactive-mode:
     witness:
-      witness_id: codex/docs-non-interactive-mode
       kind: web_doc
       url: https://learn.chatgpt.com/docs/non-interactive-mode.md
       title: Codex non-interactive mode
@@ -1280,7 +1149,6 @@ sources:
     tags: [observability]
   codex/docs-custom-prompts:
     witness:
-      witness_id: codex/docs-custom-prompts
       kind: web_doc
       url: https://learn.chatgpt.com/docs/custom-prompts.md
       title: Codex custom prompts (deprecated)
@@ -1289,7 +1157,6 @@ sources:
     tags: [discovery]
   codex/cli-help:
     witness:
-      witness_id: codex/cli-help
       kind: local_cli
       command: [codex, --help]
       tool: codex
@@ -1300,7 +1167,6 @@ sources:
     tags: [permissions-sandbox, lifecycle, observability]
   codex/cli-exec-help:
     witness:
-      witness_id: codex/cli-exec-help
       kind: local_cli
       command: [codex, exec, --help]
       tool: codex
@@ -1311,7 +1177,6 @@ sources:
     tags: [permissions-sandbox, observability]
   codex/cli-features-list:
     witness:
-      witness_id: codex/cli-features-list
       kind: local_cli
       command: [codex, features, list]
       tool: codex
@@ -1322,7 +1187,6 @@ sources:
     tags: [tools, lifecycle, plugins, observability, permissions-sandbox]
   codex/cli-sandbox-help:
     witness:
-      witness_id: codex/cli-sandbox-help
       kind: local_cli
       command: [codex, sandbox, --help]
       tool: codex
@@ -1333,7 +1197,6 @@ sources:
     tags: [permissions-sandbox]
   codex/cli-plugin-help:
     witness:
-      witness_id: codex/cli-plugin-help
       kind: local_cli
       command: [codex, plugin, --help]
       tool: codex
@@ -1344,8 +1207,7 @@ sources:
     tags: [plugins]
   codex/src-tool-spec-plan:
     witness:
-      witness_id: codex/src-tool-spec-plan
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/spec_plan.rs
@@ -1355,8 +1217,7 @@ sources:
     tags: [tools]
   codex/src-shell-spec:
     witness:
-      witness_id: codex/src-shell-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/shell_spec.rs
@@ -1366,8 +1227,7 @@ sources:
     tags: [tools, permissions-sandbox]
   codex/src-apply-patch-spec:
     witness:
-      witness_id: codex/src-apply-patch-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/apply_patch_spec.rs
@@ -1377,8 +1237,7 @@ sources:
     tags: [tools]
   codex/src-multi-agents-spec:
     witness:
-      witness_id: codex/src-multi-agents-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/multi_agents_spec.rs
@@ -1388,8 +1247,7 @@ sources:
     tags: [tools]
   codex/src-plan-spec:
     witness:
-      witness_id: codex/src-plan-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/plan_spec.rs
@@ -1399,8 +1257,7 @@ sources:
     tags: [tools]
   codex/src-request-user-input-spec:
     witness:
-      witness_id: codex/src-request-user-input-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/request_user_input_spec.rs
@@ -1410,8 +1267,7 @@ sources:
     tags: [tools]
   codex/src-view-image-spec:
     witness:
-      witness_id: codex/src-view-image-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/view_image_spec.rs
@@ -1421,8 +1277,7 @@ sources:
     tags: [tools]
   codex/src-mcp-handler:
     witness:
-      witness_id: codex/src-mcp-handler
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/mcp.rs
@@ -1432,8 +1287,7 @@ sources:
     tags: [tools]
   codex/src-mcp-resource-spec:
     witness:
-      witness_id: codex/src-mcp-resource-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/mcp_resource_spec.rs
@@ -1443,8 +1297,7 @@ sources:
     tags: [tools]
   codex/src-hosted-spec:
     witness:
-      witness_id: codex/src-hosted-spec
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/hosted_spec.rs
@@ -1454,8 +1307,7 @@ sources:
     tags: [tools]
   codex/src-rollout-lib:
     witness:
-      witness_id: codex/src-rollout-lib
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/lib.rs
@@ -1465,8 +1317,7 @@ sources:
     tags: [observability]
   codex/src-rollout-recorder:
     witness:
-      witness_id: codex/src-rollout-recorder
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/recorder.rs
@@ -1476,8 +1327,7 @@ sources:
     tags: [observability]
   codex/src-rollout-file-name:
     witness:
-      witness_id: codex/src-rollout-file-name
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/rollout_file_name.rs
@@ -1487,8 +1337,7 @@ sources:
     tags: [observability]
   codex/src-rollout-compression:
     witness:
-      witness_id: codex/src-rollout-compression
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/compression.rs
@@ -1498,8 +1347,7 @@ sources:
     tags: [observability]
   codex/src-state-sqlite:
     witness:
-      witness_id: codex/src-state-sqlite
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/state/src/sqlite.rs
@@ -1509,8 +1357,7 @@ sources:
     tags: [observability]
   codex/src-history-lib:
     witness:
-      witness_id: codex/src-history-lib
-      kind: git_span
+      kind: git_file
       repo: https://github.com/openai/codex
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/history/src/lib.rs
@@ -1520,7 +1367,6 @@ sources:
     tags: [observability]
   shared/spec-agent-plugins:
     witness:
-      witness_id: shared/spec-agent-plugins
       kind: web_doc
       url: https://agent-plugins.org/
       title: Agent Plugins open specification
@@ -1529,7 +1375,6 @@ sources:
     tags: [plugins]
   shared/spec-agent-plugins-schema:
     witness:
-      witness_id: shared/spec-agent-plugins-schema
       kind: web_doc
       url: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
       title: Agent Plugins 1.0.0 plugin.json JSON Schema
@@ -1538,7 +1383,6 @@ sources:
     tags: [plugins]
   shared/spec-agent-plugins-hooks-schema:
     witness:
-      witness_id: shared/spec-agent-plugins-hooks-schema
       kind: web_doc
       url: https://agent-plugins.org/schemas/1.1.0/hooks.schema.json
       title: Agent Plugins 1.1.0 hooks.json JSON Schema
@@ -1547,7 +1391,6 @@ sources:
     tags: [plugins, lifecycle]
   shared/exp-agent-plugins-layout:
     witness:
-      witness_id: shared/exp-agent-plugins-layout
       kind: experiment
       experiment_id: agent-plugins-layout
       title: Portable Agent Plugins 1.0.0 root layout clean-room probe
@@ -1556,7 +1399,6 @@ sources:
     tags: [plugins, experiment]
   shared/exp-plugin-hooks-path:
     witness:
-      witness_id: shared/exp-plugin-hooks-path
       kind: experiment
       experiment_id: plugin-hooks-path
       title: Root vs. nested plugin hooks.json path clean-room probe
@@ -1565,7 +1407,6 @@ sources:
     tags: [plugins, experiment]
   shared/exp-plugin-symlink-escape:
     witness:
-      witness_id: shared/exp-plugin-symlink-escape
       kind: experiment
       experiment_id: plugin-symlink-escape
       title: Plugin symlink confinement and escape rejection clean-room probe
@@ -1574,7 +1415,6 @@ sources:
     tags: [plugins, experiment]
   shared/exp-plugin-readonly-store:
     witness:
-      witness_id: shared/exp-plugin-readonly-store
       kind: experiment
       experiment_id: plugin-readonly-store
       title: Read-only plugin store validation and install clean-room probe
@@ -1583,7 +1423,6 @@ sources:
     tags: [plugins, experiment]
   shared/exp-discovery-symlink-readonly:
     witness:
-      witness_id: shared/exp-discovery-symlink-readonly
       kind: experiment
       experiment_id: symlink-and-readonly-store
       title: Symlinked read-only store discovery tolerance clean-room probe
@@ -1592,7 +1431,6 @@ sources:
     tags: [discovery, experiment]
   shared/exp-discovery-rules-skill-precedence:
     witness:
-      witness_id: shared/exp-discovery-rules-skill-precedence
       kind: experiment
       experiment_id: rules-and-skill-precedence
       title: Rule file discovery and skill collision clean-room probe
@@ -1601,7 +1439,6 @@ sources:
     tags: [discovery, experiment]
   shared/exp-discovery-root-env-overrides:
     witness:
-      witness_id: shared/exp-discovery-root-env-overrides
       kind: experiment
       experiment_id: root-env-overrides
       title: Root configuration directory environment override clean-room probe
@@ -1610,8 +1447,7 @@ sources:
     tags: [discovery, experiment]
   grok-build/src-version:
     witness:
-      witness_id: grok-build/src-version
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-version/Cargo.toml
@@ -1621,8 +1457,7 @@ sources:
     tags: [version]
   grok-build/docs-readme:
     witness:
-      witness_id: grok-build/docs-readme
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: README.md
@@ -1632,8 +1467,7 @@ sources:
     tags: [version]
   grok-build/docs-config:
     witness:
-      witness_id: grok-build/docs-config
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/05-configuration.md
@@ -1643,8 +1477,7 @@ sources:
     tags: [discovery, observability]
   grok-build/docs-mcp:
     witness:
-      witness_id: grok-build/docs-mcp
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md
@@ -1654,8 +1487,7 @@ sources:
     tags: [tools, discovery, observability]
   grok-build/docs-skills:
     witness:
-      witness_id: grok-build/docs-skills
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md
@@ -1665,8 +1497,7 @@ sources:
     tags: [tools, discovery]
   grok-build/docs-plugins:
     witness:
-      witness_id: grok-build/docs-plugins
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md
@@ -1676,8 +1507,7 @@ sources:
     tags: [discovery, plugins]
   grok-build/docs-hooks:
     witness:
-      witness_id: grok-build/docs-hooks
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md
@@ -1687,8 +1517,7 @@ sources:
     tags: [lifecycle, discovery, permissions-sandbox]
   grok-build/docs-rules:
     witness:
-      witness_id: grok-build/docs-rules
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md
@@ -1698,8 +1527,7 @@ sources:
     tags: [discovery]
   grok-build/docs-headless:
     witness:
-      witness_id: grok-build/docs-headless
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
@@ -1709,8 +1537,7 @@ sources:
     tags: [tools, discovery, permissions-sandbox, observability]
   grok-build/docs-agent-mode:
     witness:
-      witness_id: grok-build/docs-agent-mode
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
@@ -1720,8 +1547,7 @@ sources:
     tags: [plugins, permissions-sandbox, observability]
   grok-build/docs-subagents:
     witness:
-      witness_id: grok-build/docs-subagents
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/16-subagents.md
@@ -1731,8 +1557,7 @@ sources:
     tags: [tools, discovery, permissions-sandbox]
   grok-build/docs-sessions:
     witness:
-      witness_id: grok-build/docs-sessions
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/17-sessions.md
@@ -1742,8 +1567,7 @@ sources:
     tags: [observability]
   grok-build/docs-sandbox:
     witness:
-      witness_id: grok-build/docs-sandbox
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/18-sandbox.md
@@ -1753,8 +1577,7 @@ sources:
     tags: [discovery, permissions-sandbox]
   grok-build/docs-permissions:
     witness:
-      witness_id: grok-build/docs-permissions
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md
@@ -1764,8 +1587,7 @@ sources:
     tags: [discovery, permissions-sandbox]
   grok-build/docs-monitoring:
     witness:
-      witness_id: grok-build/docs-monitoring
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/24-monitoring-usage.md
@@ -1775,8 +1597,7 @@ sources:
     tags: [lifecycle, observability]
   grok-build/docs-status-line:
     witness:
-      witness_id: grok-build/docs-status-line
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/25-status-line.md
@@ -1786,8 +1607,7 @@ sources:
     tags: [observability]
   grok-build/src-agent-config:
     witness:
-      witness_id: grok-build/src-agent-config
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/config.rs
@@ -1797,8 +1617,7 @@ sources:
     tags: [tools]
   grok-build/src-claude-alias:
     witness:
-      witness_id: grok-build/src-claude-alias
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/types/claude_alias.rs
@@ -1808,8 +1627,7 @@ sources:
     tags: [tools, lifecycle]
   grok-build/src-tool-bash:
     witness:
-      witness_id: grok-build/src-tool-bash
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/bash/mod.rs
@@ -1819,8 +1637,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-read-file:
     witness:
-      witness_id: grok-build/src-tool-read-file
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/read_file/mod.rs
@@ -1830,8 +1647,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-search-replace:
     witness:
-      witness_id: grok-build/src-tool-search-replace
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/search_replace/mod.rs
@@ -1841,8 +1657,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-list-dir:
     witness:
-      witness_id: grok-build/src-tool-list-dir
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/list_dir/mod.rs
@@ -1852,8 +1667,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-grep:
     witness:
-      witness_id: grok-build/src-tool-grep
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/grep/mod.rs
@@ -1863,8 +1677,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-web-fetch:
     witness:
-      witness_id: grok-build/src-tool-web-fetch
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_fetch/mod.rs
@@ -1874,8 +1687,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-web-search:
     witness:
-      witness_id: grok-build/src-tool-web-search
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_search/mod.rs
@@ -1885,8 +1697,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-use-tool:
     witness:
-      witness_id: grok-build/src-tool-use-tool
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/use_tool/input.rs
@@ -1896,8 +1707,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-task-types:
     witness:
-      witness_id: grok-build/src-tool-task-types
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/common/xai-tool-types/src/task.rs
@@ -1907,8 +1717,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-send-subagent:
     witness:
-      witness_id: grok-build/src-tool-send-subagent
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/send_subagent_message.rs
@@ -1918,8 +1727,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-ask-user:
     witness:
-      witness_id: grok-build/src-tool-ask-user
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/ask_user_question/mod.rs
@@ -1929,8 +1737,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-todo:
     witness:
-      witness_id: grok-build/src-tool-todo
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/todo/mod.rs
@@ -1940,8 +1747,7 @@ sources:
     tags: [tools]
   grok-build/src-tool-lsp:
     witness:
-      witness_id: grok-build/src-tool-lsp
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/lsp/mod.rs
@@ -1951,8 +1757,7 @@ sources:
     tags: [tools]
   grok-build/src-hooks-event:
     witness:
-      witness_id: grok-build/src-hooks-event
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/event.rs
@@ -1962,8 +1767,7 @@ sources:
     tags: [lifecycle]
   grok-build/src-hooks-config:
     witness:
-      witness_id: grok-build/src-hooks-config
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/config.rs
@@ -1973,8 +1777,7 @@ sources:
     tags: [lifecycle]
   grok-build/src-hooks-dispatcher:
     witness:
-      witness_id: grok-build/src-hooks-dispatcher
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/dispatcher.rs
@@ -1984,8 +1787,7 @@ sources:
     tags: [lifecycle]
   grok-build/src-hooks-matcher:
     witness:
-      witness_id: grok-build/src-hooks-matcher
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/matcher.rs
@@ -1995,8 +1797,7 @@ sources:
     tags: [lifecycle]
   grok-build/src-hooks-discovery:
     witness:
-      witness_id: grok-build/src-hooks-discovery
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/discovery.rs
@@ -2006,8 +1807,7 @@ sources:
     tags: [lifecycle, discovery]
   grok-build/src-plugins-manifest:
     witness:
-      witness_id: grok-build/src-plugins-manifest
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/manifest.rs
@@ -2017,8 +1817,7 @@ sources:
     tags: [plugins]
   grok-build/src-plugins-discovery:
     witness:
-      witness_id: grok-build/src-plugins-discovery
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/discovery.rs
@@ -2028,8 +1827,7 @@ sources:
     tags: [discovery, plugins]
   grok-build/src-plugins-registry:
     witness:
-      witness_id: grok-build/src-plugins-registry
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/registry.rs
@@ -2039,8 +1837,7 @@ sources:
     tags: [plugins]
   grok-build/src-config-paths:
     witness:
-      witness_id: grok-build/src-config-paths
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/paths.rs
@@ -2050,8 +1847,7 @@ sources:
     tags: [discovery]
   grok-build/src-config-mdm:
     witness:
-      witness_id: grok-build/src-config-mdm
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/macos_managed.rs
@@ -2061,8 +1857,7 @@ sources:
     tags: [discovery]
   grok-build/src-config-global-hooks:
     witness:
-      witness_id: grok-build/src-config-global-hooks
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/global_hook_sources.rs
@@ -2072,8 +1867,7 @@ sources:
     tags: [discovery, permissions-sandbox]
   grok-build/src-skills-discovery:
     witness:
-      witness_id: grok-build/src-skills-discovery
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/skills/discovery.rs
@@ -2083,8 +1877,7 @@ sources:
     tags: [discovery]
   grok-build/src-agents-md-tracker:
     witness:
-      witness_id: grok-build/src-agents-md-tracker
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/types/agents_md_tracker.rs
@@ -2094,8 +1887,7 @@ sources:
     tags: [discovery]
   grok-build/src-sandbox-lib:
     witness:
-      witness_id: grok-build/src-sandbox-lib
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-sandbox/src/lib.rs
@@ -2105,8 +1897,7 @@ sources:
     tags: [permissions-sandbox]
   grok-build/src-sandbox-command:
     witness:
-      witness_id: grok-build/src-sandbox-command
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-sandbox/src/command/mod.rs
@@ -2116,8 +1907,7 @@ sources:
     tags: [permissions-sandbox]
   grok-build/src-compaction-context:
     witness:
-      witness_id: grok-build/src-compaction-context
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs
@@ -2127,8 +1917,7 @@ sources:
     tags: [observability]
   grok-build/src-session-search:
     witness:
-      witness_id: grok-build/src-session-search
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-session-search/src/lib.rs
@@ -2138,8 +1927,7 @@ sources:
     tags: [observability]
   grok-build/src-prompt-context:
     witness:
-      witness_id: grok-build/src-prompt-context
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/prompt/context.rs
@@ -2149,8 +1937,7 @@ sources:
     tags: [observability]
   grok-build/src-session-notification:
     witness:
-      witness_id: grok-build/src-session-notification
-      kind: git_span
+      kind: git_file
       repo: https://github.com/xai-org/grok-build
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-shell/src/extensions/notification.rs
@@ -2160,7 +1947,6 @@ sources:
     tags: [observability]
   shared/exp-tools-native-payloads:
     witness:
-      witness_id: shared/exp-tools-native-payloads
       kind: experiment
       experiment_id: native-tool-payloads
       title: Native tool names and argument keys PreToolUse clean-room probe
@@ -2169,7 +1955,6 @@ sources:
     tags: [tools, experiment]
   shared/exp-lifecycle-pre-tool-use:
     witness:
-      witness_id: shared/exp-lifecycle-pre-tool-use
       kind: experiment
       experiment_id: pre-tool-use-block-mutate
       title: Deterministic PreToolUse block and argument rewrite clean-room probe
@@ -2178,7 +1963,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-post-tool-use:
     witness:
-      witness_id: shared/exp-lifecycle-post-tool-use
       kind: experiment
       experiment_id: post-tool-use-visibility
       title: PostToolUse output visibility and read-modify-write clean-room canary
@@ -2187,7 +1971,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-hook-crash:
     witness:
-      witness_id: shared/exp-lifecycle-hook-crash
       kind: experiment
       experiment_id: hook-crash-fail-policy
       title: Hook crash fail-open vs. fail-closed policy clean-room probe
@@ -2196,7 +1979,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-session-start:
     witness:
-      witness_id: shared/exp-lifecycle-session-start
       kind: experiment
       experiment_id: session-start-injection
       title: SessionStart payload fields and context injection clean-room probe
@@ -2205,7 +1987,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-stop-veto:
     witness:
-      witness_id: shared/exp-lifecycle-stop-veto
       kind: experiment
       experiment_id: stop-veto-single-shot
       title: Single-shot Stop veto and continuation flag clean-room probe
@@ -2214,7 +1995,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-per-llm-call:
     witness:
-      witness_id: shared/exp-lifecycle-per-llm-call
       kind: experiment
       experiment_id: per-llm-call-boundary
       title: Per-LLM-call vs. per-turn prompt hook boundary clean-room probe
@@ -2223,7 +2003,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-lifecycle-slash-compaction:
     witness:
-      witness_id: shared/exp-lifecycle-slash-compaction
       kind: experiment
       experiment_id: slash-command-and-compaction
       title: Slash-command expansion and compaction hook clean-room probe
@@ -2232,7 +2011,6 @@ sources:
     tags: [lifecycle, experiment]
   shared/exp-perm-os-sandbox-boundaries:
     witness:
-      witness_id: shared/exp-perm-os-sandbox-boundaries
       kind: experiment
       experiment_id: os-sandbox-boundaries
       title: OS-level sandbox filesystem, symlink, and network containment clean-room probe
@@ -2241,7 +2019,6 @@ sources:
     tags: [permissions-sandbox, experiment]
   shared/exp-perm-file-deny-and-force-ask:
     witness:
-      witness_id: shared/exp-perm-file-deny-and-force-ask
       kind: experiment
       experiment_id: file-deny-and-force-ask
       title: File-deny bypass, execpolicy rule, and interactive force_ask clean-room probe
@@ -2250,7 +2027,6 @@ sources:
     tags: [permissions-sandbox, experiment]
   shared/exp-obs-cli-logs-and-statusline:
     witness:
-      witness_id: shared/exp-obs-cli-logs-and-statusline
       kind: experiment
       experiment_id: cli-logs-and-statusline
       title: Zero-LLM CLI diagnostic log and statusLine schema clean-room probe
@@ -2259,7 +2035,6 @@ sources:
     tags: [observability, experiment]
   shared/exp-obs-transcript-persistence:
     witness:
-      witness_id: shared/exp-obs-transcript-persistence
       kind: experiment
       experiment_id: transcript-persistence-and-omissions
       title: On-disk transcript persistence, truncation delta, symlink paths, and omission canary probe
@@ -2268,7 +2043,6 @@ sources:
     tags: [observability, experiment]
   shared/exp-obs-compaction-and-subagent:
     witness:
-      witness_id: shared/exp-obs-compaction-and-subagent
       kind: experiment
       experiment_id: compaction-and-subagent-linkage
       title: Compaction checkpoint markers, post-compaction skill retention, and subagent linkage probe

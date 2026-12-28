@@ -66,7 +66,7 @@
 (defn- sources-errors
   [docs sources]
   (let [doc-paths (keys docs)
-        allowed-kinds #{"git_span" "web_doc" "local_cli" "experiment"}]
+        allowed-kinds #{"git_file" "web_doc" "local_cli" "experiment"}]
     (mapcat
      (fn [[id entry]]
        (let [w (get entry "witness")
@@ -77,14 +77,14 @@
              exp-id (get w "experiment_id")]
          (concat
           (when-not (contains? allowed-kinds kind)
-            [(str "sources.yaml: " id " uses non-public witness kind " kind)])
-          (when (not= wid id)
-            [(str "sources.yaml: " id " witness_id " wid " differs from key")])
+            [(str "citena/sources.yaml: " id " uses non-public witness kind " kind)])
+          (when (and (some? wid) (not= wid id))
+            [(str "citena/sources.yaml: " id " witness_id " wid " differs from key")])
           (when (or priv? (not= vis "public"))
-            [(str "sources.yaml: " id " is not public")])
+            [(str "citena/sources.yaml: " id " is not public")])
           (when (and (= kind "experiment")
                      (not-any? #(string/ends-with? % (str "/" exp-id "/spec.yaml")) doc-paths))
-            [(str "sources.yaml: " id " references missing experiment spec " exp-id)]))))
+            [(str "citena/sources.yaml: " id " references missing experiment spec " exp-id)]))))
      (get sources "sources"))))
 
 (defn- unused-witness-errors
@@ -100,7 +100,7 @@
         used-from-watch (into #{} (map #(get % "source_id")) (get watch-doc "watch"))
         used (set/union used-from-docs used-from-watch)]
     (for [id (sort (set/difference source-ids used))]
-      (str "sources.yaml: " id " is never referenced"))))
+      (str "citena/sources.yaml: " id " is never referenced"))))
 
 (defn- harness-leaf-record
   [[path data]]
@@ -458,8 +458,8 @@
   `{\"repo/relative/path.yaml\" parsed-data}`). Returns a sorted, deduplicated
   vector of error strings (empty when valid)."
   [docs]
-  (let [sources (get docs "sources.yaml")
-        watch-doc (get docs "watch.yaml")
+  (let [sources (get docs "citena/sources.yaml")
+        watch-doc (get docs "citena/watch.yaml")
         index (get docs "canonical/index.yaml")
         traits (get docs "canonical/traits.yaml")
         tools (get docs "canonical/tools.yaml")
@@ -485,7 +485,7 @@
         (concat
          (privacy-errors docs)
          (sources-errors docs sources)
-         (mapcat #(ref-errors "watch.yaml" "source_id" (get % "source_id") source-ids)
+         (mapcat #(ref-errors "citena/watch.yaml" "source_id" (get % "source_id") source-ids)
                  (get watch-doc "watch"))
          (unused-witness-errors docs source-ids watch-doc)
          (mapcat #(common-harness-errors % source-ids placeholder-tokens) leaves)
