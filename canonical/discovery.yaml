@@ -1,0 +1,139 @@
+schema_version: 1
+
+scopes:
+  scope.org:
+    description: Enterprise or managed system policy installed by an administrator.
+  scope.personal:
+    description: User-level global configuration.
+  scope.project:
+    description: Repository or workspace configuration tracked in version control.
+  scope.project_local:
+    description: Untracked per-checkout override inside the project.
+  scope.plugin:
+    description: Content bundled inside an installed plugin.
+  scope.builtin:
+    description: Content shipped inside the harness binary or package.
+
+placeholders:
+  $HOME:
+    description: User home directory.
+  $XDG_CONFIG_HOME:
+    description: XDG configuration root (defaults to `$HOME/.config`).
+  $XDG_DATA_HOME:
+    description: XDG data root (defaults to `$HOME/.local/share`).
+  $XDG_STATE_HOME:
+    description: XDG state root (defaults to `$HOME/.local/state`).
+  $PROJECT_ROOT:
+    description: Repository or workspace root the session runs in.
+  $CWD:
+    description: Current working directory, possibly nested below `$PROJECT_ROOT`.
+  $MACOS_APP_SUPPORT:
+    description: macOS system-wide `/Library/Application Support`.
+  $LINUX_ETC:
+    description: Linux system configuration root `/etc`.
+  $PLUGIN_ROOT:
+    description: Root directory of an installed plugin.
+
+root_env_overrides:
+  CLAUDE_CONFIG_DIR:
+    harness: claude-code
+    replaces: $HOME/.claude
+    description: Relocates Claude Code's personal configuration root.
+  CODEX_HOME:
+    harness: codex
+    replaces: $HOME/.codex
+    description: Relocates Codex's personal configuration and state root.
+  OPENCODE_CONFIG_DIR:
+    harness: opencode
+    replaces: $XDG_CONFIG_HOME/opencode
+    description: Relocates the OpenCode configuration directory.
+
+artifact_classes:
+  artifact.skills:
+    description: Agent Skills directories containing `SKILL.md`.
+  artifact.rules:
+    description: Always-on or conditional instruction files such as `AGENTS.md` and rule directories.
+  artifact.settings:
+    description: Harness settings files.
+  artifact.hooks:
+    description: Lifecycle hook declarations.
+  artifact.mcp_servers:
+    description: MCP server declarations.
+  artifact.commands:
+    description: User-invocable slash commands or prompt templates.
+  artifact.subagents:
+    description: Named subagent or agent persona definitions.
+  artifact.plugins_registry:
+    description: Installed or enabled plugin registries.
+
+traversal_modes:
+  repo_root:
+    description: Read only at the repository root.
+  cwd_to_root:
+    description: Walk from the working directory up to the repository root (or filesystem root).
+  fixed:
+    description: Read from a fixed directory with no traversal.
+
+manifest_tiers:
+  direct_scan:
+    description: Discovered by scanning directories for conventional file names.
+  declared_manifest:
+    description: Enabled through an indirection registry such as `skills.json`, `rules.json`, or `plugins.json`.
+
+file_formats:
+  json:
+    description: Strict JSON.
+  jsonc:
+    description: JSON with comments and trailing commas.
+  toml:
+    description: TOML.
+  yaml:
+    description: YAML.
+  markdown:
+    description: Markdown, optionally with YAML frontmatter.
+
+rule_triggers:
+  always_on:
+    description: Loaded into every session.
+  model_decision:
+    description: Loaded when the model judges a description relevant.
+  glob_scoped:
+    description: Loaded when touched files match glob patterns.
+  manual:
+    description: Loaded only on explicit user reference.
+
+collision_modes:
+  shadow:
+    description: A higher-precedence scope hides lower-precedence entries with the same name.
+  merge_deep:
+    description: Maps merge recursively across scopes.
+  append_ordered:
+    description: Entries concatenate in scope order.
+  error:
+    description: Name collisions are rejected.
+
+reload_modes:
+  startup_only:
+    description: Read once at session start.
+  live_watch:
+    description: Reloaded automatically when files change.
+  on_command:
+    description: Reloaded by an explicit command or restart of a subsystem.
+  per_turn:
+    description: Re-read on every turn or on demand during a session.
+
+symlink_attributes:
+  follows_directory_symlinks:
+    description: Symlinked directories are traversed during discovery.
+  follows_file_symlinks:
+    description: Symlinked files are read during discovery.
+  tolerates_readonly_store_paths:
+    description: Read-only targets such as `/nix/store` paths load without write attempts failing discovery.
+  resolves_realpath_in_logs:
+    description: Transcripts and logs record resolved real paths instead of symlink paths.
+
+discovery_layers:
+  raw_harness:
+    description: Discovery performed by the harness binary itself.
+  external_wrapper:
+    description: Discovery or environment shaping added by a wrapper outside the harness, such as a Nix launcher.

@@ -1,0 +1,519 @@
+schema_version: 1
+harness: codex
+execution_model:
+  config_files:
+    - $CODEX_HOME/hooks.json
+    - $CODEX_HOME/config.toml
+    - $PROJECT_ROOT/.codex/hooks.json
+    - $PROJECT_ROOT/.codex/config.toml
+    - $LINUX_ETC/codex/hooks.json
+    - requirements.toml (managed `[hooks]`)
+    - $PLUGIN_ROOT/hooks/hooks.json
+  config_shapes: [grouped]
+  handler_types: [command, mcp_tool]
+  wire_protocol:
+    transport: stdin_stdout
+    input: One JSON event object on stdin with `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `model`, and event-specific fields.
+    output: Optional JSON on stdout with `continue`, `stopReason`, `systemMessage`, `decision`, and `hookSpecificOutput`; some events accept plain text as developer context.
+    block_signal: Exit code `2` with the reason on stderr, or `decision` / `permissionDecision` deny shapes.
+  fail_policy:
+    default: fail_open
+    notes: Errors, timeouts, malformed output, and unsupported fields mark the hook run failed and let the operation continue; reserved `PermissionRequest` fields (`updatedInput`, `updatedPermissions`, `interrupt`) fail closed.
+  matcher_model: regex
+  matcher_syntax: Regex over the event's matcher field (`tool_name` plus aliases `Edit`/`Write`/`Agent`, `source`, `trigger`, `agent_type`, or `reason`); `*`, empty, or omitted matches all.
+  timeout_defaults:
+    default_seconds: 600
+    configurable: true
+    notes: '`SessionEnd` and `Interrupt` default to 1 second with a 3-second cap; MCP tool hooks use the shorter of hook and server timeouts.'
+  hook_env_vars:
+    PLUGIN_ROOT: Installed plugin root (plugin hooks only).
+    PLUGIN_DATA: Writable plugin data directory (plugin hooks only).
+    CLAUDE_PLUGIN_ROOT: Compatibility alias of `PLUGIN_ROOT`.
+    CLAUDE_PLUGIN_DATA: Compatibility alias of `PLUGIN_DATA`.
+  multi_hook_semantics:
+    execution_order: Matching command hooks from all sources launch concurrently; `async` hooks run in the background (up to eight per session) and cannot block.
+    decision_precedence: For `PermissionRequest` any `deny` wins over `allow`; for `Stop` and `SubagentStop` any `continue false` wins over continuation decisions.
+    mutation_precedence: Undocumented for multiple `PreToolUse` hooks returning `updatedInput`.
+  stability: stable
+  feature_flag: hooks
+  verification_status: verified
+  citations:
+    - source_id: codex/docs-hooks
+      mode: cite
+      notes: Where Codex looks for hooks, Config shape, Matcher patterns, Common input/output fields, Run hooks in the background, Plugin-bundled hooks.
+    - source_id: codex/docs-config-advanced
+      mode: cite
+      notes: Hooks section; project-local hooks load only for trusted `.codex/` layers.
+  notes: Non-managed hooks run only after `/hooks` review records trust against the definition hash; `--dangerously-bypass-hook-trust` skips that check per invocation, and `[features] hooks = false` disables hooks.
+traits:
+  trait:stop_veto:
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Stop section; `decision block` creates a continuation prompt.
+  trait:compaction_guard:
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PreCompact, PostCompact, and SessionStart `source compact` sections.
+    notes: '`PreCompact` and `PostCompact` observe and can stop; context re-injection happens through `SessionStart` with matcher `compact`.'
+  trait:permission_intercept:
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PermissionRequest section.
+  trait:per_llm_call_transform:
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: '`PreModelRequest` output is diagnostic only and cannot change context or block.'
+  trait:governance_lifecycle:
+    verification_status: unsupported
+    notes: No hook fires on configuration changes or instruction loads; only `SubagentStart` exists.
+  trait:runtime_shaping:
+    verification_status: unsupported
+    notes: No hook rewrites shell environment or tool definitions; `shell_environment_policy` is static configuration.
+  trait:native_otel:
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: Observability and telemetry section (`[otel]` exporters and metrics).
+  trait:post_tool_read_modify_write:
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PostToolUse receives `tool_response`; `decision block` replaces the tool result with hook feedback, while `updatedMCPToolOutput` is unsupported.
+  trait:push_channels:
+    verification_status: unverified
+events:
+  session.start:
+    native_name: SessionStart
+    capabilities: [observe, inject_context]
+    matcher: '`source`: `startup`, `resume`, `clear`, `compact`, or `fork`.'
+    input_paths:
+      session_id: session_id
+      source: source
+      cwd: cwd
+      transcript_path: transcript_path
+    decision_encodings:
+      inject_context: Plain stdout text or `hookSpecificOutput.additionalContext`.
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: SessionStart section.
+  session.end:
+    native_name: SessionEnd
+    capabilities: [observe]
+    matcher: '`reason` (always `other` in 0.179.0).'
+    input_paths:
+      session_id: session_id
+      reason: reason
+      transcript_path: transcript_path
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: SessionEnd section; always synchronous, main thread only, no MCP tool handlers.
+  session.setup:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.config_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.cwd_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.directory_added:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.instructions_loaded:
+    native_name: null
+    verification_status: unsupported
+    emulation: Read `AGENTS.md` sources at `SessionStart`; discovery runs once per session.
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.worktree_created:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set; `--worktree` creates managed worktrees without a hook.
+  session.worktree_removed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.file_changed:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  session.shell_env:
+    native_name: null
+    verification_status: unsupported
+    emulation: Set static variables with `shell_environment_policy.set`.
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  prompt.before_submit:
+    native_name: UserPromptSubmit
+    capabilities: [observe, block, inject_context]
+    input_paths:
+      prompt: prompt
+      turn_id: turn_id
+    decision_encodings:
+      block: '`{"decision": "block", "reason": ...}` or exit `2` with reason on stderr.'
+      inject_context: Plain stdout text or `hookSpecificOutput.additionalContext`.
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: UserPromptSubmit section; matcher is ignored.
+    gaps:
+      - code: no_prompt_rewrite
+        severity: degraded
+        summary: The hook cannot rewrite the submitted prompt text.
+  prompt.before_command_expand:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  prompt.after_command_execute:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  model.before_call:
+    native_name: PreModelRequest
+    capabilities: [observe]
+    input_paths:
+      model: model
+      turn_id: turn_id
+      agent_id: agent_id
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PreModelRequest and PostModelRequest section; runs per attempt including retries.
+    gaps:
+      - code: diagnostic_only
+        severity: degraded
+        summary: Output cannot change model context or block the request.
+  model.after_call:
+    native_name: PostModelRequest
+    capabilities: [observe]
+    input_paths:
+      status: status
+      error: error
+      token_usage: token_usage
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PreModelRequest and PostModelRequest section.
+  model.before_switch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  model.after_switch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  model.system_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  model.messages_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  model.tool_definition_transform:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  tool.before_execute:
+    native_name: PreToolUse
+    capabilities: [observe, block, mutate_input, inject_context]
+    matcher: '`tool_name` regex; `apply_patch` also matches `Edit`/`Write`, `spawn_agent` also matches `Agent`, shell matches `Bash`.'
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_use_id: tool_use_id
+      command: tool_input.command
+    decision_encodings:
+      block: '`hookSpecificOutput.permissionDecision: "deny"`, legacy `{"decision": "block"}`, or exit `2` with reason on stderr.'
+      mutate_input: '`hookSpecificOutput.permissionDecision: "allow"` with `updatedInput` (string `command` for `Bash` and `apply_patch`).'
+      inject_context: '`hookSpecificOutput.additionalContext`.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PreToolUse section and Tool coverage table.
+    gaps:
+      - code: no_ask_decision
+        severity: degraded
+        summary: '`permissionDecision: "ask"` is parsed but unsupported; the hook run fails and the tool continues.'
+      - code: hosted_tools_unhooked
+        severity: degraded
+        summary: Hosted tools such as `web_search` and direct MCP App calls bypass tool hooks.
+  tool.after_execute:
+    native_name: PostToolUse
+    capabilities: [observe, mutate_output_blind, inject_context]
+    matcher: '`tool_name` regex with the same aliases as `PreToolUse`.'
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      tool_response: tool_response
+      tool_use_id: tool_use_id
+    decision_encodings:
+      mutate_output_blind: '`{"decision": "block", "reason": ...}`, exit `2`, or `continue: false` replaces the tool result with hook feedback.'
+      inject_context: '`hookSpecificOutput.additionalContext`.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PostToolUse section; `updatedMCPToolOutput` is parsed but unsupported.
+  tool.after_failure:
+    native_name: PostToolUse
+    capabilities: [observe, inject_context]
+    input_paths:
+      tool_response: tool_response
+    decision_encodings:
+      inject_context: '`hookSpecificOutput.additionalContext`.'
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PostToolUse also runs after `Bash` commands that exit non-zero.
+    notes: No dedicated failure event; failures arrive through `PostToolUse` and must be detected from `tool_response`.
+  tool.after_batch:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  tool.before_skill_shell:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  permission.before_ask:
+    native_name: PermissionRequest
+    capabilities: [observe, block, ask_user]
+    matcher: '`tool_name` regex (`Bash`, `apply_patch`/`Edit`/`Write`, MCP names).'
+    input_paths:
+      tool_name: tool_name
+      tool_input: tool_input
+      description: tool_input.description
+    decision_encodings:
+      block: '`hookSpecificOutput.decision.behavior: "deny"` with optional `message`.'
+      ask_user: Return no decision; the normal approval prompt continues.
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PermissionRequest section; `behavior allow` skips the prompt.
+  permission.denied:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  permission.elicitation_before:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  permission.elicitation_after:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  compaction.before:
+    native_name: PreCompact
+    capabilities: [observe, block]
+    matcher: '`trigger`: `manual` or `auto`.'
+    input_paths:
+      trigger: trigger
+      turn_id: turn_id
+    decision_encodings:
+      block: '`{"continue": false}` stops before compacting.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PreCompact section.
+  compaction.after:
+    native_name: PostCompact
+    capabilities: [observe]
+    matcher: '`trigger`: `manual` or `auto`.'
+    input_paths:
+      trigger: trigger
+      turn_id: turn_id
+    emulation: Re-inject context from a `SessionStart` hook matching `compact`, which runs before the next model request.
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: PostCompact section and SessionStart `source compact` behavior.
+  subagent.start:
+    native_name: SubagentStart
+    capabilities: [observe, inject_context]
+    matcher: '`agent_type`.'
+    input_paths:
+      agent_id: agent_id
+      agent_type: agent_type
+      turn_id: turn_id
+    decision_encodings:
+      inject_context: Plain stdout text or `hookSpecificOutput.additionalContext` for the subagent.
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: SubagentStart section; `continue false` does not stop the subagent.
+  subagent.stop:
+    native_name: SubagentStop
+    capabilities: [observe, veto_stop]
+    matcher: '`agent_type`.'
+    input_paths:
+      agent_id: agent_id
+      agent_type: agent_type
+      agent_transcript_path: agent_transcript_path
+      stop_hook_active: stop_hook_active
+      last_assistant_message: last_assistant_message
+    decision_encodings:
+      veto_stop: '`{"decision": "block", "reason": ...}` or exit `2` with reason on stderr.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: SubagentStop section.
+  subagent.teammate_idle:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  task.created:
+    native_name: null
+    verification_status: unsupported
+    emulation: Match `PreToolUse` on `update_plan` and inspect `tool_input.plan`.
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set; Tool coverage names `update_plan` as hookable.
+  task.completed:
+    native_name: null
+    verification_status: unsupported
+    emulation: Match `PostToolUse` on `update_plan` and diff step statuses.
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set; Tool coverage names `update_plan` as hookable.
+  turn.before_stop:
+    native_name: Stop
+    capabilities: [observe, veto_stop]
+    input_paths:
+      turn_id: turn_id
+      stop_hook_active: stop_hook_active
+      last_assistant_message: last_assistant_message
+    decision_encodings:
+      veto_stop: '`{"decision": "block", "reason": ...}` or exit `2`; the reason becomes a new continuation prompt.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Stop section; stdout must be JSON when exiting `0`.
+  turn.idle:
+    native_name: null
+    verification_status: unsupported
+    emulation: Configure `notify` for `agent-turn-complete` payloads.
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  turn.error:
+    native_name: null
+    verification_status: unsupported
+    emulation: '`PostModelRequest` reports per-attempt `status: failed` with `error`.'
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: The event table lists the complete hook set.
+  turn.interrupt:
+    native_name: Interrupt
+    capabilities: [observe]
+    input_paths:
+      turn_id: turn_id
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Interrupt section; main thread only, 1-3 second timeout.
+  turn.notification:
+    native_name: null
+    verification_status: unsupported
+    emulation: Use `notify` (external program) or `tui.notifications` (`agent-turn-complete`, `approval-requested`).
+    citations:
+      - source_id: codex/docs-config-advanced
+        mode: cite
+        notes: Notifications section.

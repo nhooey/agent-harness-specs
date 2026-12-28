@@ -1,0 +1,51 @@
+# Upstream watchlist for `citena verify --watch watch.yaml`.
+# Entries flag added or modified upstream files matching `patterns` once a checkout is supplied via `--source <source_id>=<path>`.
+watch:
+  - source_id: claude-code/changelog
+    patterns: [CHANGELOG.md]
+  - source_id: codex/src-tool-spec-plan
+    patterns: [codex-rs/core/src/tools/spec_plan.rs, codex-rs/core/src/tools/handlers/*_spec.rs]
+  - source_id: codex/src-shell-spec
+    patterns: [codex-rs/core/src/tools/handlers/shell_spec.rs]
+  - source_id: codex/src-apply-patch-spec
+    patterns: [codex-rs/core/src/tools/handlers/apply_patch_spec.rs, codex-rs/core/assets/tools/apply_patch.lark]
+  - source_id: codex/src-multi-agents-spec
+    patterns: [codex-rs/core/src/tools/handlers/multi_agents_spec.rs]
+  - source_id: codex/src-mcp-handler
+    patterns: [codex-rs/core/src/tools/handlers/mcp.rs]
+  - source_id: codex/src-rollout-recorder
+    patterns: [codex-rs/rollout/src/*.rs]
+  - source_id: codex/src-state-sqlite
+    patterns: [codex-rs/state/src/sqlite.rs]
+  - source_id: codex/src-history-lib
+    patterns: [codex-rs/history/src/lib.rs]
+  - source_id: opencode/src-plugin-readme
+    patterns: [packages/plugin/src/README.md]
+  - source_id: opencode/src-plugin-promise-session
+    patterns: [packages/plugin/src/promise/session.ts, packages/plugin/src/effect/session.ts]
+  - source_id: opencode/src-plugin-promise-tool
+    patterns: [packages/plugin/src/promise/tool.ts, packages/plugin/src/effect/tool.ts]
+  - source_id: opencode/src-plugin-promise-permission
+    patterns: [packages/plugin/src/promise/permission.ts, packages/plugin/src/effect/permission.ts]
+  - source_id: opencode/src-plugin-promise-shell
+    patterns: [packages/plugin/src/promise/shell.ts, packages/plugin/src/effect/shell.ts]
+  - source_id: opencode/src-plugin-promise-plugin
+    patterns: [packages/plugin/src/promise/plugin.ts, packages/plugin/src/effect/plugin.ts]
+  - source_id: opencode/src-core-plugin-hooks
+    patterns: [packages/core/src/plugin/hooks.ts]
+  - source_id: opencode/src-core-plugin-module
+    patterns: [packages/core/src/plugin/module.ts]
+  - source_id: opencode/src-core-event-logger
+    patterns: [packages/core/src/event-logger.ts]
+  - source_id: opencode/src-core-tool-mcp
+    patterns: [packages/core/src/tool/mcp.ts]
+  - source_id: opencode/src-core-tool-shell
+    patterns: [packages/core/src/tool/plugin/*.ts]
+  - source_id: opencode/src-core-config-discovery
+    patterns: [packages/core/src/config/discovery.ts]
+  - source_id: opencode/src-util-global
+    patterns: [packages/util/src/global.ts]
+  - source_id: opencode/src-core-session-sql
+    patterns: [packages/core/src/session/sql.ts, packages/core/src/database/schema.gen.ts]
+  - source_id: opencode/src-schema-session-event
+    patterns: [packages/schema/src/session-event.ts, packages/schema/src/session-status-event.ts, packages/schema/src/event-manifest.ts]

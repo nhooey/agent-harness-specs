@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - canonical-enforcement-and-sandboxing

@@ -1,11 +1,13 @@
 ---
-state: approved
+state: implemented
 observed-commit: fd64a19
 needs:
   - nix-devshell-and-checks
 touches:
-  - schemas/common.schema.json
-  - schemas/harness/meta.schema.json
+  - schemas/common.clj
+  - schemas/canonical.clj
+  - schemas/harness.clj
+  - schemas/core.clj
   - harnesses/claude-code/meta.yaml
   - harnesses/antigravity-cli/meta.yaml
   - harnesses/opencode/meta.yaml
@@ -21,7 +23,7 @@ No `schemas/` or `harnesses/` files exist.
 
 ## Desired state
 
-- `schemas/common.schema.json` provides offline JSON Schema 2020-12 `$defs` (with no remote `$id`) covering:
+- `schemas/common.clj` and `schemas/core.clj` provide authoritative Malli primitives (exported offline to `common.schema.json` with `#/$defs/` and zero remote `$id`) covering:
   - `schema_version` (`const: 1`)
   - `harness_id` (`^[a-z0-9]+(-[a-z0-9]+)*$`)
   - `canonical_id` (dot-delimited lowercase hierarchy `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`)
@@ -32,12 +34,11 @@ No `schemas/` or `harnesses/` files exist.
   - `nav_link` (`label`, `url`, `kind`: `homepage`, `official_docs`, `source_code`, `changelog`, `upstream_oracle` — lightweight human navigation pointers for `meta.yaml`, distinct from repo-root `sources.yaml` `citena` witnesses)
   - `gap` (`code`, `severity`: `blocking`, `degraded`, `informational`, `summary`, optional `workaround`)
   - `verification_override` (optional per-domain `verified_local_version`, `verified_docs_version`, `verified_at`, and `source_ids` referencing repo-root `sources.yaml`)
-- `schemas/harness/meta.schema.json` enforces strict `additionalProperties: false` for per-harness metadata files, recording both `verified_local_version` (installed CLI binary version) and `verified_docs_version` (upstream documentation/release version) alongside `verified_at`.
+- `:ahs/HarnessMeta` in `schemas/harness.clj` (exported to `harness/meta.schema.json`) enforces `{:closed true}` for per-harness metadata files, recording both `verified_local_version` (installed CLI binary version) and `verified_docs_version` (upstream documentation/release version) alongside `verified_at`.
 - `harnesses/claude-code/meta.yaml`, `harnesses/antigravity-cli/meta.yaml`, `harnesses/opencode/meta.yaml`, and `harnesses/codex/meta.yaml` record each harness's identity, CLI binary, upstream repository/docs/changelog navigation links, `verified_local_version`, `verified_docs_version`, `verified_at`, and execution architecture summary.
 
 ## Transition
 
-- Create `schemas/common.schema.json` with shared JSON Schema 2020-12 `$defs` (including `trait_id`, `stability`/`deprecated_in`/`feature_flag`, `pattern`-backed ISO-8601/URI types, and `verification_override.source_ids`) and zero remote `$id` fields.
-- Create `schemas/harness/meta.schema.json` referencing `../common.schema.json` and requiring `verified_local_version`, `verified_docs_version`, and `verified_at`.
+- Create `schemas/common.clj`, `schemas/canonical.clj`, `schemas/harness.clj`, and `schemas/core.clj` defining shared Malli primitives, closed record schemas, claim invariants, and offline Draft 2020-12 JSON Schema export with zero remote `$id` fields.
 - Inspect local `claude`, `agy`, `opencode`, and `codex` versions and upstream documentation, then populate `harnesses/{claude-code,antigravity-cli,opencode,codex}/meta.yaml`.
-- Validate all four `meta.yaml` files offline with `check-jsonschema` from both repository root and subdirectories (confirming relative `$ref: "../common.schema.json"` resolution works from every working directory) and confirm `yamllint` passes.
+- Validate all four `meta.yaml` files offline via `bb -m registry.validate` and confirm `yamllint` and `check-jsonschema --check-metaschema` pass on all exported schemas.

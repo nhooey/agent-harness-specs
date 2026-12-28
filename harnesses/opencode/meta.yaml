@@ -1,0 +1,32 @@
+schema_version: 1
+harness: opencode
+display_name: OpenCode
+vendor: Anomaly
+binary: opencode
+verified_local_version: 2.5.1
+verified_docs_version: 2.6.4
+verified_at: 2026-12-19
+version_source_ids:
+  - opencode/cli-version
+  - opencode/release-latest
+architecture:
+  runtime: TypeScript on Bun
+  config_formats: [json, jsonc, markdown]
+  extension_model: In-process JS/TS plugins (`@opencode/plugin` Promise and Effect APIs), MCP servers, skills, agents, and commands.
+  summary: Plugins mutate hook `output` objects in place or throw to block; event-bus subscribers observe asynchronously.
+nav_links:
+  - label: OpenCode
+    url: https://opencode.ai
+    kind: homepage
+  - label: OpenCode documentation
+    url: https://opencode.ai/docs/
+    kind: official_docs
+  - label: anomalyco/opencode
+    url: https://github.com/anomalyco/opencode
+    kind: source_code
+  - label: OpenCode releases
+    url: https://github.com/anomalyco/opencode/releases
+    kind: changelog
+  - label: speakeasy-api/agenthooks
+    url: https://github.com/speakeasy-api/agenthooks
+    kind: upstream_oracle

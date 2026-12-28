@@ -1,0 +1,245 @@
+schema_version: 1
+harness: codex
+approval_modes:
+  on-request:
+    description: Commands run inside the sandbox without prompting; the agent asks before crossing the sandbox boundary.
+    verification_status: verified
+    stability: stable
+    citations:
+      - source_id: codex/docs-sandboxing
+        mode: cite
+        notes: Configure defaults; common approval policies.
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--ask-for-approval` lists `on-request` and `never`.'
+  never:
+    description: Never prompts; execution failures return directly to the model.
+    verification_status: verified
+    stability: stable
+    citations:
+      - source_id: codex/cli-help
+        mode: cite
+  granular:
+    description: '`approval_policy = { granular = { ... } }` keeps sandbox, rules, MCP elicitation, `request_permissions`, and skill-script prompts interactive per category and auto-rejects the rest.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Run without approval prompts; granular policy.
+  untrusted:
+    description: Retired policy that prompted for every command outside execpolicy allow rules; it can prevent startup. `projects.<path>.trust_level = "untrusted"` preserves the behavior.
+    verification_status: verified
+    stability: removed
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Migrate from the retired `untrusted` approval policy.
+  on-failure:
+    description: Legacy policy superseded by `on-request`.
+    verification_status: verified
+    stability: deprecated
+    citations:
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`approval_policy` entry.'
+  auto_review:
+    description: '`approvals_reviewer = "auto_review"` routes eligible approval requests to a reviewer agent instead of the user; `--approve-for-me` selects it per invocation.'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Automatic approval reviews.
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--approve-for-me`.'
+  dangerously-bypass-approvals-and-sandbox:
+    description: '`--dangerously-bypass-approvals-and-sandbox` (alias `--yolo`) disables both approvals and the sandbox.'
+    verification_status: verified
+    citations:
+      - source_id: codex/cli-help
+        mode: cite
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Common sandbox and approval combinations.
+rules:
+  perm.tool_allow:
+    native_syntax: 'prefix_rule(pattern = ["gh", "pr", "view"], decision = "allow")'
+    config_paths:
+      - $CODEX_HOME/rules/default.rules
+      - $PROJECT_ROOT/.codex/rules/<name>.rules
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: Create a rules file; `allow` runs matching commands outside the sandbox without prompting.
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`mcp_servers.<id>.tools.<tool>.approval_mode` and `apps.<id>.tools.<tool>.approval_mode`.'
+    notes: Starlark `.rules` cover shell commands only; MCP and app tools use per-tool `approval_mode`. The TUI writes accepted prefixes to `$CODEX_HOME/rules/default.rules`.
+  perm.tool_deny:
+    native_syntax: 'prefix_rule(pattern = ["rm", "-rf"], decision = "forbidden", justification = "...")'
+    config_paths:
+      - $CODEX_HOME/rules/default.rules
+      - $PROJECT_ROOT/.codex/rules/<name>.rules
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: Understand rule fields; `forbidden` blocks without prompting and the most restrictive match wins.
+  perm.tool_ask:
+    native_syntax: 'prefix_rule(pattern = ["gh", "pr", "view"], decision = "prompt")'
+    config_paths:
+      - $CODEX_HOME/rules/default.rules
+      - $PROJECT_ROOT/.codex/rules/<name>.rules
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: '`prompt` asks before each matching invocation.'
+  perm.fs_deny_read:
+    native_syntax: '[permissions.<name>.filesystem.":workspace_roots"] "**/*.env" = "deny"'
+    config_paths: [$CODEX_HOME/config.toml, $PROJECT_ROOT/.codex/config.toml]
+    determinism: deterministic
+    verification_status: verified
+    stability: experimental
+    citations:
+      - source_id: codex/docs-permissions
+        mode: cite
+        notes: Deny reads with exact paths or globs; profiles are beta and enforced by the OS sandbox.
+    notes: On Linux, WSL, and Windows, deny-read globs snapshot at process start, so files created later stay readable to that process.
+  perm.fs_deny_write:
+    native_syntax: '[permissions.<name>.filesystem] "<path>" = "read"'
+    config_paths: [$CODEX_HOME/config.toml, $PROJECT_ROOT/.codex/config.toml]
+    determinism: deterministic
+    verification_status: verified
+    stability: experimental
+    citations:
+      - source_id: codex/docs-permissions
+        mode: cite
+        notes: Filesystem permissions; `read` forbids create, modify, rename, and delete.
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Protected paths in writable roots (`.git`, `.agents`, `.codex`, `.aws` stay read-only).
+  perm.shell_command_pattern:
+    native_syntax: 'prefix_rule(pattern = ["gh", "pr", ["view", "list"]], match = [...], not_match = [...])'
+    config_paths: [$CODEX_HOME/rules/default.rules, $PROJECT_ROOT/.codex/rules/<name>.rules]
+    determinism: bypassable
+    bypass_surfaces: [compound_shell_command]
+    verification_status: verified
+    stability: experimental
+    citations:
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: Argv prefix matching with per-position unions; `codex execpolicy check` tests rules.
+  perm.bypass_cache:
+    verification_status: unverified
+    notes: '`decision = "prompt"` prompts on each invocation, but its interaction with session-scoped approvals is undocumented.'
+sandbox:
+  sandbox.os_exec:
+    mechanism: macOS Seatbelt (`sandbox-exec` profiles); Linux and WSL2 bubblewrap plus seccomp (legacy Landlock deprecated); Windows MXC with `elevated`/`unelevated` fallbacks.
+    modes: [read-only, workspace-write, danger-full-access]
+    platforms: [macos, linux, windows]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: OS-level sandbox section.
+      - source_id: codex/docs-permissions
+        mode: cite
+        notes: How enforcement works; `features.use_legacy_landlock` is rejected for filesystem-restricted policies.
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--sandbox` values.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`use_legacy_landlock` is `deprecated`; `use_linux_sandbox_bwrap` is `removed`.'
+      - source_id: codex/cli-sandbox-help
+        mode: cite
+        notes: '`codex sandbox` runs commands under Seatbelt with `--permission-profile` and macOS `--log-denials`.'
+    notes: Permission profiles (`:read-only`, `:workspace`, `:danger-full-access`, custom `[permissions.<name>]`) replace `sandbox_mode` when `default_permissions` is set; `codex sandbox` runs ad hoc commands under the same policy.
+  sandbox.fs_isolation:
+    mechanism: Writable roots limited to the workspace, `/tmp`, `--add-dir`, and `sandbox_workspace_write.writable_roots`, with recursive read-only protection for `.git`, `.agents`, `.codex`, and `.aws`.
+    modes: [read-only, workspace-write]
+    platforms: [macos, linux, windows]
+    determinism: deterministic
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Defaults and recommendations; Protected paths in writable roots.
+      - source_id: codex/docs-permissions
+        mode: cite
+        notes: Filesystem permissions.
+      - source_id: codex/docs-sandboxing
+        mode: cite
+        notes: Configure defaults; `sandbox_workspace_write.writable_roots`.
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--add-dir`.'
+  sandbox.network_isolation:
+    mechanism: Command network is off by default in `workspace-write`; `features.network_proxy` routes enabled network through a local proxy enforcing domain allow and deny rules plus a private-address guard.
+    modes: [read-only, workspace-write]
+    platforms: [macos, linux, windows]
+    determinism: deterministic
+    verification_status: verified
+    feature_flag: network_proxy
+    citations:
+      - source_id: codex/docs-agent-approvals-security
+        mode: cite
+        notes: Network access and Network isolation sections.
+      - source_id: codex/docs-permissions
+        mode: cite
+        notes: Network permissions; domain rules apply only while the proxy runs.
+    notes: The proxy does not cover hosted `web_search`, apps, MCP servers, browser tools, or Codex service traffic.
+  sandbox.per_call_escape_hatch:
+    mechanism: '`exec_command` accepts `sandbox_permissions: "require_escalated"` with `justification` and optional `prefix_rule`, which runs unsandboxed after approval.'
+    platforms: [macos, linux, windows]
+    determinism: bypassable
+    verification_status: verified
+    citations:
+      - source_id: codex/src-shell-spec
+        mode: cite
+        notes: '`create_approval_parameters`.'
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: Smart approvals may propose a `prefix_rule` during escalation requests.
+bypass_surfaces:
+  compound_shell_command:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-rules
+        mode: cite
+        notes: Shell wrappers and compound commands; plain `&&`/`||`/`;`/`|` chains split, while redirection, substitution, variables, globs, and control flow evaluate as one `bash -lc` invocation.
+  symlink_traversal:
+    applies: null
+    verification_status: unverified
+    notes: '`allow_symlinked_codex_home` opts macOS writable roots under `$CODEX_HOME` into following symlinks; general sandbox symlink behavior is undocumented.'
+  subagent_inheritance:
+    applies: false
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-subagents
+        mode: cite
+        notes: Subagents inherit the parent turn's sandbox and approval settings; custom agent files cannot replace them.
+  hook_trust_bypass:
+    applies: true
+    verification_status: verified
+    citations:
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--dangerously-bypass-hook-trust`.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Review and trust hooks; Turn hooks off (`[features] hooks = false`).
+      - source_id: codex/cli-exec-help
+        mode: cite
+        notes: '`--dangerously-bypass-hook-trust` and `--ignore-rules`.'
+    notes: '`--ignore-rules` on `codex exec` also skips user and project `.rules` files.'

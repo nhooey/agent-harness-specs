@@ -1,0 +1,274 @@
+schema_version: 1
+harness: claude-code
+mcp_naming:
+  pattern: mcp__<server>__<tool>
+  verification_status: verified
+  citations:
+    - source_id: claude-code/docs-hooks
+      mode: cite
+      notes: Match MCP tools section; plugin-bundled servers use `mcp__plugin_<plugin-name>_<server-name>__<tool>`.
+  notes: Plugin-bundled servers insert a scoped `plugin_<plugin-name>_<server-name>` segment; mod-registered tools appear as `mcp__<plugin>__<name>`.
+tools:
+  tool.shell:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Bash and PowerShell sections.
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Bash tool behavior and PowerShell tool sections.
+    mappings:
+      - native_name: Bash
+        argument_paths:
+          command: command
+          timeout: timeout
+        notes: '`timeout` is in milliseconds; `run_in_background` and `description` are extra keys.'
+      - native_name: PowerShell
+        argument_paths:
+          command: command
+          timeout: timeout
+        notes: Opt-in on most platforms; primary shell on Windows without Git Bash.
+    notes: No working-directory argument; the shell keeps its directory between commands.
+  tool.file_read:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Read section.
+    mappings:
+      - native_name: Read
+        argument_paths:
+          path: file_path
+          start_line: offset
+        notes: '`limit` is a line count, not an end line; `file_path` arrives absolute.'
+  tool.file_write:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Write section.
+    mappings:
+      - native_name: Write
+        argument_paths:
+          path: file_path
+          content: content
+  tool.file_edit:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Edit section.
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Built-in tools table lists `NotebookEdit`.
+    mappings:
+      - native_name: Edit
+        argument_paths:
+          path: file_path
+          old_text: old_string
+          new_text: new_string
+        notes: '`replace_all` toggles replacing every occurrence.'
+      - native_name: NotebookEdit
+        notes: Jupyter cell edits; argument keys not documented in the hooks reference.
+  tool.file_search:
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Glob section.
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Glob tool behavior section.
+    mappings:
+      - native_name: Glob
+        argument_paths:
+          pattern: pattern
+          root: path
+      - native_name: Bash
+        argument_paths:
+          pattern: command
+        synthetic_predicate:
+          argument: command
+          match: find *
+        notes: Embedded `bfs` behind `find`; reaches hooks and permission rules as a `Bash` call.
+    notes: On macOS, Linux, and WSL, `Glob` is absent from the default tool set and file search runs through `find` in Bash unless `--tools`, `--allowedTools`, or a subagent tool list restores it.
+  tool.content_search:
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Grep section.
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Glob tool behavior and Grep tool behavior sections.
+    mappings:
+      - native_name: Grep
+        argument_paths:
+          pattern: pattern
+          root: path
+          glob: glob
+        notes: ripgrep syntax; `output_mode`, `-i`, and `multiline` are extra keys.
+      - native_name: Bash
+        argument_paths:
+          pattern: command
+        synthetic_predicate:
+          argument: command
+          match: grep *
+        notes: Embedded `ugrep` behind `grep`; reaches hooks and permission rules as a `Bash` call.
+    notes: On macOS, Linux, and WSL, `Grep` is absent by default under the same conditions as `Glob`.
+  tool.web_fetch:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, WebFetch section.
+    mappings:
+      - native_name: WebFetch
+        argument_paths:
+          url: url
+        notes: '`prompt` runs over the fetched content; `offset` pages long documents.'
+  tool.web_search:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, WebSearch section.
+    mappings:
+      - native_name: WebSearch
+        argument_paths:
+          query: query
+        notes: '`allowed_domains`, `blocked_domains`, and `mode` are optional extra keys.'
+  tool.mcp:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Match MCP tools section and PreToolUse input `mcp_server` object.
+    mappings:
+      - native_name: mcp__<server>__<tool>
+        argument_paths:
+          server: mcp_server.name
+          pattern_template: mcp__<server>__<tool>
+        notes: Hook input carries `mcp_server.name` and `mcp_server.source`; arguments sit in `tool_input` as declared by the server.
+      - native_name: mcp__plugin_<plugin-name>_<server-name>__<tool>
+        argument_paths:
+          pattern_template: mcp__plugin_<plugin-name>_<server-name>__<tool>
+        notes: Plugin-bundled servers.
+  tool.skill:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Built-in tools table, `Skill` row; skills run through the `Skill` tool.
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: UserPromptExpansion section; typed `/skill` invocations bypass the `Skill` tool.
+    mappings:
+      - native_name: Skill
+        notes: Argument keys are not documented.
+    notes: User-typed `/skill-name` expands without a `Skill` tool call; observe it through `UserPromptExpansion`.
+  tool.subagent:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, Agent section.
+    mappings:
+      - native_name: Agent
+        argument_paths:
+          role: description
+          agent_type: subagent_type
+          prompt: prompt
+        notes: '`model` overrides the subagent model alias; a `name` launches an agent-team teammate.'
+  tool.user_prompt:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: PreToolUse input, AskUserQuestion section.
+    mappings:
+      - native_name: AskUserQuestion
+        argument_paths:
+          question: questions[].question
+          options: questions[].options
+        notes: One to four questions; hooks answer programmatically through `updatedInput.answers`.
+  tool.todo:
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Built-in tools table and Task tool availability section.
+      - source_id: claude-code/docs-sdk-todo-tracking
+        mode: cite
+        notes: Monitor todo changes section; `TaskCreate` input `subject`, `TaskUpdate` input `taskId` and `status`.
+    mappings:
+      - native_name: TaskCreate
+        argument_paths:
+          todos: subject
+        notes: One task per call; `activeForm` labels in-progress items.
+      - native_name: TaskUpdate
+        argument_paths:
+          todos: status
+      - native_name: TodoWrite
+        notes: Replaces the Task tools when `CLAUDE_CODE_ENABLE_TASKS=0`; argument keys not documented.
+    notes: Task tools ship by default only on older models; `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` or naming them in `--tools`/`--allowedTools` enables them elsewhere.
+native_only_tools:
+  Monitor:
+    description: Runs a background command or WebSocket watch and feeds each output line back to Claude.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+        notes: Monitor tool section.
+  ExitPlanMode:
+    description: Presents a plan for approval and leaves plan mode.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  EnterWorktree:
+    description: Creates or switches into a git worktree for isolated work.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  LSP:
+    description: Language-server code intelligence such as definitions, references, and diagnostics.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  ToolSearch:
+    description: Searches for and loads deferred tools when MCP tool search is enabled.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  CronCreate:
+    description: Schedules a recurring or one-shot prompt inside the current session.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  Workflow:
+    description: Runs a dynamic workflow script that orchestrates many background subagents.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  SubagentHandback:
+    description: Delivers a subagent's final report in auto mode.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+  EndConversation:
+    description: Ends the session; skips `PreToolUse` and `PostToolUse` hooks and cannot be denied while other tools remain.
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-tools-reference
+        mode: cite
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Hook lifecycle section.

@@ -1,0 +1,256 @@
+schema_version: 1
+harness: codex
+mcp_naming:
+  pattern: mcp__<server>__<tool>
+  verification_status: verified
+  citations:
+    - source_id: codex/src-mcp-handler
+      mode: cite
+      notes: MCP tools register under the `mcp__<server>` namespace and join to `mcp__<server>__<tool>` for hooks.
+    - source_id: codex/docs-hooks
+      mode: cite
+      notes: Matcher patterns and tool coverage sections use names such as `mcp__filesystem__read_file`.
+  notes: The under-development `non_prefixed_mcp_tool_names` feature would drop the prefix.
+tools:
+  tool.shell:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-shell-spec
+        mode: cite
+        notes: '`create_exec_command_tool` and `create_write_stdin_tool`.'
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: '`add_shell_tools` gates on `Feature::ShellTool` and `Feature::UnifiedExec`.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Tool coverage table; shell and `exec_command` match as `Bash` with `tool_input.command`.
+    mappings:
+      - native_name: exec_command
+        argument_paths:
+          command: cmd
+          cwd: workdir
+        stability: stable
+        feature_flag: shell_tool
+        notes: '`yield_time_ms` bounds the wait before yielding a session ID, not the process lifetime; hooks report the tool as `Bash`.'
+      - native_name: write_stdin
+        stability: stable
+        feature_flag: unified_exec
+        notes: Writes to or polls a running `exec_command` session by `session_id`; does not re-run `PreToolUse`.
+  tool.file_read:
+    verification_status: partial
+    citations:
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: The tool plan registers no dedicated text-file read tool.
+      - source_id: codex/src-view-image-spec
+        mode: cite
+        notes: '`view_image` takes a required `path`.'
+    mappings:
+      - native_name: exec_command
+        argument_paths:
+          path: cmd
+        notes: Text reads run as shell commands (`cat`, `sed -n`) inside `cmd`.
+      - native_name: view_image
+        argument_paths:
+          path: path
+        stability: stable
+        feature_flag: view_image
+        notes: Reads local image files only.
+  tool.file_write:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-apply-patch-spec
+        mode: cite
+        notes: '`apply_patch` is a freeform Lark-grammar tool covering add, update, and delete hunks.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: '`apply_patch` matches as `apply_patch`, `Edit`, or `Write` and exposes the patch as `tool_input.command`.'
+    mappings:
+      - native_name: apply_patch
+        argument_paths:
+          patch: command
+        notes: The model sends a raw patch body (`*** Add File:` hunks); hook payloads surface it as `tool_input.command`.
+  tool.file_edit:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-apply-patch-spec
+        mode: cite
+        notes: '`apply_patch` is a freeform Lark-grammar tool covering add, update, and delete hunks.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: '`apply_patch` matches as `apply_patch`, `Edit`, or `Write` and exposes the patch as `tool_input.command`.'
+    mappings:
+      - native_name: apply_patch
+        argument_paths:
+          patch: command
+        notes: Edits use `*** Update File:` hunks; there is no `old_text`/`new_text` edit tool.
+  tool.file_search:
+    verification_status: partial
+    citations:
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: The tool plan registers no dedicated glob or file-search tool.
+    mappings:
+      - native_name: exec_command
+        argument_paths:
+          pattern: cmd
+        notes: File discovery runs as shell commands (`rg --files`, `find`) inside `cmd`.
+  tool.content_search:
+    verification_status: partial
+    citations:
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: The tool plan registers no dedicated grep tool.
+    mappings:
+      - native_name: exec_command
+        argument_paths:
+          pattern: cmd
+        notes: Content search runs as shell commands (`rg`, `grep`) inside `cmd`.
+  tool.web_fetch:
+    verification_status: unverified
+    mappings: []
+    notes: No dedicated fetch tool appears in the tool plan; live `web_search` page access and shell `curl` were not confirmed as fetch equivalents.
+  tool.web_search:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-hosted-spec
+        mode: cite
+        notes: '`create_web_search_tool` maps `cached`, `indexed`, and `live` modes onto the hosted `web_search` spec.'
+      - source_id: codex/cli-help
+        mode: cite
+        notes: '`--search` enables the native Responses `web_search` tool.'
+      - source_id: codex/docs-config-basic
+        mode: cite
+        notes: Web search mode section; `cached` is the default.
+    mappings:
+      - native_name: web_search
+        stability: stable
+        notes: Hosted Responses tool; the query is model-internal and hooks never see it. Configure with top-level `web_search`.
+  tool.mcp:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-mcp-handler
+        mode: cite
+        notes: '`LEGACY_MCP_TOOL_NAME_PREFIX` and `MCP_TOOL_NAME_DELIMITER`.'
+      - source_id: codex/src-mcp-resource-spec
+        mode: cite
+        notes: '`list_mcp_resources`, `list_mcp_resource_templates`, and `read_mcp_resource` in the `mcp_utils` namespace.'
+    mappings:
+      - native_name: mcp__<server>__<tool>
+        argument_paths:
+          pattern_template: mcp__<server>__<tool>
+        notes: Arguments are the MCP tool's own input schema.
+      - native_name: read_mcp_resource
+        argument_paths:
+          server: server
+        notes: Also takes `uri`; `list_mcp_resources` and `list_mcp_resource_templates` take `server` and `cursor`.
+  tool.skill:
+    verification_status: partial
+    citations:
+      - source_id: codex/docs-build-skills
+        mode: cite
+        notes: Progressive disclosure; Codex reads the full `SKILL.md` after selecting a skill, and `$name` mentions invoke one explicitly.
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: No dedicated skill tool is registered.
+    mappings:
+      - native_name: exec_command
+        argument_paths:
+          skill_path: cmd
+        synthetic_predicate:
+          argument: cmd
+          match: '*SKILL.md*'
+    notes: Implicit loads surface as shell reads of `SKILL.md`; explicit `$skill` mentions inject the body without a tool call.
+  tool.subagent:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-multi-agents-spec
+        mode: cite
+        notes: '`create_spawn_agent_tool_v1`, `create_spawn_agent_tool_v2`, `create_send_input_tool_v1`, and `create_send_message_tool`.'
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`features.multi_agent` lists `spawn_agent`, `send_input`, `resume_agent`, `wait_agent`, and `close_agent`.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`multi_agent` is `deprecated` (on); `multi_agent_v2` is `stable` (off).'
+    mappings:
+      - native_name: spawn_agent
+        argument_paths:
+          agent_type: agent_type
+          prompt: message
+        stability: deprecated
+        feature_flag: multi_agent
+        notes: V1 lives in the `multi_agent_v1` namespace with `fork_context`, `model`, and `reasoning_effort`; hooks also match it as `Agent`.
+      - native_name: spawn_agent
+        argument_paths:
+          role: task_name
+          agent_type: agent_type
+          prompt: message
+        stability: stable
+        feature_flag: multi_agent_v2
+        notes: V2 requires `task_name` and `message` and adds `fork_turns`.
+      - native_name: send_input
+        argument_paths:
+          prompt: message
+        stability: deprecated
+        feature_flag: multi_agent
+        notes: Also takes `target` and `interrupt`; companions are `wait_agent`, `resume_agent`, and `close_agent`.
+      - native_name: send_message
+        argument_paths:
+          prompt: message
+        stability: stable
+        feature_flag: multi_agent_v2
+        notes: Also takes `target`; companions are `followup_task`, `wait_agent`, `list_agents`, `interrupt_agent`, and `stop_agent`.
+  tool.user_prompt:
+    verification_status: partial
+    citations:
+      - source_id: codex/src-request-user-input-spec
+        mode: cite
+        notes: '`REQUEST_USER_INPUT_TOOL_NAME` with `questions[]` of `id`, `header`, `question`, and `options[]`.'
+      - source_id: codex/src-tool-spec-plan
+        mode: cite
+        notes: Registered only when `experimental_request_user_input_enabled` is set.
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`default_mode_request_user_input` is `under development`.'
+    mappings:
+      - native_name: request_user_input
+        argument_paths:
+          question: questions[].question
+          options: questions[].options
+        stability: experimental
+    notes: Availability depends on collaboration mode and an experimental config gate.
+  tool.todo:
+    verification_status: verified
+    citations:
+      - source_id: codex/src-plan-spec
+        mode: cite
+        notes: '`create_update_plan_tool` with `plan[]` of `step` and `status`.'
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Tool coverage table names `update_plan` as a hookable local function tool.
+    mappings:
+      - native_name: update_plan
+        argument_paths:
+          todos: plan
+        stability: stable
+        notes: Each item has `step` and `status` (`pending`, `in_progress`, `completed`); optional `explanation`.
+native_only_tools:
+  view_image:
+    description: Attaches a local image file (`path`, optional `detail`) to the model context.
+    verification_status: verified
+    citations:
+      - source_id: codex/src-view-image-spec
+        mode: cite
+  request_permissions:
+    description: Requests additional sandbox filesystem or network permissions with a `reason`.
+    verification_status: verified
+    stability: experimental
+    feature_flag: request_permissions_tool
+    citations:
+      - source_id: codex/src-shell-spec
+        mode: cite
+        notes: '`create_request_permissions_tool`.'
+      - source_id: codex/cli-features-list
+        mode: cite
+        notes: '`request_permissions_tool` is `under development`.'

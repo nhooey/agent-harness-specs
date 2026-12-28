@@ -1,0 +1,173 @@
+schema_version: 1
+harness: claude-code
+surfaces:
+  plugin.hooks:
+    paths: [hooks/hooks.json]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section and How each key combines with its default location; a manifest `hooks` key merges into the default file.
+      - source_id: claude-code/docs-hooks
+        mode: cite
+        notes: Reference scripts by path section, Plugin scripts tab.
+  plugin.skills:
+    paths: [skills/<name>/SKILL.md]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section; a manifest `skills` key adds directories.
+    notes: Plugin skills load namespaced as `/plugin-name:skill-name`; a plugin with only a root `SKILL.md` loads as one skill.
+  plugin.commands:
+    paths: [commands/]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section; a manifest `commands` key replaces the default folder.
+    notes: Mods also register immediate `/commands` that run code without a Claude turn.
+  plugin.mcp_servers:
+    paths: [.mcp.json, .claude-plugin/plugin.json]
+    native_name: mcpServers
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mcp
+        mode: cite
+        notes: Plugin-provided MCP servers section.
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section.
+    notes: Servers start when the plugin is enabled and expose tools as `mcp__plugin_<plugin-name>_<server-name>__<tool>`.
+  plugin.custom_tools:
+    paths: [hooks/hooks.json]
+    native_name: $.tool.register
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-api
+        mode: cite
+        notes: Add a tool section; a mod registers a JSON-Schema tool and answers it from a `tool.call` handler.
+      - source_id: claude-code/docs-mods-reference
+        mode: cite
+        notes: Files section; `hooks/hooks.json` `modules` names the hooks module.
+    notes: Mod-registered tools surface to Claude as `mcp__<plugin>__<name>` without an MCP server process.
+  plugin.subagents:
+    paths: [agents/]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section.
+      - source_id: claude-code/docs-sub-agents
+        mode: cite
+        notes: Plugin subagents ignore `hooks`, `mcpServers`, and `permissionMode`.
+  plugin.rules:
+    paths: [output-styles/]
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section; a root `CLAUDE.md` is not loaded and `claude plugin validate` warns about it.
+    notes: Output styles contribute instruction sets; always-on rule fragments must ship as skills, and mods can rewrite system prompt sections.
+  plugin.push_channels:
+    paths: [.claude-plugin/plugin.json]
+    native_name: channels
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Channels section; each entry binds to one of the plugin's MCP servers.
+      - source_id: claude-code/docs-channels
+        mode: cite
+        notes: Overview; channels push messages into the running session.
+    stability: experimental
+    notes: Research preview requiring Anthropic authentication and feature-flag fetching.
+  plugin.runtime_transforms:
+    paths: [hooks/hooks.json]
+    native_name: mods
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-mods-events
+        mode: cite
+        notes: Rewrite or add to a prompt, Change system prompt, context, or skill text, and Follow a turn sections.
+      - source_id: claude-code/docs-mods-reference
+        mode: cite
+        notes: Send a changed system prompt section or tool description section.
+    notes: In-process handlers rewrite prompts, system prompt sections, tool descriptions, and the per-request model; no documented handler rewrites the shell environment or full message history.
+  plugin.tui:
+    paths: [hooks/hooks.json, themes/]
+    native_name: mods
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-mods-overview
+        mode: cite
+        notes: What a mod can do section; panes, bands above the prompt, and redrawn built-in UI.
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section, Themes row.
+packaging:
+  packaging.manifest:
+    value: .claude-plugin/plugin.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Manifest file section.
+    notes: Optional; without it components load from the standard layout and the name comes from the marketplace entry or directory.
+  packaging.marketplace:
+    value: false
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-loading
+        mode: cite
+        notes: Find where a plugin came from section; `@inline` and `@skills-dir` plugins load without a marketplace.
+    notes: Persistent installs and managed distribution go through a marketplace; `--plugin-dir` loads a directory for one session.
+  packaging.symlink_tolerance:
+    value: true
+    verification_status: partial
+    citations:
+      - source_id: claude-code/docs-plugins-loading
+        mode: cite
+        notes: Paths that escape the plugin directory section.
+    notes: A symlink that leads outside the plugin root is rejected unless it links plugins within one marketplace; in-root symlink handling is not stated explicitly.
+  packaging.readonly_store:
+    value: null
+    verification_status: unverified
+  packaging.hook_file_path:
+    value: hooks/hooks.json
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: cite
+        notes: Standard layout section.
+  packaging.activation_scopes:
+    scopes: [scope.org, scope.personal, scope.project, scope.project_local]
+    verification_status: verified
+    citations:
+      - source_id: claude-code/docs-plugins-install
+        mode: cite
+        notes: Choose an install scope section; user, project, and local scopes write `enabledPlugins`.
+      - source_id: claude-code/docs-plugins-loading
+        mode: cite
+        notes: Managed settings `enabledPlugins` locks a plugin id.
+  packaging.agent_plugins_standard:
+    value: false
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: absence
+        notes: Standard layout enumerates `.claude-plugin/plugin.json`, `.mcp.json`, and `hooks/hooks.json`; root Agent Plugins `plugin.json` + `mcp.json` is not listed.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 standard layout.
+  packaging.vendor_namespace_dir:
+    value: null
+    verification_status: unsupported
+    citations:
+      - source_id: claude-code/docs-plugins-manifest
+        mode: absence
+        notes: Plugin manifest schema does not declare reverse-domain `extensions` namespaces.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified

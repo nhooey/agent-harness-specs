@@ -1,0 +1,144 @@
+schema_version: 1
+
+determinism_classes:
+  deterministic:
+    description: Enforced by a mechanism the agent cannot talk its way past.
+  bypassable:
+    description: Deterministic when it fires, with documented bypass paths (compound shell commands, `--no-verify`, trust flags).
+  advisory:
+    description: Model-interpreted guidance with no mechanical enforcement.
+
+latency_classes:
+  syscall:
+    description: Kernel or OS sandbox decision at process, file, or network access time.
+  tool_call:
+    description: Harness decision before or after a single tool invocation inside the agent loop.
+  commit:
+    description: Local git hook at commit or push time.
+  build:
+    description: Build, test, or `nix flake check` run before merge.
+  merge:
+    description: Forge-side policy on push, pull request, or merge.
+  inference:
+    description: Applied only while the model reasons over loaded instructions.
+
+# Guarantees every registered harness provides; bound to canonical/lifecycle.yaml event IDs.
+portable_baseline:
+  baseline.pre_tool_use:
+    event: tool.before_execute
+    capabilities: [observe, block, mutate_input]
+    description: Synchronous gate that can observe, block, or rewrite arguments of any tool call.
+  baseline.post_tool_use:
+    event: tool.after_execute
+    capabilities: [observe, mutate_output_blind]
+    description: Observe a completed tool call and replace its result; reading the original result first requires `trait:post_tool_read_modify_write`.
+  baseline.session_start:
+    event: session.start
+    capabilities: [observe]
+    description: Observe session start for telemetry and state snapshots.
+  baseline.turn_entry:
+    event: prompt.before_submit
+    capabilities: [observe]
+    description: Observe each user turn before the model receives it.
+  baseline.turn_end:
+    event: turn.before_stop
+    capabilities: [observe]
+    description: Observe the end of an agent turn; vetoing it requires `trait:stop_veto`.
+
+traits:
+  trait:stop_veto:
+    description: Synchronously refuse turn completion and force the agent to continue.
+    requires:
+      events: [turn.before_stop]
+      capabilities: [veto_stop]
+    degradation: Completion gates move to post-hoc layers (`git_hook`, `build_check`) that cannot keep the agent working.
+  trait:compaction_guard:
+    description: Observe and steer context compaction before and after it runs.
+    requires:
+      events: [compaction.before, compaction.after]
+      capabilities: [observe, inject_context]
+    degradation: Loaded skills and rules may be evicted silently; re-injection falls back to `session.start` or per-turn hooks.
+  trait:permission_intercept:
+    description: Intercept the harness permission prompt itself rather than the tool call.
+    requires:
+      events: [permission.before_ask]
+      capabilities: [block, ask_user]
+    degradation: Lowers to `tool.before_execute` allow, deny, or ask decisions.
+  trait:per_llm_call_transform:
+    description: Transform every model request inside a multi-tool loop, not only the first one per user turn.
+    requires:
+      events: [model.before_call]
+      capabilities: [inject_context]
+    degradation: Degrades to per-turn `prompt.before_submit` injection.
+  trait:governance_lifecycle:
+    description: Observe configuration, instruction, worktree, and subagent lifecycle transitions for governance and audit.
+    requires:
+      events: [session.config_changed, session.instructions_loaded, subagent.start]
+      capabilities: [observe]
+    degradation: Governance state is snapshotted once at `session.start` and drifts unobserved afterward.
+  trait:runtime_shaping:
+    description: Reshape the runtime environment in process, such as shell environment variables or tool definitions shown to the model.
+    requires:
+      events: [session.shell_env, model.tool_definition_transform]
+      capabilities: [mutate_input]
+    degradation: Requires wrapper scripts or static configuration outside the agent loop.
+  trait:native_otel:
+    description: Export OpenTelemetry metrics, logs, or traces natively without hook overhead.
+    requires:
+      telemetry_channels: [telemetry.otel_metrics, telemetry.otel_logs]
+    degradation: Telemetry must be reconstructed from hooks or post-hoc transcripts.
+  trait:post_tool_read_modify_write:
+    description: Read the original tool result and return a modified result.
+    requires:
+      events: [tool.after_execute]
+      capabilities: [mutate_output_rmw]
+    degradation: Only blind replacement (`mutate_output_blind`) or observation remains.
+  trait:push_channels:
+    description: Let a plugin or MCP server push asynchronous messages into a running session.
+    requires:
+      plugin_surfaces: [plugin.push_channels]
+    degradation: External events must be polled by the agent or injected at the next hook boundary.
+
+# Ordered enforcement ladder for downstream compliance compilers; lower order runs earlier and stricter.
+fallback_layers:
+  os_sandbox:
+    order: 1
+    determinism: deterministic
+    latency: syscall
+    description: Kernel-enforced process, filesystem, and network containment.
+    binds_to:
+      enforcement: [sandbox.os_exec, sandbox.fs_isolation, sandbox.network_isolation, sandbox.per_call_escape_hatch]
+  harness_permission:
+    order: 2
+    determinism: bypassable
+    latency: tool_call
+    description: Declarative harness permission rules evaluated before tool execution.
+    binds_to:
+      enforcement: [perm.tool_allow, perm.tool_deny, perm.tool_ask, perm.fs_deny_read, perm.fs_deny_write, perm.shell_command_pattern, perm.bypass_cache]
+  harness_hook:
+    order: 3
+    determinism: bypassable
+    latency: tool_call
+    description: Programmable lifecycle hooks that block, rewrite, or veto inside the agent loop.
+    binds_to:
+      events: [tool.before_execute, tool.after_execute, permission.before_ask, prompt.before_submit, turn.before_stop]
+  git_hook:
+    order: 4
+    determinism: bypassable
+    latency: commit
+    description: Local git hooks such as `pre-commit` and `pre-push`.
+  build_check:
+    order: 5
+    determinism: deterministic
+    latency: build
+    description: Reproducible build and test checks such as `nix flake check`.
+  forge_policy:
+    order: 6
+    determinism: deterministic
+    latency: merge
+    description: Forge branch protection, required checks, and push rules.
+  skill_prose:
+    order: 7
+    determinism: advisory
+    latency: inference
+    description: Instructions in skills, rules, or `AGENTS.md` that the model follows voluntarily.

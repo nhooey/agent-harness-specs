@@ -1,0 +1,220 @@
+schema_version: 1
+harness: antigravity-cli
+mcp_naming:
+  pattern: mcp_<server>_<tool>
+  verification_status: verified
+  citations:
+    - source_id: antigravity-cli/docs-mcp
+      mode: cite
+      notes: Tool loading, lazy vs. eager section.
+    - source_id: antigravity-cli/docs-hooks
+      mode: cite
+      notes: Matcher section (`call_mcp_tool|mcp_.*`).
+  notes: 'Only tools configured with `"eager": true` surface as `mcp_<server>_<tool>`; lazy tools (the default) run through `call_mcp_tool`, and plugin servers are namespaced `<plugin>_<server>`.'
+tools:
+  tool.shell:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, system and execution (`run_command` arguments).
+    mappings:
+      - native_name: run_command
+        argument_paths:
+          command: CommandLine
+        notes: Other keys are `WaitMsBeforeAsync`, `IsDaemon`, `BypassSandbox`, `NotificationTimeoutSeconds`, and `toolSummary`; no cwd or hard-timeout argument is documented.
+  tool.file_read:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, file and directory operations.
+    mappings:
+      - native_name: read_file
+        argument_paths:
+          path: Path
+          start_line: StartLine
+          end_line: EndLine
+        notes: Optional `ByteOffset` continues a read past the 46,080-byte page limit.
+  tool.file_write:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, file and directory operations.
+    mappings:
+      - native_name: write_file
+        argument_paths:
+          path: Path
+          content: Content
+        notes: Optional `Overwrite`, `Append`, and `ArtifactMetadata` keys.
+  tool.file_edit:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, file and directory operations.
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.22 adds atomic multi-edit support to `edit_file`.
+    mappings:
+      - native_name: edit_file
+        argument_paths:
+          path: Path
+          old_text: Target
+          new_text: Replacement
+        notes: Multi-edit calls carry an `Edits` list of `Target`/`Replacement` pairs; the list key is unverified in public docs and matches observed tool declarations.
+  tool.file_search:
+    verification_status: unsupported
+    mappings: []
+    notes: No dedicated glob or file-finder tool appears in the documented CLI tool list or observed declarations; the agent searches through `run_command`.
+  tool.content_search:
+    verification_status: unsupported
+    mappings: []
+    notes: No dedicated grep tool appears in the documented CLI tool list or observed declarations; the user-facing `/codesearch` panel was removed and is not a model tool.
+  tool.web_fetch:
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.1.12 fixes a connection leak in the `read_url_content` tool.
+    mappings:
+      - native_name: read_url_content
+        notes: Argument keys are not documented for the CLI; the `read_url(domain)` permission action gates it.
+  tool.web_search:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, search and research.
+    mappings:
+      - native_name: search_web
+        argument_paths:
+          query: query
+        notes: Optional `domain` key biases results toward one site.
+  tool.mcp:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, system and execution (`call_mcp_tool`, `list_resources`, `read_resource`).
+      - source_id: antigravity-cli/docs-mcp
+        mode: cite
+        notes: Tool loading, lazy vs. eager section.
+    mappings:
+      - native_name: call_mcp_tool
+        argument_paths:
+          server: ServerName
+          tool_name: ToolName
+        notes: Default lazy path; tool arguments travel in `Arguments`.
+      - native_name: mcp_<server>_<tool>
+        notes: Eager tools are declared natively and called directly with their own argument schema.
+      - native_name: list_resources
+        argument_paths:
+          server: ServerName
+      - native_name: read_resource
+        argument_paths:
+          server: ServerName
+        notes: Resource URI travels in `Uri`.
+  tool.skill:
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-skills
+        mode: cite
+        notes: How the agent uses skills (activation reads the full `SKILL.md`).
+    mappings:
+      - native_name: read_file
+        argument_paths:
+          skill_path: Path
+        synthetic_predicate:
+          argument: Path
+          match: "*/SKILL.md"
+    notes: No dedicated skill tool; activation surfaces as a `read_file` call, and `/<skill-name>` slash commands inline the skill without a tool call.
+  tool.subagent:
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, agent collaboration.
+      - source_id: antigravity-cli/docs-subagents
+        mode: cite
+        notes: Invoking subagents and built-in subagents.
+    mappings:
+      - native_name: invoke_subagent
+        argument_paths:
+          role: Subagents[].Role
+          agent_type: Subagents[].TypeName
+          prompt: Subagents[].Prompt
+        notes: Docs describe a `Subagents` array; observed declarations expose flat `Role`, `TypeName`, `Prompt`, `Workspace`, and `Model` keys, so the exact path is version-dependent.
+      - native_name: send_message
+        argument_paths:
+          prompt: Message
+        notes: Messages a running subagent or parent by `Recipient` conversation ID.
+  tool.user_prompt:
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, interaction and media.
+    mappings:
+      - native_name: ask_question
+        argument_paths:
+          question: questions[].question
+          options: questions[].options
+        notes: Each question also carries `is_multi_select`.
+  tool.todo:
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.16 renders the live step checklist the agent tracks with `update_steps`.
+    mappings:
+      - native_name: update_steps
+        notes: Argument keys are not documented publicly.
+native_only_tools:
+  define_subagent:
+    description: Defines a transient custom subagent type (`name`, `description`, `system_prompt`, optional `enable_*_tools` flags) for later `invoke_subagent` calls.
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, agent collaboration.
+  manage_subagents:
+    description: Lists or kills running subagents (`Action`, `ConversationIds`).
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, agent collaboration.
+  manage_task:
+    description: Lists, inspects, kills, or sends input to background tasks (`Action`, `TaskId`, `Input`).
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, system and execution.
+  schedule:
+    description: Sets one-shot timers or recurring cron wakeups (`DurationSeconds`, `CronExpression`, `Prompt`, `TimerCondition`, `MaxIterations`, `IsDaemon`, `ExactTiming`).
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, system and execution.
+  generate_image:
+    description: Creates or edits images (`Prompt`, `ImageName`, `ImagePaths`).
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Supported tools, interaction and media.
+  run_workflow:
+    description: Runs a multi-agent Python workflow script.
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.30 fixes a `run_workflow` completion race; argument keys are undocumented.
+  swarm:
+    description: Coordinates a native swarm of workers (add, status, model, kill, title).
+    verification_status: unverified
+    notes: The `/swarm` docs describe coordinator swarm actions as tool rows without naming the tool; the name matches observed tool declarations.

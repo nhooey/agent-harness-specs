@@ -1,0 +1,672 @@
+schema_version: 1
+harness: opencode
+notes: OpenCode V2 runs only V2 plugin definitions (`Plugin.define({ id, setup })` or `effect`); V1 string-keyed hooks such as `tool.execute.before` returned from `server()` do not run in V2 and appear here only as migration notes.
+execution_model:
+  config_files:
+    - $PROJECT_ROOT/.opencode/plugins/
+    - $XDG_CONFIG_HOME/opencode/plugins/
+    - $XDG_CONFIG_HOME/opencode/opencode.json
+    - $PROJECT_ROOT/opencode.json
+    - $PROJECT_ROOT/.opencode/opencode.json
+  config_shapes: [code_export]
+  handler_types: [promise_plugin, effect_plugin]
+  wire_protocol:
+    transport: in_process
+    input: One mutable event object per callback, registered through `ctx.<domain>.hook(name, callback)` inside `setup`.
+    output: In-place mutation of the event object; the callback return value is ignored.
+    block_signal: Throw from `ctx.tool.hook("execute.before")`; a `Tool.Error` rejects the call before it runs.
+  fail_policy:
+    default: fail_closed
+    notes: Callback failures propagate; a throwing `execute.before` rejects the tool call, a failing session hook fails the execution, and a throwing push `send` hook drops that notification.
+  matcher_model: code
+  matcher_syntax: No declarative matcher; callbacks filter on event fields such as `event.tool`, and session hooks accept a `{ providerID }` option.
+  timeout_defaults:
+    default_seconds: null
+    configurable: false
+    notes: The hook trigger awaits each callback with no timeout.
+  multi_hook_semantics:
+    execution_order: Callbacks run sequentially in plugin and registration order, each awaited before the next.
+    decision_precedence: The first callback that throws stops the chain; for `permission` `evaluate`, the last assigned `effect` wins and a configured `deny` skips the hooks.
+    mutation_precedence: Later callbacks see earlier mutations on the shared event object; the last writer wins.
+  verification_status: verified
+  citations:
+    - source_id: opencode/docs-build-plugins-server
+      mode: cite
+      notes: Lifecycle, Hooks, and Support V1 sections.
+    - source_id: opencode/src-core-plugin-hooks
+      mode: cite
+      notes: '`trigger` loops over registered callbacks; only tool `execute.before` declares a failure channel.'
+    - source_id: opencode/docs-build-plugins-migrate-v1
+      mode: cite
+      notes: V1 plugin implementations do not run in V2.
+    - source_id: opencode/src-plugin-readme
+      mode: cite
+traits:
+  trait:stop_veto:
+    verification_status: partial
+    stability: experimental
+    citations:
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionIdle`; input admitted by the hook runs in the same execution instead of going idle.'
+      - source_id: opencode/src-plugin-readme
+        mode: cite
+        notes: Runtime Hooks section, `experimental.idle`.
+    notes: '`experimental.idle` continues the turn by admitting input such as `ctx.session.synthetic`; it has no explicit veto field and skips interrupted or failed executions.'
+  trait:compaction_guard:
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Sessions > Model requests (`compaction`).
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+        notes: '`session.compaction.ended`.'
+    notes: The pre-compaction hook observes and rewrites the summary request; post-compaction is an observe-only event.
+  trait:permission_intercept:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Permissions.
+      - source_id: opencode/src-plugin-promise-permission
+        mode: cite
+  trait:per_llm_call_transform:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model requests; `context` runs for the agent loop including tool-driven continuations.
+  trait:governance_lifecycle:
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-schema-config
+        mode: cite
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+        notes: '`session.instructions.updated`.'
+    notes: Config and instruction changes are observable on the event stream; subagent starts surface only as `subagent` tool calls.
+  trait:runtime_shaping:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Shell and API > Tools.
+      - source_id: opencode/src-plugin-promise-shell
+        mode: cite
+  trait:native_otel:
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Export telemetry section.
+    notes: OTLP export covers logs and traces; metrics export is not documented.
+  trait:post_tool_read_modify_write:
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+        notes: '`ToolHooks["execute.after"]` exposes a mutable `result` alongside `status: "completed"`.'
+  trait:push_channels:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Sessions; `ctx.session.prompt` and `ctx.session.synthetic`.
+events:
+  session.start:
+    native_name: session.created
+    capabilities: [observe]
+    input_paths:
+      session_id: sessionID
+      project_id: projectID
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+      - source_id: opencode/src-plugin-promise-event
+        mode: cite
+    notes: Observed through `ctx.event.subscribe()`; plugin `setup` runs once per location load, not per session.
+  session.end:
+    native_name: session.deleted
+    capabilities: [observe]
+    input_paths:
+      session_id: sessionID
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: Fires on deletion; no event marks process exit.
+  session.setup:
+    native_name: null
+    verification_status: unsupported
+  session.config_changed:
+    native_name: config.updated
+    capabilities: [observe]
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-schema-config
+        mode: cite
+      - source_id: opencode/src-core-event-logger
+        mode: cite
+    notes: Observe-only bus event; it cannot block a reload.
+  session.cwd_changed:
+    native_name: session.moved
+    capabilities: [observe]
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: Fires when a session moves to another directory via `ctx.session.move` or `opencode_session_move`.
+  session.directory_added:
+    native_name: null
+    verification_status: unverified
+  session.instructions_loaded:
+    native_name: session.instructions.updated
+    capabilities: [observe]
+    input_paths:
+      delta: delta
+      rendered_text: text
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: Durable event carrying instruction hash deltas and the rendered update text; `text` is absent for the initial baseline.
+  session.worktree_created:
+    native_name: worktree.updated
+    capabilities: [observe]
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Worktrees > Operations.
+    notes: Inventory-change event shared with removal; a `ctx.worktree.transform` strategy replaces creation rather than gating it.
+  session.worktree_removed:
+    native_name: worktree.updated
+    capabilities: [observe]
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Worktrees > Operations.
+  session.file_changed:
+    native_name: filesystem.changed
+    capabilities: [observe]
+    input_paths:
+      file_path: file
+      change_kind: event
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-filesystem
+        mode: cite
+    notes: V1 `file.edited` and `file.watcher.updated` events are not part of the V2 schema.
+  session.shell_env:
+    native_name: ctx.shell.hook("create.before")
+    capabilities: [mutate_input]
+    input_paths:
+      env: env
+      command: command
+      cwd: cwd
+    decision_encodings:
+      mutate_input: Assign `event.env.<NAME>`, `event.command`, `event.cwd`, `event.timeout`, or `event.shell`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Shell.
+      - source_id: opencode/src-plugin-promise-shell
+        mode: cite
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: V1 `shell.env` maps here.
+  prompt.before_submit:
+    native_name: ctx.session.hook("prompt")
+    capabilities: [observe, mutate_input, inject_context]
+    input_paths:
+      prompt_text: prompt.text
+      session_id: sessionID
+    decision_encodings:
+      mutate_input: Assign `event.prompt.text`, `event.metadata`, or `event.delivery`.
+      inject_context: Push to `event.prompt.files` or `event.prompt.skills`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Sessions > Prompt admission.
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionPrompt`.'
+    notes: Runs once at durable admission; it exposes no typed rejection, and synthetic, shell, and compaction inputs skip it. V1 `chat.message` maps here.
+  prompt.before_command_expand:
+    native_name: ctx.session.hook("prompt")
+    capabilities: [observe, mutate_input]
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: '`command.execute.before` has no one-to-one V2 hook.'
+    notes: Commands that submit through `session.prompt` run the prompt hook after expansion; owning a command through `ctx.command.transform` replaces its executor.
+  prompt.after_command_execute:
+    native_name: null
+    verification_status: unverified
+    notes: The V1 `command.executed` event remains in the legacy schema inventory; V2 emission was not confirmed.
+  model.before_call:
+    native_name: ctx.session.hook("context")
+    capabilities: [observe, mutate_input, inject_context]
+    input_paths:
+      system: system
+      messages: messages
+      tools: tools
+      options: options
+    decision_encodings:
+      mutate_input: Edit `event.messages`, `event.tools`, or `event.options`.
+      inject_context: Push parts onto `event.system`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Sessions > Model requests.
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionContext`.'
+    notes: Fires before every agent-loop model call including tool-result continuations; `generate`, `title`, and `compaction` requests have separate hooks, and `experimental.step` runs before each step. V1 `chat.params` maps here.
+  model.after_call:
+    native_name: ctx.session.hook("http.response")
+    capabilities: [observe]
+    input_paths:
+      kind: kind
+      response: response
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Sessions > Native HTTP.
+    notes: Observes or replaces the raw provider HTTP response per request; WebSocket transports use `experimental.ws.receive` instead.
+  model.before_switch:
+    native_name: null
+    verification_status: unsupported
+    emulation: '`experimental.model.resolve` reroutes a single request to another model of the same provider without gating the session selection.'
+  model.after_switch:
+    native_name: session.model.selected
+    capabilities: [observe]
+    input_paths:
+      model: model
+      previous_model: previous
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+  model.system_transform:
+    native_name: ctx.session.hook("context")
+    capabilities: [mutate_input]
+    input_paths:
+      system: system
+    decision_encodings:
+      mutate_input: Push or edit `event.system` parts.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: '`experimental.chat.system.transform` maps to the `context` hook.'
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+  model.messages_transform:
+    native_name: ctx.session.hook("context")
+    capabilities: [mutate_input]
+    input_paths:
+      messages: messages
+    decision_encodings:
+      mutate_input: Edit `event.messages`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: '`experimental.chat.messages.transform` maps to the `context` hook.'
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+  model.tool_definition_transform:
+    native_name: ctx.tool.transform
+    aliases: [ctx.session.hook("context")]
+    capabilities: [mutate_input]
+    decision_encodings:
+      mutate_input: '`editor.update(id, tool => { tool.description = ... })`, or edit `event.tools` in the `context` hook for one request.'
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: API > Tools.
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: V1 `tool.definition` maps to `ctx.tool.transform`.
+  tool.before_execute:
+    native_name: ctx.tool.hook("execute.before")
+    capabilities: [observe, block, mutate_input]
+    input_paths:
+      tool_name: tool
+      tool_input: input
+      session_id: sessionID
+      call_id: id
+    decision_encodings:
+      block: Throw an error (a `Tool.Error`) from the callback.
+      mutate_input: Assign `event.input`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+        notes: '`ToolHooks["execute.before"]`.'
+      - source_id: opencode/src-core-plugin-hooks
+        mode: cite
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: V1 `tool.execute.before` maps here.
+    notes: 'A callback can escalate to the user by awaiting `ctx.permission.assert`; MCP tools inside Code Mode report `codemode: true`.'
+  tool.after_execute:
+    native_name: ctx.tool.hook("execute.after")
+    capabilities: [observe, mutate_output_blind, mutate_output_rmw]
+    input_paths:
+      tool_name: tool
+      tool_input: input
+      status: status
+      result: result
+    decision_encodings:
+      mutate_output_rmw: Read and reassign `event.result` when `event.status` is `completed`.
+      mutate_output_blind: Assign a new `event.result`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+        notes: '`ToolHooks["execute.after"]`.'
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Tools.
+  tool.after_failure:
+    native_name: ctx.tool.hook("execute.after")
+    capabilities: [observe]
+    input_paths:
+      status: status
+      error: error
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+        notes: '`status: "error"` branch.'
+    notes: Same hook as success, discriminated by `status`.
+  tool.after_batch:
+    native_name: null
+    verification_status: unsupported
+  tool.before_skill_shell:
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: opencode/docs-skills
+        mode: cite
+        notes: Loading section; skills add Markdown and a file sample without inline command execution.
+  permission.before_ask:
+    native_name: ctx.permission.hook("evaluate")
+    capabilities: [observe, block, ask_user]
+    input_paths:
+      action: action
+      resources: resources
+      effect: effect
+    decision_encodings:
+      block: Set `event.effect = "deny"` with `event.message` as the reason.
+      ask_user: Set `event.effect = "ask"`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Permissions.
+      - source_id: opencode/src-plugin-promise-permission
+        mode: cite
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: V1 `permission.ask` maps here.
+    notes: Runs for `allow` and `ask` outcomes before the action runs or a prompt is published; a configured `deny` is final and skips the hook.
+  permission.denied:
+    native_name: permission.replied
+    capabilities: [observe]
+    input_paths:
+      reply: reply
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-schema-permission
+        mode: cite
+    notes: Observes user replies (`once`, `always`, `reject`); rule-based denials emit no event.
+  permission.elicitation_before:
+    native_name: null
+    verification_status: unverified
+    notes: MCP elicitations render as session forms; no plugin hook over them was confirmed.
+  permission.elicitation_after:
+    native_name: null
+    verification_status: unverified
+  compaction.before:
+    native_name: ctx.session.hook("compaction")
+    capabilities: [observe, inject_context]
+    input_paths:
+      messages: messages
+      system: system
+    decision_encodings:
+      inject_context: Push onto `event.system` or edit `event.messages`; setting `event.result` supplies the summary and skips the model call.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Sessions > Model requests (`compaction`).
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionCompaction`.'
+      - source_id: opencode/docs-build-plugins-migrate-v1
+        mode: cite
+        notes: V1 `experimental.session.compacting` maps here.
+  compaction.after:
+    native_name: session.compaction.ended
+    capabilities: [observe]
+    input_paths:
+      summary: text
+      reason: reason
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+  subagent.start:
+    native_name: ctx.tool.hook("execute.before")
+    capabilities: [observe]
+    matcher: '`event.tool === "subagent"`'
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-plugin-promise-tool
+        mode: cite
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Automation > Subagent.
+    notes: No dedicated subagent event; the `subagent` tool call carries the agent ID and prompt.
+  subagent.stop:
+    native_name: ctx.session.hook("experimental.idle")
+    capabilities: [observe, veto_stop]
+    stability: experimental
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionIdle` and `SessionIdleBackground`.'
+    notes: The idle hook also runs for child sessions, whose own notices wake them; admitting input keeps the child running.
+  subagent.teammate_idle:
+    native_name: null
+    verification_status: unsupported
+  task.created:
+    native_name: ctx.tool.hook("execute.before")
+    capabilities: [observe, block]
+    matcher: '`event.tool === "todowrite"`'
+    feature_flag: experimental.todo
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-tool-todo
+        mode: cite
+    notes: The `todowrite` input replaces the whole list; no `todo.updated` event exists in the V2 schema.
+  task.completed:
+    native_name: ctx.tool.hook("execute.before")
+    capabilities: [observe, block]
+    matcher: '`event.tool === "todowrite"` with an item whose `status` becomes `completed`'
+    feature_flag: experimental.todo
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-tool-todo
+        mode: cite
+  turn.before_stop:
+    native_name: ctx.session.hook("experimental.idle")
+    capabilities: [observe, veto_stop, inject_context]
+    stability: experimental
+    input_paths:
+      session_id: sessionID
+      background: background
+    decision_encodings:
+      veto_stop: Await `ctx.session.synthetic({ sessionID, text })` or `ctx.session.prompt` inside the callback.
+      inject_context: The admitted synthetic message enters the same execution.
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionIdle`.'
+      - source_id: opencode/src-plugin-readme
+        mode: cite
+        notes: Runtime Hooks section.
+    notes: Skipped after interruption, failure, or control-only work; a plugin that always admits input must bound its own loop.
+  turn.idle:
+    native_name: session.status
+    aliases: [session.idle]
+    capabilities: [observe]
+    input_paths:
+      status: status.type
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-status-event
+        mode: cite
+    notes: '`session.status` with `status.type: "idle"`; the schema marks `session.idle` deprecated.'
+  turn.error:
+    native_name: session.execution.failed
+    capabilities: [observe]
+    input_paths:
+      error: error
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: V1 `session.error` is not part of the V2 schema.
+  turn.interrupt:
+    native_name: session.execution.interrupted
+    capabilities: [observe]
+    input_paths:
+      reason: reason
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: '`reason` is `user`, `shutdown`, `superseded`, or `inactivity`.'
+  turn.notification:
+    native_name: ctx.experimental.push.hook("send")
+    capabilities: [observe]
+    stability: experimental
+    input_paths:
+      type: type
+      title: title
+      body: body
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Hooks > Push (experimental).
+    notes: Covers phone notifications for turns, forms, and permissions; the hook can edit `title`, `body`, `data`, and `attention` or set `skip`. `permission.asked` is the matching bus event.
+harness_exclusives:
+  experimental.step:
+    description: Session hook before each model step and after an in-step compaction that can append hidden user messages.
+    nearest_event: model.before_call
+    capabilities: [observe, inject_context]
+    stability: experimental
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+        notes: '`SessionStep`.'
+  model.request:
+    description: Session hook over model request headers and base URL, scoped by provider.
+    nearest_event: model.before_call
+    capabilities: [mutate_input]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model request section; V1 `chat.headers` maps here.
+  http.request:
+    description: Session hook over the native provider HTTP request for every request kind.
+    nearest_event: model.before_call
+    capabilities: [mutate_input]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Native HTTP section.
+  experimental.model.resolve:
+    description: Session hook that reroutes one request to another model of the same provider.
+    nearest_event: model.before_switch
+    capabilities: [mutate_input]
+    stability: experimental
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model resolve section.
+  retry:
+    description: Session hook that overrides the retry decision and delay for provider failures.
+    nearest_event: turn.error
+    capabilities: [observe]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Retry policy section.
+  fork:
+    description: Session hook after history copy and before a fork call returns.
+    nearest_event: session.start
+    capabilities: [observe]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-session
+        mode: cite
+  title:
+    description: Session hook over title generation requests that can supply the title and skip the model call.
+    nearest_event: model.before_call
+    capabilities: [mutate_input]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model requests section.
+  generate:
+    description: Session hook over transient `ctx.session.generate` requests.
+    nearest_event: model.before_call
+    capabilities: [mutate_input]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Model requests section.
+  experimental.ws.handshake:
+    description: Session hooks over WebSocket handshakes and frames (`experimental.ws.send`, `experimental.ws.receive`).
+    nearest_event: model.before_call
+    capabilities: [mutate_input]
+    stability: experimental
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-build-plugins-server
+        mode: cite
+        notes: Native WebSocket section.
+  session.skill.activated:
+    description: Durable bus event recording a loaded skill's ID, name, and text.
+    nearest_event: tool.after_execute
+    capabilities: [observe]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite

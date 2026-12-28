@@ -1,0 +1,66 @@
+schema_version: 1
+
+traits:
+  canonical: canonical/traits.yaml
+  canonical_schema: canonical/traits.schema.json
+  canonical_malli: ahs/CanonicalTraits
+
+domains:
+  tools:
+    title: Canonical tools
+    canonical: canonical/tools.yaml
+    canonical_schema: canonical/tools.schema.json
+    canonical_malli: ahs/CanonicalTools
+    harness_leaf: tools.yaml
+    harness_schema: harness/tools.schema.json
+    harness_malli: ahs/HarnessTools
+  lifecycle:
+    title: Lifecycle and hooks
+    canonical: canonical/lifecycle.yaml
+    canonical_schema: canonical/lifecycle.schema.json
+    canonical_malli: ahs/CanonicalLifecycle
+    harness_leaf: lifecycle.yaml
+    harness_schema: harness/lifecycle.schema.json
+    harness_malli: ahs/HarnessLifecycle
+  discovery:
+    title: Discovery and config
+    canonical: canonical/discovery.yaml
+    canonical_schema: canonical/discovery.schema.json
+    canonical_malli: ahs/CanonicalDiscovery
+    harness_leaf: discovery.yaml
+    harness_schema: harness/discovery.schema.json
+    harness_malli: ahs/HarnessDiscovery
+  plugins:
+    title: Plugin capabilities
+    canonical: canonical/plugins.yaml
+    canonical_schema: canonical/plugins.schema.json
+    canonical_malli: ahs/CanonicalPlugins
+    harness_leaf: plugins.yaml
+    harness_schema: harness/plugins.schema.json
+    harness_malli: ahs/HarnessPlugins
+  permissions-sandbox:
+    title: Permissions and sandboxing
+    canonical: canonical/permissions-sandbox.yaml
+    canonical_schema: canonical/permissions-sandbox.schema.json
+    canonical_malli: ahs/CanonicalPermissionsSandbox
+    harness_leaf: permissions-sandbox.yaml
+    harness_schema: harness/permissions-sandbox.schema.json
+    harness_malli: ahs/HarnessPermissionsSandbox
+  observability:
+    title: Observability and transcripts
+    canonical: canonical/observability.yaml
+    canonical_schema: canonical/observability.schema.json
+    canonical_malli: ahs/CanonicalObservability
+    harness_leaf: observability.yaml
+    harness_schema: harness/observability.schema.json
+    harness_malli: ahs/HarnessObservability
+
+harnesses:
+  claude-code:
+    meta: harnesses/claude-code/meta.yaml
+  antigravity-cli:
+    meta: harnesses/antigravity-cli/meta.yaml
+  opencode:
+    meta: harnesses/opencode/meta.yaml
+  codex:
+    meta: harnesses/codex/meta.yaml

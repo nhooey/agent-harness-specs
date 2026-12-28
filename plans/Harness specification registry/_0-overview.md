@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - foundation-goal
   - canonical-tools-goal
@@ -13,7 +13,7 @@ needs:
 
 # Harness specification registry
 
-Declarative, data-only YAML specification registry, offline JSON Schema 2020-12 suite, repo-root `sources.yaml`/`watch.yaml` witness catalog, and devshell/checks `flake.nix` across six cohesive coding-agent domains for Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex.
+Declarative, data-only YAML specification registry, authoritative Babashka/Malli schemas with offline Draft 2020-12 JSON Schema export (`packages.<system>.schemas`), repo-root `sources.yaml`/`watch.yaml` witness catalog, and devshell/checks `flake.nix` across six cohesive coding-agent domains for Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex.
 
 ## Observed state
 
@@ -26,7 +26,7 @@ No `flake.nix`, canonical YAML specifications, per-harness mapping files, JSON S
 - Compliance policy rules, structural taste lints, and provenance trees belong to `agent-skills-citena` and domain skill repositories.
 - Volatile model catalogs, pricing tables, token limits, and exhaustive CLI flag dumps are excluded unless a flag or environment variable directly governs a specified harness surface (such as telemetry opt-in or log paths).
 - Executable `tmux`-driven integration tests, live experiment runners, and `experiment` witness backfills belong to [Live harness experiments](../Live%20harness%20experiments/_0-overview.md); this plan defines only the declarative citation/experiment schemas and cites verified `git_span`, `web_doc`, and `local_cli` witnesses.
-- `flake.nix` in `01 Foundation` provides only a minimal offline devshell and validation checks (`checks.${system}`), never runtime adapter packages or code generators.
+- `flake.nix` in `01 Foundation` provides only a minimal offline devshell, exported JSON Schemas (`packages.<system>.schemas`), and validation checks (`checks.${system}`), never runtime adapter packages or code generators.
 
 ## Rabbit holes
 
@@ -40,10 +40,10 @@ No `flake.nix`, canonical YAML specifications, per-harness mapping files, JSON S
 
 ## Architecture and domain split
 
-The registry separates harness-agnostic canonical models (`canonical/*.yaml`) from per-harness factual leaves (`harnesses/<harness>/*.yaml`), backed by offline JSON Schema 2020-12 files (`schemas/`), a single repo-root witness catalog (`sources.yaml`) and watchlist (`watch.yaml`), and a devshell/checks-only `flake.nix`.
+The registry separates harness-agnostic canonical models (`canonical/*.yaml`) from per-harness factual leaves (`harnesses/<harness>/*.yaml`), backed by authoritative Malli schemas (`schemas/*.clj`) exporting offline Draft 2020-12 JSON Schemas (`packages.<system>.schemas`), a single repo-root witness catalog (`sources.yaml`) and watchlist (`watch.yaml`), and a devshell/checks `flake.nix`.
 Every harness directory (`claude-code`, `antigravity-cli`, `opencode`, `codex`) carries a `meta.yaml` pinning `verified_local_version`, `verified_docs_version`, `verified_at`, and primary navigation links, plus one YAML file per specification domain so domains stay orthogonal and cheap for agents to read selectively.
 
-- **[01 Foundation](01%20Foundation/_0-overview.md):** minimal devshell + checks `flake.nix`/`flake.lock` pinning `citena` (`packages.<system>.schemas`, `packages.<system>.citena`), standalone validation configs/scripts (`.rumdl.toml`, `.yamllint.yaml`, `scripts/validate-registry.sh`, `scripts/check-refs.jq`), shared JSON Schema definitions (`schemas/common.schema.json`), four-harness `meta.yaml`, capability traits and fallback-ladder vocabulary, `schemas/experiment-spec.schema.json`, `schemas/experiment-details.schema.json`, and repo-root `sources.yaml` + `watch.yaml`.
+- **[01 Foundation](01%20Foundation/_0-overview.md):** minimal devshell + checks `flake.nix`/`flake.lock` pinning `citena` (`packages.<system>.schemas`, `packages.<system>.citena`, and offline Malli jars from `citena.passthru.deps-cache`), standalone validation configs and pure-core/thin-shell Babashka validators (`.rumdl.toml`, `.yamllint.yaml`, `bb.edn`, `scripts/registry/validate.clj`, `scripts/registry/refs.clj`, `scripts/export_schemas.clj`, `scripts/check_sentence_per_line.clj`, `test/registry_test.clj`), authoritative Malli schemas (`schemas/common.clj`, `schemas/canonical.clj`, `schemas/harness.clj`, `schemas/core.clj`) exported via `packages.<system>.schemas`, four-harness `meta.yaml`, capability traits and fallback-ladder vocabulary, and repo-root `sources.yaml` + `watch.yaml`.
 - **[02 Canonical tools](02%20Canonical%20tools/_0-overview.md):** canonical 13-class built-in tool taxonomy (`shell`, `file_read`, `file_write`, `file_edit`, `file_search`, `content_search`, `web_fetch`, `web_search`, `mcp`, `skill`, `subagent`, `user_prompt`, `todo`) and per-harness native tool names and key argument slots across all four harnesses.
 - **[03 Lifecycle and hooks](03%20Lifecycle%20and%20hooks/_0-overview.md):** hierarchical `<domain>.<boundary>` lifecycle event tree, execution models, wire protocols, per-event input paths and decision encodings, hook env vars, multi-hook semantics, matchers, fail-open/closed policies, and fidelity gaps.
 - **[04 Discovery and config](04%20Discovery%20and%20config/_0-overview.md):** canonical configuration scopes (`org`, `personal`, `project`, `project_local`, `plugin`, `builtin`), root override env vars, traversal modes, artifact classes, declared manifest tiers, file formats, drop-in directories, rule triggers, scope precedence, and symlink resolution behavior.
@@ -91,13 +91,13 @@ See [`_1-decisions.md`](_1-decisions.md) for registry layout, format, devshell/c
 - `flake.nix` and `flake.lock` provision an offline devshell and `checks.${system}` pinning `citena` (`packages.<system>.schemas`, `packages.<system>.citena`) and validation tools with zero runtime adapter code.
 - `canonical/` defines harness-agnostic YAML registries for shared traits and all six cohesive domains (`tools`, `lifecycle`, `discovery`, `plugins`, `permissions-sandbox`, `observability`) using stable, vendor-neutral identifiers.
 - `harnesses/<harness>/` provides verified, version-pinned domain leaves for `claude-code`, `antigravity-cli`, `opencode`, and `codex`, mapping every canonical identifier to native names, capabilities, explicit `null`/unsupported gaps, and verification provenance referencing repo-root `sources.yaml`.
-- `schemas/` provides offline JSON Schema 2020-12 definitions covering every canonical and per-harness YAML file with strict `additionalProperties: false` and explicit verification status semantics.
+- `schemas/` provides authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) covering every canonical, per-harness, and experiment YAML file with `{:closed true}` maps, explicit `verification_status` ↔ `citations` invariants, and offline Draft 2020-12 JSON Schema export via `packages.<system>.schemas`.
 - Top-level `README.md`, `AGENTS.md`, and `CLAUDE.md` give humans (Stage 1) and coding agents (Stage 2) direct, low-token navigation into the YAML source of truth without duplicating mutable prose matrices by hand.
 - The repository contains declarative data, schemas, validation checks, and documentation only, with zero runtime adapter code.
 
 ### Check
 
-- `nix flake check` exits `0`, running offline JSON Schema validation (`scripts/validate-registry.sh`), strict YAML 1.2 linting (`yamllint` forbidding anchors, aliases, merge keys, and duplicate keys), `citena verify --sources sources.yaml --citations <extracted> --watch watch.yaml`, cross-file referential integrity (`scripts/check-refs.jq`), `plans check`, and `treefmt`.
+- `nix flake check` exits `0`, running the Babashka registry validator (`scripts/registry/validate.clj` with direct Malli validation, offline Draft 2020-12 schema export + metaschema check, strict YAML 1.2 `yamllint` + `yq` anchor/alias/merge-key guard, pure `registry.refs/check-all`, and `citena verify --strict`), pure Babashka unit tests (`test/registry_test.clj`), `plans check`, and `treefmt`.
 - Every cross-file reference (canonical event IDs, canonical tool IDs, trait IDs, scope IDs, and `source_id`s cited in `harnesses/*/*.yaml`) resolves to a defined canonical entry or repo-root `sources.yaml` witness with zero dangling identifiers.
 - Every harness directory includes `meta.yaml` with `verified_local_version`, `verified_docs_version`, and `verified_at`; every `verified` or `partial` claim carries at least one structured citation (`git_span`, `web_doc`, or `local_cli`; never private `local_file` paths and zero dangling `experiments/` citations); `unsupported` permits optional citations (recommended when negative evidence exists); and `unverified` forbids citations.
 - All Markdown documents pass `rumdl` and sentence-per-line formatting rules, and `plans check` passes with zero errors or warnings.

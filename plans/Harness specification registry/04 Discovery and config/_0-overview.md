@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - canonical-scopes-and-artifacts
   - harness-discovery-mappings

@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - canonical-observability-and-transcripts
   - harness-observability-mappings

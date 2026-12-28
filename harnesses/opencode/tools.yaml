@@ -1,0 +1,256 @@
+schema_version: 1
+harness: opencode
+notes: V2 renamed the V1 `bash` and `task` tools to `shell` and `subagent`; V1 names are not V2 tool or permission names.
+mcp_naming:
+  pattern: <server>_<tool>
+  verification_status: verified
+  citations:
+    - source_id: opencode/docs-permissions
+      mode: cite
+      notes: Actions table; MCP actions keep letters, digits, `_`, and `-`, and map any other character to `_`.
+    - source_id: opencode/src-core-tool-mcp
+      mode: cite
+      notes: '`name(server, tool)` builds the effective name from the server namespace.'
+    - source_id: opencode/docs-tools
+      mode: cite
+      notes: 'Extensions section; MCP tools are reached through `execute` (Code Mode) unless the server sets `codemode: false`.'
+  notes: 'By default MCP tools live in the Code Mode catalog under the server namespace; only `codemode: false` servers list `<server>_<tool>` as direct tools.'
+tools:
+  tool.shell:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Commands > Shell.
+      - source_id: opencode/src-core-tool-shell
+        mode: cite
+        notes: '`Input` schema.'
+    mappings:
+      - native_name: shell
+        argument_paths:
+          command: command
+          cwd: workdir
+          timeout: timeout
+        notes: '`timeout` is milliseconds; `background: true` returns immediately and notifies on completion.'
+  tool.file_read:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Files > Read.
+      - source_id: opencode/src-core-tool-read
+        mode: cite
+        notes: '`LocationInput` schema.'
+    mappings:
+      - native_name: read
+        argument_paths:
+          path: path
+          start_line: offset
+        notes: '`offset` is a 1-based start line and `limit` is a line count, so no native key carries `end_line`.'
+  tool.file_write:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Files > Write and Patch.
+      - source_id: opencode/src-core-tool-write
+        mode: cite
+      - source_id: opencode/src-core-tool-patch
+        mode: cite
+    mappings:
+      - native_name: write
+        argument_paths:
+          path: path
+          content: content
+      - native_name: patch
+        argument_paths:
+          patch: patchText
+        notes: Offered to supported GPT models in place of `edit` and `write`.
+  tool.file_edit:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Files > Edit and Patch.
+      - source_id: opencode/src-core-tool-edit
+        mode: cite
+      - source_id: opencode/src-core-tool-patch
+        mode: cite
+    mappings:
+      - native_name: edit
+        argument_paths:
+          path: path
+          old_text: oldString
+          new_text: newString
+        notes: '`replaceAll: true` replaces every match instead of requiring exactly one.'
+      - native_name: patch
+        argument_paths:
+          patch: patchText
+  tool.file_search:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Files > Glob.
+      - source_id: opencode/src-core-tool-glob
+        mode: cite
+    mappings:
+      - native_name: glob
+        argument_paths:
+          pattern: pattern
+          root: path
+  tool.content_search:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Files > Grep.
+      - source_id: opencode/src-core-tool-grep
+        mode: cite
+    mappings:
+      - native_name: grep
+        argument_paths:
+          pattern: pattern
+          root: path
+          glob: include
+        notes: '`literal`, `caseSensitive`, and `limit` refine the search.'
+  tool.web_fetch:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Web > Webfetch.
+      - source_id: opencode/src-core-tool-webfetch
+        mode: cite
+    mappings:
+      - native_name: webfetch
+        argument_paths:
+          url: url
+  tool.web_search:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Web > Websearch.
+      - source_id: opencode/src-core-tool-websearch
+        mode: cite
+    mappings:
+      - native_name: websearch
+        argument_paths:
+          query: query
+  tool.mcp:
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-core-tool-mcp
+        mode: cite
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Extensions section.
+    mappings:
+      - native_name: <server>_<tool>
+        argument_paths:
+          pattern_template: <server>_<tool>
+        notes: 'Direct only for `codemode: false` servers; otherwise invoked inside `execute`.'
+  tool.skill:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Interaction > Skill.
+      - source_id: opencode/docs-skills
+        mode: cite
+        notes: Loading section.
+      - source_id: opencode/src-core-tool-skill
+        mode: cite
+    mappings:
+      - native_name: skill
+        argument_paths:
+          skill_name: id
+        notes: Takes the path-derived skill ID, not a `SKILL.md` path; output carries the skill `directory` and `content`.
+  tool.subagent:
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Automation > Subagent.
+      - source_id: opencode/src-core-tool-subagent
+        mode: cite
+    mappings:
+      - native_name: subagent
+        argument_paths:
+          role: description
+          agent_type: agent
+          prompt: prompt
+        notes: Always runs in the background; passing a returned `sessionID` continues that child session.
+  tool.user_prompt:
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Interaction > Question.
+      - source_id: opencode/src-core-tool-question
+        mode: cite
+    mappings:
+      - native_name: question
+        argument_paths:
+          question: questions
+        notes: Each `questions[]` entry carries a header, prompt, and choices; per-entry key names were not confirmed.
+  tool.todo:
+    verification_status: verified
+    stability: experimental
+    feature_flag: experimental.todo
+    citations:
+      - source_id: opencode/src-core-tool-todo
+        mode: cite
+      - source_id: opencode/docs-config
+        mode: cite
+        notes: Experimental > Todos; `experimental.todo` defaults to `false`.
+    mappings:
+      - native_name: todowrite
+        argument_paths:
+          todos: todos
+        feature_flag: experimental.todo
+native_only_tools:
+  execute:
+    description: Code Mode JavaScript runtime that calls and combines catalog tools, including MCP tools.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Automation > Execute.
+  generate_image:
+    description: Generates or edits images with a connected image model.
+    verification_status: verified
+    stability: experimental
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Images > Image generate.
+  opencode_session_rename:
+    description: Renames the current or a selected session when Code Mode is off.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Automation > Sessions.
+  opencode_session_move:
+    description: Moves the current or a selected session to another directory when Code Mode is off.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Automation > Sessions.
+  opencode_list_mcp_resources:
+    description: Lists resources of an MCP server.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Actions table.
+  opencode_read_mcp_resource:
+    description: Reads an MCP resource addressed as `<server>:<uri>`.
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-permissions
+        mode: cite
+        notes: Actions table.

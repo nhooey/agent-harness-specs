@@ -1,0 +1,30 @@
+schema_version: 1
+harness: antigravity-cli
+display_name: Antigravity CLI
+vendor: Google
+binary: agy
+verified_local_version: 1.6.0
+verified_docs_version: 1.6.0
+verified_at: 2026-12-19
+version_source_ids:
+  - antigravity-cli/cli-version
+  - antigravity-cli/changelog
+  - antigravity-cli/cli-changelog
+architecture:
+  runtime: Terminal coding-agent CLI
+  config_formats: [json, markdown]
+  extension_model: Synchronous command hooks, MCP servers, skills, rules, subagents, and plugins under the shared Antigravity configuration root.
+  summary: Hooks exchange strict camelCase protojson over stdin/stdout; release notes ship both on the public changelog and inside the binary (`agy changelog`).
+nav_links:
+  - label: Google Antigravity
+    url: https://antigravity.google
+    kind: homepage
+  - label: Antigravity CLI documentation
+    url: https://antigravity.google/docs/cli/using
+    kind: official_docs
+  - label: Antigravity changelog
+    url: https://antigravity.google/docs/changelog
+    kind: changelog
+  - label: speakeasy-api/agenthooks
+    url: https://github.com/speakeasy-api/agenthooks
+    kind: upstream_oracle

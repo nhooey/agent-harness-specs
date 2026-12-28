@@ -1,0 +1,349 @@
+schema_version: 1
+
+domains:
+  session:
+    description: Session bootstrap, environment, configuration, and workspace transitions.
+  prompt:
+    description: User prompt submission and slash-command expansion.
+  model:
+    description: Individual model requests, model switches, and request transforms.
+  tool:
+    description: Tool invocation boundaries.
+  permission:
+    description: Permission prompts, denials, and MCP elicitations.
+  compaction:
+    description: Context compaction.
+  subagent:
+    description: Child agents and teammates.
+  task:
+    description: Task and checklist items tracked by the harness.
+  turn:
+    description: Agent turn termination, idleness, errors, interrupts, and notifications.
+
+boundary_kinds:
+  intercept_before:
+    description: Fires before an action and may block or rewrite it.
+  intercept_after:
+    description: Fires after an action and may observe or rewrite its result.
+  lifecycle_transition:
+    description: Marks a state transition; usually observe-only.
+  transform:
+    description: Rewrites data in flight (prompt, messages, tool definitions, environment) without a block decision.
+
+capabilities:
+  observe:
+    description: Receive the event payload.
+  block:
+    description: Prevent the action from proceeding.
+  ask_user:
+    description: Escalate the decision to an interactive user prompt.
+  force_ask:
+    description: Escalate to a user prompt even when a cached "always allow" approval exists.
+  defer:
+    description: Pause the action for an external decision and resume later.
+  mutate_input:
+    description: Rewrite the action input before it runs.
+  mutate_output_blind:
+    description: Replace the action result without receiving the original result.
+  mutate_output_rmw:
+    description: Read the original action result and return a modified one.
+  inject_context:
+    description: Add messages or context the model sees on its next request.
+  veto_stop:
+    description: Refuse turn or agent completion and force continuation.
+
+events:
+  session.start:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: null
+    description: A session starts, resumes, or restarts after compaction.
+  session.end:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: A session terminates or is deleted.
+  session.setup:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: null
+    description: One-time repository bootstrap or maintenance run outside a normal session start.
+  session.config_changed:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: trait:governance_lifecycle
+    description: Settings, skills, or other configuration change during a running session.
+  session.cwd_changed:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The working directory changes.
+  session.directory_added:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: An additional workspace directory joins the session.
+  session.instructions_loaded:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: trait:governance_lifecycle
+    description: Instruction or rule files load into context at startup, lazily, or after compaction.
+  session.worktree_created:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: trait:governance_lifecycle
+    description: The harness creates a git worktree for isolated work.
+  session.worktree_removed:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The harness removes a git worktree it created.
+  session.file_changed:
+    domain: session
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: A watched file changes on disk.
+  session.shell_env:
+    domain: session
+    boundary_kind: transform
+    synchronous_capable: true
+    supported_capabilities: [mutate_input]
+    associated_trait: trait:runtime_shaping
+    description: Shell environment variables are computed before command execution.
+  prompt.before_submit:
+    domain: prompt
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, mutate_input, inject_context]
+    associated_trait: null
+    description: A user prompt is about to reach the model.
+  prompt.before_command_expand:
+    domain: prompt
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, mutate_input, inject_context]
+    associated_trait: null
+    description: A slash command is about to expand into a prompt.
+  prompt.after_command_execute:
+    domain: prompt
+    boundary_kind: intercept_after
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: A slash command finished executing.
+  model.before_call:
+    domain: model
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, mutate_input, inject_context]
+    associated_trait: trait:per_llm_call_transform
+    description: Any model request inside the agent loop, including follow-up calls after tool results.
+  model.after_call:
+    domain: model
+    boundary_kind: intercept_after
+    synchronous_capable: true
+    supported_capabilities: [observe, block, inject_context, veto_stop]
+    associated_trait: null
+    description: A model response arrived, before the loop decides whether to continue.
+  model.before_switch:
+    domain: model
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: null
+    description: The active model is about to change.
+  model.after_switch:
+    domain: model
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The active model changed.
+  model.system_transform:
+    domain: model
+    boundary_kind: transform
+    synchronous_capable: true
+    supported_capabilities: [mutate_input]
+    associated_trait: trait:per_llm_call_transform
+    description: The system prompt is rewritten before a model request.
+  model.messages_transform:
+    domain: model
+    boundary_kind: transform
+    synchronous_capable: true
+    supported_capabilities: [mutate_input]
+    associated_trait: trait:per_llm_call_transform
+    description: The message history is rewritten before a model request.
+  model.tool_definition_transform:
+    domain: model
+    boundary_kind: transform
+    synchronous_capable: true
+    supported_capabilities: [mutate_input]
+    associated_trait: trait:runtime_shaping
+    description: Tool descriptions or parameter schemas are rewritten before the model sees them.
+  tool.before_execute:
+    domain: tool
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, ask_user, force_ask, defer, mutate_input, inject_context]
+    associated_trait: null
+    description: A tool call is about to execute.
+  tool.after_execute:
+    domain: tool
+    boundary_kind: intercept_after
+    synchronous_capable: true
+    supported_capabilities: [observe, mutate_output_blind, mutate_output_rmw, inject_context]
+    associated_trait: trait:post_tool_read_modify_write
+    description: A tool call completed.
+  tool.after_failure:
+    domain: tool
+    boundary_kind: intercept_after
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: null
+    description: A tool call failed.
+  tool.after_batch:
+    domain: tool
+    boundary_kind: intercept_after
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: null
+    description: A full round of parallel tool calls resolved.
+  tool.before_skill_shell:
+    domain: tool
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: null
+    description: An inline shell command embedded in a skill is about to run.
+  permission.before_ask:
+    domain: permission
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, ask_user, mutate_input]
+    associated_trait: trait:permission_intercept
+    description: The harness is about to show a permission prompt.
+  permission.denied:
+    domain: permission
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: null
+    description: A permission decision denied a tool call.
+  permission.elicitation_before:
+    domain: permission
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, mutate_input]
+    associated_trait: null
+    description: An MCP server requests user input.
+  permission.elicitation_after:
+    domain: permission
+    boundary_kind: intercept_after
+    synchronous_capable: true
+    supported_capabilities: [observe, block, mutate_output_rmw]
+    associated_trait: null
+    description: The user answered an MCP elicitation.
+  compaction.before:
+    domain: compaction
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, block, inject_context]
+    associated_trait: trait:compaction_guard
+    description: Context compaction is about to run.
+  compaction.after:
+    domain: compaction
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: trait:compaction_guard
+    description: Context compaction finished.
+  subagent.start:
+    domain: subagent
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, inject_context]
+    associated_trait: trait:governance_lifecycle
+    description: A child agent starts.
+  subagent.stop:
+    domain: subagent
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, veto_stop]
+    associated_trait: null
+    description: A child agent is about to finish.
+  subagent.teammate_idle:
+    domain: subagent
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, veto_stop]
+    associated_trait: null
+    description: A teammate agent is about to go idle.
+  task.created:
+    domain: task
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: null
+    description: A task or checklist item is created.
+  task.completed:
+    domain: task
+    boundary_kind: lifecycle_transition
+    synchronous_capable: true
+    supported_capabilities: [observe, block]
+    associated_trait: null
+    description: A task or checklist item is marked complete.
+  turn.before_stop:
+    domain: turn
+    boundary_kind: intercept_before
+    synchronous_capable: true
+    supported_capabilities: [observe, veto_stop, inject_context]
+    associated_trait: trait:stop_veto
+    description: The agent is about to end its turn.
+  turn.idle:
+    domain: turn
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The agent returned control and is waiting for input.
+  turn.error:
+    domain: turn
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: A turn ended because of an API or runtime error.
+  turn.interrupt:
+    domain: turn
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The user interrupted a running turn.
+  turn.notification:
+    domain: turn
+    boundary_kind: lifecycle_transition
+    synchronous_capable: false
+    supported_capabilities: [observe]
+    associated_trait: null
+    description: The harness raises a user-facing notification such as a permission or idle alert.

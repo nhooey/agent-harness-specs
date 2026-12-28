@@ -1,0 +1,265 @@
+schema_version: 1
+harness: opencode
+notes: V2 persists sessions in one SQLite database; the pinned schema defines no V1 `session`, `message`, or `part` tables.
+telemetry:
+  telemetry.otel_metrics:
+    verification_status: unverified
+    notes: The telemetry export section documents logs and traces only.
+  telemetry.otel_logs:
+    config: [OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS, OTEL_RESOURCE_ATTRIBUTES]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Export telemetry section; logs go to `<endpoint>/v1/logs`.
+    notes: The background service needs the variables via `opencode service set env`.
+  telemetry.otel_traces:
+    config: [OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS, OTEL_RESOURCE_ATTRIBUTES]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Export telemetry section; traces go to `<endpoint>/v1/traces` and cover model calls and tool runs.
+  telemetry.cli_log_file:
+    native_name: $XDG_DATA_HOME/opencode/log/opencode.log
+    config: [--log-level, --print-logs]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Read logs section.
+      - source_id: opencode/cli-help
+        mode: cite
+      - source_id: opencode/src-util-global
+        mode: cite
+        notes: '`log` is `<data>/log`.'
+    notes: Lines carry `run` and `role` fields; `role=server` covers session, provider, plugin, permission, and tool activity.
+  telemetry.internal_event_bus:
+    native_name: ctx.event.subscribe
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-plugin-promise-event
+        mode: cite
+      - source_id: opencode/src-core-event-logger
+        mode: cite
+        notes: The built-in logger records only `agent.updated`, `provider.updated`, `model.updated`, `command.updated`, and `config.updated`.
+    notes: Plugins subscribe to the public server event stream, filtered by `types`.
+signals:
+  signal.skill_activated:
+    native_name: session.skill.activated
+    channels: [telemetry.internal_event_bus]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+        notes: Durable event with `id`, `name`, and `text`.
+  signal.instructions_loaded:
+    native_name: session.instructions.updated
+    channels: [telemetry.internal_event_bus]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+  signal.compaction:
+    native_name: session.compaction.ended
+    channels: [telemetry.internal_event_bus]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+        notes: '`session.compaction.started` (`reason` auto or manual), `ended` (summary `text`), and `failed`.'
+  signal.tool_details:
+    native_name: session.tool.called
+    channels: [telemetry.internal_event_bus, telemetry.otel_traces]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+        notes: '`session.tool.called`, `session.tool.success`, and `session.tool.failed`.'
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Export telemetry section; tool runs are traced.
+  signal.cost_tokens:
+    native_name: session.usage.recorded
+    channels: [telemetry.internal_event_bus]
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+      - source_id: opencode/src-core-session-sql
+        mode: cite
+        notes: '`session_v2` keeps `cost` and `tokens_*` totals.'
+ui:
+  ui.status_line:
+    native_name: context.ui.slot
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-build-plugins-cli
+        mode: cite
+        notes: Slots section; `home.footer.status` and `prompt.footer.status`.
+    notes: TUI plugins render into status slots; there is no command-driven status line.
+  ui.osc_progress:
+    verification_status: unverified
+    notes: The TUI documents OSC 7501 result badges (`experimental.terminal-results` in `cli.json`), not `OSC 9;4` progress.
+transcript_stores:
+  opencode_db:
+    path: $XDG_DATA_HOME/opencode/opencode.db
+    format: sqlite
+    subagent_storage_model: parent_fk_row
+    record_types: [session_v2, session_message, session_part, session_inbox, instruction_state, instruction_blob, instruction_entry, event]
+    verification_status: verified
+    citations:
+      - source_id: opencode/docs-troubleshooting
+        mode: cite
+        notes: Database location; `OPENCODE_DB` overrides it.
+      - source_id: opencode/src-core-session-sql
+        mode: cite
+      - source_id: opencode/src-core-database-schema-gen
+        mode: cite
+      - source_id: opencode/docs-cli
+        mode: cite
+        notes: '`opencode debug paths db` prints the path for the release channel.'
+    notes: Rows carry `time_updated`, so append-only behavior is not assumed; inspect only a backup or fixture copy.
+  v1_legacy_tables:
+    path: $XDG_DATA_HOME/opencode/opencode.db
+    format: sqlite
+    record_types: [session, message, part]
+    stability: deprecated
+    verification_status: unverified
+    notes: The pinned generated schema creates no V1 tables; databases upgraded from V1 may retain them.
+transcript_elements:
+  transcript.skill_catalog:
+    stores: [opencode_db]
+    verification_status: unverified
+    notes: Skill guidance is part of the initial instructions; no `core/skill-guidance` instruction key exists at the pinned revision.
+  transcript.rules_instructions:
+    persistence: verbatim
+    hash_fidelity: sha256_full
+    stores: [opencode_db]
+    native_marker: '`instruction_blob` value for key `core/instructions` (`[{ path, content }]`), referenced from `instruction_state`'
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-core-instruction-discovery
+        mode: cite
+      - source_id: opencode/src-core-instructions-index
+        mode: cite
+        notes: '`hash` is SHA-256 hex over canonical JSON.'
+      - source_id: opencode/src-core-session-sql
+        mode: cite
+        notes: '`InstructionBlobTable` and `InstructionStateTable`.'
+  transcript.skill_load_event:
+    persistence: verbatim
+    stores: [opencode_db]
+    native_marker: '`session_part` tool call `skill` with `{ "id": ... }`; durable `session.skill.activated` event'
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-tool-skill
+        mode: cite
+      - source_id: opencode/src-schema-session-event
+        mode: cite
+    notes: Skills read directly by path surface as `read` tool calls; the part JSON shape was not inspected.
+  transcript.skill_body:
+    persistence: verbatim
+    path_fidelity: discovery_dir_only
+    hash_fidelity: none
+    stores: [opencode_db]
+    native_marker: '`skill` tool output `content` and `directory`; `session.skill.activated.text`'
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-tool-skill
+        mode: cite
+        notes: '`Output` carries `directory` and `content`.'
+      - source_id: opencode/docs-skills
+        mode: cite
+        notes: Loading section; the body is added without frontmatter.
+  transcript.tool_call:
+    persistence: verbatim
+    stores: [opencode_db]
+    native_marker: '`session_part` rows keyed by `call_id`'
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-session-sql
+        mode: cite
+        notes: '`SessionPartTable`.'
+  transcript.tool_result:
+    persistence: truncated
+    stores: [opencode_db]
+    native_marker: '`session_part` tool result data'
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-config
+        mode: cite
+        notes: Output section; `tool_output.max_lines` and `max_bytes`.
+      - source_id: opencode/docs-tools
+        mode: cite
+        notes: Large shell and webfetch output keeps the full text in a managed file.
+  transcript.subagent_link:
+    persistence: verbatim
+    stores: [opencode_db]
+    native_marker: '`session_v2.parent_id`'
+    verification_status: verified
+    citations:
+      - source_id: opencode/src-core-session-sql
+        mode: cite
+      - source_id: opencode/src-core-tool-subagent
+        mode: cite
+  transcript.compaction_boundary:
+    persistence: verbatim
+    stores: [opencode_db]
+    native_marker: Compaction summary message whose `metadata.keepID` marks the first message kept verbatim
+    verification_status: partial
+    citations:
+      - source_id: opencode/src-core-session-compaction
+        mode: cite
+        notes: '`Result` type comment.'
+    notes: Native provider compaction stores a `native.messages` replacement window instead.
+  transcript.post_compaction_skills:
+    persistence: inferred_from_tool
+    stores: [opencode_db]
+    verification_status: partial
+    citations:
+      - source_id: opencode/docs-compaction
+        mode: cite
+        notes: About 15,000 recent tokens (`compaction.keep.tokens`) stay beside the summary.
+      - source_id: opencode/src-core-session-compaction
+        mode: cite
+        notes: The summary prompt excludes instruction files, which are re-supplied separately.
+    notes: Skill bodies survive only inside the retained tail or when reloaded; `AGENTS.md` instructions are re-supplied after compaction.
+compaction:
+  marker: Summary message with `metadata.keepID`; `session.compaction.started` and `session.compaction.ended` events
+  retention: tail_window_only
+  verification_status: partial
+  citations:
+    - source_id: opencode/docs-compaction
+      mode: cite
+    - source_id: opencode/src-core-session-compaction
+      mode: cite
+  notes: V1 recorded `part.type` `compaction` with `tail_start_id`; V2 references the kept tail by `keepID`.
+live_capture_requirements:
+  - closes: [transcript.skill_catalog]
+    event: session.start
+    priority: recommended
+    purpose: In plugin `setup`, snapshot `ctx.skill.list()` with resolved paths and SHA-256 digests.
+    verification_status: unverified
+  - closes: [transcript.rules_instructions]
+    event: model.before_call
+    priority: recommended
+    purpose: In the `context` hook, record `metadata.experimental.instructions` (`{ key, text }`) from the system part.
+    verification_status: unverified
+  - closes: [transcript.compaction_boundary, transcript.post_compaction_skills]
+    event: compaction.before
+    priority: recommended
+    purpose: In the `compaction` hook, record the summarized messages and which skill bodies fall outside the kept tail.
+    verification_status: unverified
+  - closes: [transcript.skill_body]
+    event: tool.after_execute
+    tool_class: tool.skill
+    priority: recommended
+    purpose: In `execute.after` for `skill`, record the skill directory realpath and a SHA-256 of `content`.
+    verification_status: unverified
+  - closes: [transcript.skill_body]
+    event: tool.after_execute
+    tool_class: tool.file_read
+    priority: recommended
+    purpose: In `execute.after` for `read` of `*/SKILL.md`, record the realpath and a SHA-256 of the file.
+    verification_status: unverified

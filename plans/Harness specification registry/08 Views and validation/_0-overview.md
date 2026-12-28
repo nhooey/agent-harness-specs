@@ -1,5 +1,5 @@
 ---
-state: approved
+state: implemented
 needs:
   - cross-domain-schema-validation
   - human-and-agent-reference-docs
@@ -21,7 +21,7 @@ The repository root on `master` (`fd64a19`) contains the initial skeleton (`READ
 > [!WARNING]
 > Do not hand-maintain full duplicate prose matrices of every hook, tool, and path inside `README.md` or `AGENTS.md`; those documents are high-signal navigation pointers and summary capability rollups whose authoritative detail lives in `canonical/*.yaml` and `harnesses/*/*.yaml`.
 
-- Do not rely on `check-jsonschema` alone for referential integrity; JSON Schema validates single-document shape, so cross-file ID references (`canonical_id`, `trait:*`, `tool.*`, `scope.*`, `source_id`) must be verified explicitly via `scripts/check-refs.jq` and `citena verify`.
+- Do not rely on single-document schema validation alone for referential integrity; cross-file ID references (`canonical_id`, `trait:*`, `tool.*`, `scope.*`, `source_id`) must be verified explicitly via `scripts/registry/refs.clj` and `citena verify`.
 
 ## Subsystem contract
 
@@ -29,11 +29,11 @@ The repository root on `master` (`fd64a19`) contains the initial skeleton (`READ
 
 ## Desired state
 
-- `canonical/index.yaml` enumerates all six cohesive specification domains (`tools`, `lifecycle`, `discovery`, `plugins`, `permissions-sandbox`, `observability`), their canonical files, harness leaf filenames, matching offline JSON Schema paths, and all four active harnesses (`claude-code`, `antigravity-cli`, `opencode`, `codex`), validating against `schemas/registry-index.schema.json`.
-- Every file under `canonical/`, `harnesses/`, `sources.yaml`, and `watch.yaml` passes `nix flake check` (offline JSON Schema validation, `yamllint`, `citena verify`, and zero-dangling-reference checks via `scripts/check-refs.jq`).
+- `canonical/index.yaml` enumerates all six cohesive specification domains (`tools`, `lifecycle`, `discovery`, `plugins`, `permissions-sandbox`, `observability`), their canonical files, harness leaf filenames, exported `.schema.json` paths and Malli schema keys, and all four active harnesses (`claude-code`, `antigravity-cli`, `opencode`, `codex`), validating against `:ahs/RegistryIndex` (`registry-index.schema.json`).
+- Every file under `canonical/`, `harnesses/`, `sources.yaml`, and `watch.yaml` passes `nix flake check` (Malli schema validation, offline Draft 2020-12 schema export + metaschema check, `yamllint`, `citena verify`, pure `registry.refs/check-all`, and Babashka unit tests in `test/registry_test.clj`).
 - `README.md`, `AGENTS.md`, and `CLAUDE.md` give human readers and coding agents low-token, task-routed access to every domain, validation command, and authoring invariant.
 
 ### Check
 
-- `nix flake check` exits `0`, confirming `check-jsonschema`, `yamllint`, `scripts/check-refs.jq`, `citena verify --sources sources.yaml --citations <extracted> --watch watch.yaml`, `plans check`, and `treefmt` pass across all four harnesses (`claude-code`, `antigravity-cli`, `opencode`, `codex`).
+- `nix flake check` exits `0`, confirming `bb -m registry.validate`, `bb -m registry-test`, `yamllint`, `citena verify --strict`, `plans check`, and `treefmt` pass across all four harnesses (`claude-code`, `antigravity-cli`, `opencode`, `codex`).
 - `rumdl` and `markdown-sentence-per-line` pass on `README.md`, `AGENTS.md`, `docs/**/*.md`, and `plans/**/*.md`.

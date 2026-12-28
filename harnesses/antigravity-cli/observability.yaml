@@ -1,0 +1,226 @@
+schema_version: 1
+harness: antigravity-cli
+telemetry:
+  telemetry.otel_metrics:
+    verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: '`Enable Telemetry` is an account-level toggle with no `settings.json` key and no exporter configuration.'
+  telemetry.otel_logs:
+    verification_status: unsupported
+  telemetry.otel_traces:
+    verification_status: unsupported
+  telemetry.cli_log_file:
+    native_name: --log-file
+    config: [--log-file]
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-reference
+        mode: cite
+        notes: Command-line flags.
+      - source_id: antigravity-cli/cli-help
+        mode: cite
+        notes: '`--log-file` flag.'
+    notes: The default log path is undocumented.
+  telemetry.internal_event_bus:
+    verification_status: unsupported
+signals:
+  signal.skill_activated:
+    native_name: Skills Used
+    verification_status: partial
+    release_range:
+      changed_in: 1.5.30
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.30 records `"Skills Used"` skill paths as normalized `file://` URIs.
+    notes: Surfaces in the Remote Control Overview panel; hooks observe activation only as `read_file` on `*/SKILL.md`.
+  signal.instructions_loaded:
+    verification_status: unsupported
+    notes: No hook or event reports rule files entering context; `/context` shows aggregate customization tokens only.
+  signal.compaction:
+    native_name: checkpoint
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-cli-headless
+        mode: cite
+        notes: '`stream-json` `step_update` with `step_type: "checkpoint"`.'
+      - source_id: antigravity-cli/docs-cli-context
+        mode: cite
+        notes: Checkpoints and tracked files.
+  signal.tool_details:
+    native_name: toolCall
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreToolUse` and `PostToolUse` payloads (`toolCall.name`, `toolCall.args`, `result`, `error`).'
+      - source_id: antigravity-cli/docs-cli-headless
+        mode: cite
+        notes: '`step_update.tool_info` (`name`, `parameters`, `output`, `error`).'
+  signal.cost_tokens:
+    native_name: usage
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-headless
+        mode: cite
+        notes: '`usage` token counts in `json` results and per-step `stream-json` updates.'
+      - source_id: antigravity-cli/docs-cli-statusline
+        mode: cite
+        notes: '`context_window` and estimated `cost` fields.'
+ui:
+  ui.status_line:
+    native_name: statusLine
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-statusline
+        mode: cite
+        notes: Status line configuration and available JSON fields.
+    notes: Script runs at most every 300 ms with a 5-second limit and receives `transcript_path`, `subagents`, `context_window`, and `cost`.
+  ui.osc_progress:
+    native_name: AGY_CLI_OSC94
+    verification_status: verified
+    citations:
+      - source_id: antigravity-cli/docs-cli-statusline
+        mode: cite
+        notes: Terminal progress bar (OSC 9;4).
+transcript_stores:
+  session_jsonl:
+    path: $HOME/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl
+    format: jsonl
+    append_only: true
+    truncation: Long step fields are truncated; the untruncated copy lives in `transcript_full.jsonl`.
+    subagent_storage_model: separate_file
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Common input fields (`transcriptPath`).
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.26 makes failed appends to `transcript.jsonl` and `transcript_full.jsonl` roll back cleanly.
+    notes: Each subagent is its own conversation with its own brain directory; the record schema and truncation rule are undocumented.
+  session_full_jsonl:
+    path: $HOME/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl
+    format: jsonl
+    append_only: true
+    subagent_storage_model: separate_file
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/changelog
+        mode: cite
+        notes: CLI 1.5.26 and 1.5.22 entries name `transcript_full.jsonl` alongside `transcript.jsonl`.
+    notes: Untruncated variant; record schema is undocumented.
+  conversation_db:
+    path: $HOME/.gemini/antigravity-cli/conversations/
+    format: sqlite
+    subagent_storage_model: separate_file
+    verification_status: unverified
+    notes: '`agy conversations compact` operates on per-conversation SQLite databases and keeps backups in `conversations_precompact/` inside the app data directory; file names and schema are undocumented.'
+transcript_elements:
+  transcript.skill_catalog:
+    persistence: omitted
+    path_fidelity: none
+    hash_fidelity: none
+    verification_status: unverified
+    notes: The per-turn skill list in the system prompt is not observed in `transcript*.jsonl`.
+  transcript.rules_instructions:
+    persistence: omitted
+    path_fidelity: none
+    hash_fidelity: none
+    verification_status: unverified
+    notes: Rule and `AGENTS.md` content injected into the system prompt is not observed in `transcript*.jsonl`.
+  transcript.skill_load_event:
+    persistence: inferred_from_tool
+    path_fidelity: symlink_path
+    hash_fidelity: none
+    stores: [session_jsonl, session_full_jsonl]
+    native_marker: read_file with Path matching */SKILL.md
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-skills
+        mode: cite
+        notes: How the agent uses skills (activation reads `SKILL.md`).
+    notes: Path fidelity reflects the `Path` argument as the agent wrote it; slash-command invocations inline the skill without a tool call.
+  transcript.skill_body:
+    persistence: verbatim
+    stores: [session_full_jsonl]
+    verification_status: unverified
+    notes: The `read_file` result holding the skill body is observed verbatim in `transcript_full.jsonl` and truncated in `transcript.jsonl`.
+  transcript.tool_call:
+    persistence: verbatim
+    stores: [session_jsonl, session_full_jsonl]
+    verification_status: unverified
+  transcript.tool_result:
+    persistence: truncated
+    stores: [session_jsonl]
+    verification_status: unverified
+    notes: Full results are observed in `transcript_full.jsonl`.
+  transcript.subagent_link:
+    persistence: inferred_from_tool
+    stores: [session_jsonl, session_full_jsonl]
+    native_marker: invoke_subagent calls plus rootConversationId in hook payloads
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: Common input fields (`rootConversationId`, CLI 1.5.22+).
+      - source_id: antigravity-cli/docs-cli-headless
+        mode: cite
+        notes: '`subagent_info.subagents[]` (`type_name`, `role`, `conversation_id`, `log_uri`).'
+  transcript.compaction_boundary:
+    persistence: verbatim
+    native_marker: checkpoint step
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-compact
+        mode: cite
+        notes: What compaction preserves (earlier messages stay in saved session history).
+      - source_id: antigravity-cli/docs-cli-headless
+        mode: cite
+        notes: '`step_type: "checkpoint"`.'
+  transcript.post_compaction_skills:
+    persistence: omitted
+    path_fidelity: none
+    hash_fidelity: none
+    verification_status: unverified
+    notes: No record lists which skill bodies survive a checkpoint.
+compaction:
+  marker: checkpoint step (`Conversation compacted` divider in the TUI)
+  retention: evicted_summary_only
+  verification_status: partial
+  citations:
+    - source_id: antigravity-cli/docs-compact
+      mode: cite
+      notes: Overview and what compaction preserves.
+  notes: Older raw steps, including `read_file` skill bodies, are replaced by a structured summary; rules, the skill catalog, tools, and MCP servers stay active.
+live_capture_requirements:
+  - closes: [transcript.skill_catalog, transcript.rules_instructions]
+    event: session.start
+    priority: mandatory
+    purpose: Snapshot resolved paths and SHA-256 digests of discovered skills and rules, because neither the catalog nor rule content is persisted.
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`SessionStart` payload (`workspacePaths`, `conversationId`, `rootConversationId`).'
+  - closes: [transcript.skill_load_event, transcript.skill_body]
+    event: tool.before_execute
+    tool_class: tool.file_read
+    priority: mandatory
+    purpose: Log realpath and SHA-256 when a `read_file` `Path` matches `*/SKILL.md` or a rule file.
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreToolUse` payload (`toolCall.name`, `toolCall.args.Path`).'
+  - closes: [transcript.compaction_boundary, transcript.post_compaction_skills]
+    event: model.before_call
+    priority: mandatory
+    purpose: Detect checkpoints from `initialNumSteps` drops and record which loaded skills were evicted.
+    verification_status: partial
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: cite
+        notes: '`PreInvocation` payload (`invocationNum`, `initialNumSteps`).'

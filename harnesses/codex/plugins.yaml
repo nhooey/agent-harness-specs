@@ -1,0 +1,119 @@
+schema_version: 1
+harness: codex
+surfaces:
+  plugin.hooks:
+    paths: [hooks/hooks.json]
+    verification_status: verified
+    stability: stable
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Plugin-bundled hooks; manifest `hooks` (path, path array, inline object, or object array) replaces the default file.
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Bundled MCP servers and lifecycle hooks; hooks are untrusted until reviewed and block public directory listing.
+    notes: Supported for manually installed plugins; bundled-script changes require a new trust review.
+  plugin.skills:
+    paths: [skills/]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Plugin structure; portable packages discover skills from root `skills/`.
+  plugin.commands:
+    verification_status: unverified
+  plugin.mcp_servers:
+    paths: [mcp.json, .mcp.json]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Portable `mcp.json` with Agent Plugins schema; the compatibility scaffold uses `.mcp.json`.
+      - source_id: codex/docs-mcp
+        mode: cite
+        notes: Plugin-provided MCP servers; user config controls `plugins.<plugin>.mcp_servers.<server>` state and tool policy.
+  plugin.custom_tools:
+    verification_status: unverified
+    notes: '`.app.json` maps registered ChatGPT MCP connectors (`plugin_asdk_app...`) rather than native tools.'
+  plugin.subagents:
+    verification_status: unverified
+  plugin.rules:
+    verification_status: unverified
+  plugin.push_channels:
+    verification_status: unverified
+  plugin.runtime_transforms:
+    verification_status: unsupported
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: absence
+        notes: Plugin structure enumerates manifest, skills, MCP config, apps mapping, hooks, and assets; no in-process code surface exists.
+  plugin.tui:
+    verification_status: unverified
+    notes: '`interface` metadata (`displayName`, `logo`, `brandColor`) styles plugin listings only.'
+packaging:
+  packaging.manifest:
+    value: plugin.json
+    format: json
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Plugin structure and Add OpenAI-specific metadata; `extensions.com.openai` replaces the `.codex-plugin/plugin.json` overlay.
+    notes: Root `plugin.json` declares the Agent Plugins schema; `.codex-plugin/plugin.json` remains a compatibility fallback.
+  packaging.marketplace:
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: How local marketplaces work; installs come from marketplace entries (`local`, `url`, `git-subdir`, `npm` sources).
+      - source_id: codex/cli-plugin-help
+        mode: cite
+        notes: '`codex plugin add` installs from a configured or remote marketplace.'
+  packaging.symlink_tolerance:
+    value: null
+    verification_status: unverified
+  packaging.readonly_store:
+    value: null
+    verification_status: unverified
+    notes: Codex installs a copy under `$CODEX_HOME/plugins/cache/`, so the source root is not loaded in place.
+  packaging.hook_file_path:
+    value: hooks/hooks.json
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-hooks
+        mode: cite
+        notes: Plugin-bundled hooks; manifest paths must be `./`-prefixed and stay inside the plugin root.
+  packaging.activation_scopes:
+    scopes: [scope.personal, scope.project, scope.org]
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Enable or disable a plugin for a repo; user, trusted-project, cloud-managed, and system config set `plugins."<plugin>@<marketplace>".enabled`.
+      - source_id: codex/docs-config-reference
+        mode: cite
+        notes: '`plugins._default.enabled` and `plugins.<plugin>.enabled`.'
+  packaging.agent_plugins_standard:
+    value: '1.0.0'
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Portable packages use root `plugin.json`, `skills/`, and `mcp.json` matching Agent Plugins 1.0.0; `.codex-plugin/plugin.json` remains a fallback.
+      - source_id: shared/spec-agent-plugins
+        mode: cite
+        notes: Agent Plugins 1.0.0 standard layout.
+  packaging.vendor_namespace_dir:
+    value: extensions.com.openai
+    verification_status: verified
+    citations:
+      - source_id: codex/docs-plugins-packaging
+        mode: cite
+        notes: Add OpenAI-specific metadata; `extensions.com.openai` in `plugin.json` replaces the `.codex-plugin/plugin.json` overlay.
+      - source_id: shared/spec-agent-plugins-schema
+        mode: cite
+        notes: Reverse-domain `extensions` object in `plugin.schema.json`.
+  packaging.component_isolation:
+    value: null
+    verification_status: unverified

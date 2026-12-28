@@ -1,5 +1,5 @@
 ---
-state: proposed
+state: implemented
 observed-commit: fd64a19
 needs:
   - isolated-harness-runner
