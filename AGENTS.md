@@ -37,6 +37,7 @@ Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `
 ## Validation
 
 - `nix flake check` runs the Babashka registry validator (`checks.<system>.registry`), unit tests (`checks.<system>.tests`), `plans check --strict`, and `treefmt` (`nixfmt`, `rumdl`, `markdown-sentence-per-line` via `scripts/check_sentence_per_line.clj`).
+- `nix build --no-link .#registry` builds a minimal read-only registry bundle (`canonical/`, `harnesses/`, `experiments/*/*/results.yaml`, and exported Draft 2020-12 `schemas/`) for pinned downstream consumers.
 - `nix build --no-link .#schemas` exports all 18 Draft 2020-12 `.schema.json` files offline from `schemas.core`.
 - `nix develop -c validate` runs `bb -m registry.validate` and `nix develop -c tests` runs `bb -m registry-test` against the working tree; new files must be `git add`ed before `nix flake check` sees them.
 

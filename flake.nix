@@ -139,13 +139,38 @@
           };
 
           srcClasspath = "${src}:${src}/scripts:${src}/experiments/runner:${src}/test:${malliClasspath}";
-        in
-        {
-          packages.schemas = pkgs.runCommand "agent-harness-specs-schemas" {
+
+          schemasPkg = pkgs.runCommand "agent-harness-specs-schemas" {
             inherit src;
             nativeBuildInputs = [ pkgs.babashka ];
             BABASHKA_CLASSPATH = srcClasspath;
           } ''bb -m export-schemas --out "$out"'';
+
+          registryDataSrc = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.unions [
+              ./canonical
+              ./harnesses
+              (lib.fileset.fileFilter (file: file.name == "results.yaml") ./experiments)
+            ];
+          };
+
+          registryPkg = pkgs.runCommand "agent-harness-specs-registry" { } ''
+            mkdir -p "$out"
+            cp -r --no-preserve=mode "${registryDataSrc}/canonical" "$out/canonical"
+            cp -r --no-preserve=mode "${registryDataSrc}/harnesses" "$out/harnesses"
+            if [ -d "${registryDataSrc}/experiments" ]; then
+              cp -r --no-preserve=mode "${registryDataSrc}/experiments" "$out/experiments"
+            fi
+            cp -r --no-preserve=mode "${schemasPkg}" "$out/schemas"
+          '';
+        in
+        {
+          packages = {
+            default = registryPkg;
+            registry = registryPkg;
+            schemas = schemasPkg;
+          };
 
           checks = {
             registry = pkgs.runCommand "agent-harness-specs-registry" {
