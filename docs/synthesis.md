@@ -3,7 +3,7 @@
 Declarative, data-only specifications of coding-agent harness lifecycle events, capabilities, and per-harness hook mappings.
 This document distills the architectural discussion that motivated `agent-harness-specs` and links to the supporting research reports in [`docs/research/`](research/).
 
-**Historical snapshot:** this synthesis and the reports under [`docs/research/`](research/) capture initial discovery notes; `canonical/` and `harnesses/` are the authoritative specification once populated, and `citena` is a standalone Clojure (JVM) Phase 1 repository (`github:nhooey/citena`) exporting schemas and CLI verification rather than a Rust crate inside `agent-skills-citena`.
+**Historical snapshot:** this synthesis and the reports under [`docs/research/`](research/) capture initial discovery notes; `canonical/` and `harnesses/` are the authoritative specification, while `citena` (`github:nhooey/citena`), `agent-skills-citena`, and `norma` (`github:nhooey/norma`) have since shipped with separate single-responsibility boundaries documented in [Citena ecosystem alignment](research/prior-art/citena-alignment.md).
 
 ## Purpose and evolution
 
@@ -12,7 +12,7 @@ It is designed to mature across three consumption stages:
 
 1. **Stage 1 (Human reference):** an unstable, version-tracked reference catalog comparing harnesses, proprietary hook names, capabilities, and fidelity gaps.
 2. **Stage 2 (LLM inference):** a structured reference (with generated Markdown views) consumed by coding agents when authoring or porting cross-harness plugins and hooks.
-3. **Stage 3 (Programmatic consumption):** a JSON Schema 2020-12 validated data source consumed by downstream compilers and adapters (such as `agent-plugin-adapters` and a future `agent-skills-citena` compliance-check compiler) to emit native harness configs and surface capability gaps at build time.
+3. **Stage 3 (Programmatic consumption):** a JSON Schema 2020-12 validated data source consumed by downstream compilers and adapters (such as `norma` and `agent-plugin-adapters`) to emit native harness configs and surface capability gaps at build time.
 
 ## Why this repository exists
 
@@ -78,7 +78,7 @@ This repository fits into a broader three-part architecture for deterministic an
 - **Prior art:**
   - [Harness spec registries and cross-harness hook prior art](research/prior-art/harness-spec-registries.md)
   - [Compliance, sandboxing, parsing, and telemetry tools prior art](research/prior-art/compliance-and-enforcement-tools.md)
-  - [`agent-skills-citena` design alignment](research/prior-art/citena-alignment.md)
+  - [Citena ecosystem alignment](research/prior-art/citena-alignment.md)
 - **Harness verification:**
   - [Cross-harness lifecycle events and hook mapping](research/harnesses/lifecycle-events-and-hooks.md)
   - [Live and post-hoc observability, transcripts, and compaction](research/harnesses/observability-and-transcripts.md)

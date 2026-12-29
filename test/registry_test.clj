@@ -1,10 +1,12 @@
 (ns registry-test
   "Pure unit tests for Malli schemas, referential integrity, citena report evaluation, and GFM alert filtering."
   (:require
+   [babashka.fs :as fs]
    [cheshire.core :as json]
    [check-sentence-per-line :as spl]
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing run-tests]]
+   [export-schemas :as export-schemas]
    [registry.refs :as refs]
    [registry.validate :as validate]
    [schemas.core :as schemas]))
@@ -180,6 +182,20 @@
           (is (string/starts-with? r "#/$defs/") (str rel " ref must be local: " r))
           (is (contains? defs (subs r (count "#/$defs/")))
               (str rel " has dangling $ref: " r)))))))
+
+(deftest write-schemas-atomically-test
+  (let [tmp-dir (fs/create-temp-dir {:prefix "ahs-schemas-test-"})]
+    (try
+      (let [written (export-schemas/write-schemas! (str tmp-dir))
+            tmp-leftovers (fs/glob tmp-dir "**.tmp")]
+        (is (= 18 (count written)))
+        (is (empty? tmp-leftovers))
+        (doseq [rel written
+                :let [p (fs/path tmp-dir rel)]]
+          (is (fs/regular-file? p))
+          (is (map? (json/parse-string (slurp (str p)))))))
+      (finally
+        (fs/delete-tree tmp-dir)))))
 
 (defn- minimal-valid-registry
   []
@@ -632,6 +648,25 @@
                 "ledgers" []})]
       (is (not (:ok? res)))
       (is (= 1 (:policy-findings res)))))
+
+  (testing "non-strict report is rejected"
+    (let [res (validate/evaluate-citena-report
+               0
+               {"schema_version" 1
+                "passed" true
+                "strict" false
+                "drift_skipped" true
+                "exit_code" 0
+                "failures" []
+                "policy_findings" []
+                "unused_witnesses" []
+                "drift" {"summary" {"total" 0 "watch_gaps" 0}
+                         "results" []
+                         "watch_gaps" []}
+                "synth" {"fresh" true "results" [] "outputs" {} "summary" {"total" 0}}
+                "ledgers" []})]
+      (is (not (:ok? res)))
+      (is (some #(string/includes? % "strict: false") (:reasons res)))))
 
   (testing "watch gaps are rejected"
     (let [res (validate/evaluate-citena-report

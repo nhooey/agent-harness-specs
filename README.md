@@ -66,11 +66,12 @@ Private `local_file` witnesses and host-specific paths never enter this reposito
 
 | Repository | Responsibility |
 | --- | --- |
-| `citena` | Citation engine, exported `citations`, `sources`, `watch`, `policy`, and `ledger` schemas, and `citena verify`. |
-| `agent-skills-citena` | Compliance provenance and fallback-ladder compilation over traits and enforcement specs. |
+| `citena` | Skill-agnostic citation engine (`citena-graal` default), exported offline Draft 2020-12 schemas (`citations`, `config`, `sources`, `watch`, `ledger`, `verify-report`, and more), and `citena verify`. |
+| `norma` | Check-policy composer (`norma-graal` default) resolving layered `norma.yaml` policies and `check-fragments.yaml` catalogs against `agent-harness-specs` to emit native configs and `effective-enforcement.yaml`. |
+| `agent-skills-citena` | Cited skill composition (`frontier`/`standard`/`compact` projections), `check-fragments.yaml` emission, and fail-closed `effective-enforcement.yaml` consumption. |
 | `agent-plugin-adapters` | Executable cross-harness hook and plugin adapters. |
 | `agent-plugins-nix` | Nix plugin builders and activation modules. |
-| `agent-skills-nix` | Nix skill builders and catalog reconciliation. |
+| `agent-skills-nix` | Nix skill builders (`passthru.checkFragments`) and catalog reconciliation. |
 
 ## Validation
 
@@ -90,7 +91,7 @@ nix develop -c plans-check           # plans check --strict
 - Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`citena/sources.yaml`, `citena/watch.yaml`, `citena/citena.yaml`, and observation ledgers validate against `citena`'s exported JSON Schemas, with ledger `details` checked against `:ahs/ExperimentDetails`).
 - Pure extraction of all claim-level and provenance citations into strict YAML 1.2 (`{schema_version: 1, citations: [...]}`), validated against `citena`'s `citations.schema.json`.
 - Pure cross-file referential integrity and per-harness completeness via `registry.refs/check-all` ([`scripts/registry/refs.clj`](scripts/registry/refs.clj)).
-- `citena verify --strict --public-only --graph-only --format json --citations <extracted>` (auto-discovering `citena/`, plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on graph, schema, dangling `source_id`, policy, unused-witness, watch-gap, or ledger errors.
+- `citena verify --public-only --graph-only --format json --citations <extracted>` (auto-discovering `citena/` with `citena`'s shipped `drift.strict: true` default, plus `--ledger` per ledger), evaluated by `registry.validate/evaluate-citena-report` to fail on non-strict runs or graph, schema, dangling `source_id`, policy, unused-witness, watch-gap, or ledger errors.
 
 ## License
 

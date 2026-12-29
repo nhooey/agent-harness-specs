@@ -18,15 +18,27 @@
           (recur more val)
           {:ok? false :error (str "Unknown or incomplete argument: " flag)})))))
 
+(defn- write-file-atomically!
+  "Writes `content` to `dest` via a sibling temporary file and atomic rename."
+  [dest content]
+  (let [parent (fs/parent dest)
+        tmp (fs/create-temp-file {:dir parent :prefix ".schema-" :suffix ".tmp"})]
+    (try
+      (spit (str tmp) content)
+      (fs/move tmp dest {:replace-existing true :atomic-move true})
+      (catch Throwable t
+        (fs/delete-if-exists tmp)
+        (throw t)))))
+
 (defn write-schemas!
-  "Writes all exported Draft 2020-12 JSON Schemas into `out-dir`, returning the sorted vector of relative paths."
+  "Atomically writes all exported Draft 2020-12 JSON Schemas into `out-dir`, returning the sorted vector of relative paths."
   [out-dir]
   (let [rendered (schemas/export-json-schemas)]
     (fs/create-dirs out-dir)
     (doseq [[rel-path content] rendered]
       (let [dest (fs/path out-dir rel-path)]
         (fs/create-dirs (fs/parent dest))
-        (spit (str dest) content)))
+        (write-file-atomically! dest content)))
     (vec (keys rendered))))
 
 (defn -main
