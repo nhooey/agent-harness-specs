@@ -13,7 +13,7 @@
       ...
     }:
     let
-      citena = inputs'.citena.packages.citena;
+      citena = inputs'.citena.packages.default;
       citenaSchemas = inputs'.citena.packages.schemas;
       plans = inputs'.declarative-plans.packages.plans;
       sentencePerLine = inputs'.document-skills.packages.markdown-sentence-per-line;

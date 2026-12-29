@@ -41,10 +41,18 @@
        {"schema_version" 1
         "citations" (vec (concat claim-cits provenance-cits))}))))
 
+(def ^:private external-schema-files
+  "Maps external `citena` validation targets to exported filenames under `CITENA_SCHEMAS`."
+  {:external/citena-config "config.schema.json"
+   :external/sources "sources.schema.json"
+   :external/watch "watch.schema.json"
+   :external/ledger "ledger.schema.json"})
+
 (defn evaluate-citena-report
-  "Pure evaluation of `citena verify --strict --public-only --graph-only --format json` output.
-  Requires exit code 0, `passed: true`, `exit_code: 0`, zero top-level errors,
-  zero failures, zero error/warning policy findings, zero unused witnesses, and zero watch gaps."
+  "Pure evaluation of `citena verify --public-only --graph-only --format json` output.
+  Requires exit code 0, `passed: true`, `strict: true` (exercising `citena`'s shipped
+  `drift.strict: true` default), `exit_code: 0`, zero top-level errors, zero failures,
+  zero error/warning policy findings, zero unused witnesses, and zero drift watch gaps."
   [exit-code report]
   (if-not (map? report)
     {:ok? false
@@ -54,10 +62,10 @@
           policy-findings (vec (get report "policy_findings"))
           failing-policy (vec (filter #(#{"error" "warning"} (get % "severity")) policy-findings))
           unused (vec (get report "unused_witnesses"))
-          watch-gaps (vec (concat (get report "watch_gaps")
-                                  (get-in report ["drift" "watch_gaps"])))
+          watch-gaps (vec (get-in report ["drift" "watch_gaps"]))
           report-exit (get report "exit_code")
           passed? (true? (get report "passed"))
+          strict? (true? (get report "strict"))
           reasons (cond-> []
                     (not (zero? exit-code))
                     (conj (str "citena verify exited " exit-code))
@@ -67,6 +75,9 @@
 
                     (not passed?)
                     (conj "citena verify reported passed: false")
+
+                    (not strict?)
+                    (conj "citena verify reported strict: false")
 
                     has-errors?
                     (conj "citena verify reported top-level errors")
@@ -174,50 +185,35 @@
 (defn- validate-documents!
   [root citena-schemas registry-files docs]
   (step! "Malli schema validation (canonical, harness, experiment specs) + external citena schemas")
-  (doseq [rel registry-files]
-    (let [target (schemas/schema-key-for-path rel)]
-      (cond
-        (nil? target)
-        (fail! (str "no schema pairing for " rel))
-
-        (= target :external/citena-config)
-        (run-cmd! {:dir root}
-                  "check-jsonschema" "--quiet" "--schemafile"
-                  (str (fs/path citena-schemas "config.schema.json"))
-                  rel)
-
-        (= target :external/sources)
-        (run-cmd! {:dir root}
-                  "check-jsonschema" "--quiet" "--schemafile"
-                  (str (fs/path citena-schemas "sources.schema.json"))
-                  rel)
-
-        (= target :external/watch)
-        (run-cmd! {:dir root}
-                  "check-jsonschema" "--quiet" "--schemafile"
-                  (str (fs/path citena-schemas "watch.schema.json"))
-                  rel)
-
-        (= target :external/ledger)
-        (do
-          (run-cmd! {:dir root}
-                    "check-jsonschema" "--quiet" "--schemafile"
-                    (str (fs/path citena-schemas "ledger.schema.json"))
-                    rel)
-          (doseq [[idx entry] (map-indexed vector (get-in docs [rel "entries"]))]
-            (let [details (or (get entry "details") {})
-                  res (schemas/validate :ahs/ExperimentDetails details)]
-              (when-not (:ok? res)
-                (binding [*out* *err*]
-                  (println (format-schema-errors (str rel "#entries[" idx "].details") (:errors res))))
-                (fail! (str "ledger details violate :ahs/ExperimentDetails: " rel))))))
-
-        :else
-        (let [res (schemas/validate target (get docs rel))]
+  (let [paired (mapv (fn [rel]
+                       (let [target (schemas/schema-key-for-path rel)]
+                         (when (nil? target)
+                           (fail! (str "no schema pairing for " rel)))
+                         {:rel rel :target target}))
+                     registry-files)
+        external-groups (group-by :target (filter #(contains? external-schema-files (:target %)) paired))
+        malli-entries (remove #(contains? external-schema-files (:target %)) paired)]
+    (doseq [[target schema-file] external-schema-files
+            :let [rels (mapv :rel (get external-groups target))]
+            :when (seq rels)]
+      (apply run-cmd! {:dir root}
+             "check-jsonschema" "--quiet" "--schemafile"
+             (str (fs/path citena-schemas schema-file))
+             rels))
+    (doseq [{:keys [rel]} (get external-groups :external/ledger)]
+      (doseq [[idx entry] (map-indexed vector (get-in docs [rel "entries"]))]
+        (let [details (or (get entry "details") {})
+              res (schemas/validate :ahs/ExperimentDetails details)]
           (when-not (:ok? res)
             (binding [*out* *err*]
-              (println (format-schema-errors rel (:errors res))))
-            (fail! (str "Malli schema validation failed for " rel " (" target ")"))))))))
+              (println (format-schema-errors (str rel "#entries[" idx "].details") (:errors res))))
+            (fail! (str "ledger details violate :ahs/ExperimentDetails: " rel))))))
+    (doseq [{:keys [rel target]} malli-entries]
+      (let [res (schemas/validate target (get docs rel))]
+        (when-not (:ok? res)
+          (binding [*out* *err*]
+            (println (format-schema-errors rel (:errors res))))
+          (fail! (str "Malli schema validation failed for " rel " (" target ")")))))))
 
 (defn- validate-citations!
   [root citena-schemas work-dir harness-leaves harness-metas docs]
@@ -247,8 +243,8 @@
 (defn- validate-citena!
   [root citena-schemas work-dir citations-path ledgers]
   (when (fs/regular-file? (fs/path root "citena" "sources.yaml"))
-    (step! "citena verify (offline, clockless, strict, public-only, graph-only)")
-    (let [args (cond-> ["citena" "verify" "--strict" "--public-only" "--graph-only" "--format" "json"
+    (step! "citena verify (offline, clockless, default strict, public-only, graph-only)")
+    (let [args (cond-> ["citena" "verify" "--public-only" "--graph-only" "--format" "json"
                         "--citations" citations-path]
                  (seq ledgers)
                  (into (mapcat (fn [l] ["--ledger" l]) ledgers)))

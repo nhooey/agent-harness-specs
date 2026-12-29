@@ -14,9 +14,7 @@
     dev-systems.url = "github:nix-systems/default";
 
     citena = {
-      # SSH transport authenticates Nix fetches until citena flips public;
-      # isolated in dev/ so downstream consumers of root packages never inherit it.
-      url = "git+ssh://git@github.com/nhooey/citena";
+      url = "github:nhooey/citena";
       inputs = {
         flake-parts.follows = "dev-flake-parts";
         nixpkgs.follows = "dev-nixpkgs";
