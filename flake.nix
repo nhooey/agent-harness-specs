@@ -39,6 +39,13 @@
         };
       };
 
+      flake = {
+        lib = {
+          registryJsonPath = ./dist/registry.json;
+          registry = builtins.fromJSON (builtins.readFile ./dist/registry.json);
+        };
+      };
+
       perSystem =
         {
           lib,
@@ -71,6 +78,14 @@
             ];
           };
 
+          registryJsonPkg = pkgs.runCommand "agent-harness-specs-registry-json" {
+            nativeBuildInputs = [
+              pkgs.babashka
+              pkgs.yq-go
+            ];
+            BABASHKA_CLASSPATH = "${./scripts}";
+          } ''bb -m export-registry --root "${registryDataSrc}" --out "$out"'';
+
           registryPkg = pkgs.runCommand "agent-harness-specs-registry" { } ''
             mkdir -p "$out"
             cp -r --no-preserve=mode "${registryDataSrc}/canonical" "$out/canonical"
@@ -79,12 +94,14 @@
               cp -r --no-preserve=mode "${registryDataSrc}/experiments" "$out/experiments"
             fi
             cp -r --no-preserve=mode "${schemasPkg}" "$out/schemas"
+            cp --no-preserve=mode "${registryJsonPkg}" "$out/registry.json"
           '';
         in
         {
           packages = {
             default = registryPkg;
             registry = registryPkg;
+            registry-json = registryJsonPkg;
             schemas = schemasPkg;
           };
         };

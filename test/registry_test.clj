@@ -6,6 +6,7 @@
    [check-sentence-per-line :as spl]
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing run-tests]]
+   [export-registry :as export-registry]
    [export-schemas :as export-schemas]
    [registry.refs :as refs]
    [registry.validate :as validate]
@@ -196,6 +197,17 @@
           (is (map? (json/parse-string (slurp (str p)))))))
       (finally
         (fs/delete-tree tmp-dir)))))
+
+(deftest export-registry-build-doc-test
+  (let [doc (export-registry/build-registry-doc
+             {"canonical/index.yaml" {"schema_version" 1}
+              "canonical/tools.yaml" {"tools" {"tool.shell" {}}}
+              "harnesses/claude-code/meta.yaml" {"harness" "claude-code"}
+              "experiments/plugins/demo/results.yaml" {"schema_version" 1}})]
+    (is (= 1 (get doc "schema_version")))
+    (is (= ["index" "tools"] (keys (get doc "canonical"))))
+    (is (= ["meta"] (keys (get-in doc ["harnesses" "claude-code"]))))
+    (is (= ["plugins/demo"] (keys (get doc "experiments"))))))
 
 (defn- minimal-valid-registry
   []
