@@ -70,6 +70,23 @@
           inherit src;
           nativeBuildInputs = [ plans ];
         } ''plans -C "$src" check --strict && touch "$out"'';
+
+        registry-json-drift =
+          pkgs.runCommand "agent-harness-specs-registry-json-drift"
+            {
+              inherit src;
+              nativeBuildInputs = [
+                pkgs.babashka
+                pkgs.diffutils
+                pkgs.yq-go
+              ];
+              BABASHKA_CLASSPATH = srcClasspath;
+            }
+            ''
+              bb -m export-registry --root "$src" --out "$TMPDIR/registry.json"
+              diff -u "$src/dist/registry.json" "$TMPDIR/registry.json"
+              touch "$out"
+            '';
       };
 
       devshells.default = {
@@ -110,6 +127,12 @@
           }
 
           # validation
+          {
+            category = "validation";
+            name = "export-registry";
+            help = "Compile YAML registry into dist/registry.json for IFD-free consumption";
+            command = ''exec bb -m export-registry --root "$PRJ_ROOT" --out "$PRJ_ROOT/dist/registry.json"'';
+          }
           {
             category = "validation";
             name = "export-schemas";
