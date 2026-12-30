@@ -206,7 +206,7 @@
      {"witness" {"kind" "web_doc"
                  "url" "https://example.com/hooks"}}
      "claude-code/changelog"
-     {"witness" {"kind" "git_file"
+     {"witness" {"kind" "vcs_file"
                  "repo" "https://github.com/anthropics/claude-code"
                  "rev" "83819c4d3b6d1bb188b5056a7e06dd41c49e0fdf"
                  "path" "CHANGELOG.md"}}}}
@@ -594,7 +594,6 @@
                 "drift" {"summary" {"total" 0 "watch_gaps" 0}
                          "results" []
                          "watch_gaps" []}
-                "synth" {"fresh" true "results" [] "outputs" {} "summary" {"total" 0}}
                 "ledgers" []})]
       (is (:ok? res))
       (is (= 0 (:unused res)))
@@ -663,7 +662,6 @@
                 "drift" {"summary" {"total" 0 "watch_gaps" 0}
                          "results" []
                          "watch_gaps" []}
-                "synth" {"fresh" true "results" [] "outputs" {} "summary" {"total" 0}}
                 "ledgers" []})]
       (is (not (:ok? res)))
       (is (some #(string/includes? % "strict: false") (:reasons res)))))

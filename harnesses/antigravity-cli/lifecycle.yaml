@@ -301,7 +301,7 @@ events:
       initial_num_steps: initialNumSteps
     decision_encodings:
       block: 'terminationBehavior: "terminate"'
-      inject_context: injectSteps
+      inject_context: 'injectSteps[].systemMessage.systemMessage (non-blocking advisory when terminationBehavior is omitted; omit "force_continue") or injectSteps[].userMessage'
       veto_stop: 'terminationBehavior: "force_continue"'
     verification_status: verified
     citations:
@@ -311,6 +311,7 @@ events:
       - source_id: shared/exp-lifecycle-per-llm-call
         mode: cite
         notes: Live `agy 1.6.4` probe confirms `PostInvocation` fires twice across a single-tool turn.
+    notes: 'Returning `injectSteps[].systemMessage.systemMessage` without `terminationBehavior: "force_continue"` is Antigravity CLI''s verified non-blocking advisory context-injection mechanism: it appends advisory context without forcing an extra continuation turn.'
   model.before_switch:
     native_name: null
     verification_status: unsupported
@@ -549,7 +550,8 @@ events:
       - source_id: shared/exp-lifecycle-stop-veto
         mode: cite
         notes: 'Live `agy 1.6.4` single-shot `Stop` veto confirms `decision: "continue"` transitions `continuationActive` from `false` to `true` and delivers the continuation reason.'
-    notes: Any `decision` other than `continue` allows the stop; check `continuationActive` to avoid loops.
+    emulation: 'For non-blocking advisory context injection without forcing a continuation turn, use `PostInvocation` (`model.after_call`) returning `injectSteps[].systemMessage.systemMessage` without `terminationBehavior: "force_continue"`.'
+    notes: 'Any `decision` other than `continue` allows the stop without injecting `reason`; check `continuationActive` to avoid loops, and use `PostInvocation` `injectSteps[].systemMessage.systemMessage` (without `terminationBehavior: "force_continue"`) for non-blocking advisory delivery.'
   turn.idle:
     native_name: Stop
     capabilities: [observe]
