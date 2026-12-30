@@ -14,10 +14,10 @@
     dev-systems.url = "github:nix-systems/default";
 
     citena = {
+      # Keep citena's own nixpkgs pin so citena-graal reuses its cached Nix store derivation.
       url = "github:nhooey/citena";
       inputs = {
         flake-parts.follows = "dev-flake-parts";
-        nixpkgs.follows = "dev-nixpkgs";
         systems.follows = "dev-systems";
       };
     };

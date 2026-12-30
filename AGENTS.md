@@ -28,7 +28,7 @@ Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `
 - **Complete coverage:** every canonical ID appears in every harness leaf of its domain, as a mapping or an explicit `unsupported`/`unverified` entry.
 - **Verification status drives citations:** `verified` and `partial` require `citations` (`minItems: 1`); `unsupported` permits them for negative evidence; `unverified` forbids them.
 - **Unsupported means absent:** `unsupported` entries keep `native_name: null`, `mappings: []`, or `locations: []`.
-- **Witnesses live in `citena/sources.yaml`:** namespaced `source_id`s (`claude-code/*`, `antigravity-cli/*`, `opencode/*`, `codex/*`, `grok-build/*`, `shared/*`) using only `git_file`, `web_doc`, `local_cli`, or `experiment` witnesses; `experiment` witnesses come only from `experiments/` ledgers.
+- **Witnesses live in `citena/sources.yaml`:** namespaced `source_id`s (`claude-code/*`, `antigravity-cli/*`, `opencode/*`, `codex/*`, `grok-build/*`, `shared/*`) using only `vcs_file`, `web_doc`, `local_cli`, or `experiment` witnesses; `experiment` witnesses come only from `experiments/` ledgers.
 - **Structural anchoring only:** citations name sources and sections (`notes`, `container`), never raw line numbers or `line_range`.
 - **Provenance pins:** `harnesses/<harness>/meta.yaml` records `verified_local_version`, `verified_docs_version`, and `verified_at`; a leaf may override them with a `verification` block.
 - **No host details:** paths use placeholders from `canonical/discovery.yaml` (`$HOME`, `$XDG_CONFIG_HOME`, `$PROJECT_ROOT`, ...); never `/Users/`, `/home/`, or private repository names.

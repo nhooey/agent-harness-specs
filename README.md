@@ -55,7 +55,7 @@ Optional traits from [`canonical/traits.yaml`](canonical/traits.yaml), as declar
 Every `verified` or `partial` record carries claim-level `citations[]` whose `source_id` resolves in [`citena/sources.yaml`](citena/sources.yaml); `unsupported` records may cite negative evidence; `unverified` records carry no citations.
 Witnesses use four public kinds from `citena`'s witness union:
 
-- **`git_file`:** a file in a public repository pinned to a commit.
+- **`vcs_file`:** a file in a public repository pinned to a commit.
 - **`web_doc`:** a public documentation page with its retrieval date.
 - **`local_cli`:** a read-only command run against an installed harness, with its version.
 - **`experiment`:** an observation ledger entry under `experiments/`, backfilled by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md).

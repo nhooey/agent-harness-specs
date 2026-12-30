@@ -66,7 +66,7 @@
 (defn- sources-errors
   [docs sources]
   (let [doc-paths (keys docs)
-        allowed-kinds #{"git_file" "web_doc" "local_cli" "experiment"}]
+        allowed-kinds #{"vcs_file" "web_doc" "local_cli" "experiment"}]
     (mapcat
      (fn [[id entry]]
        (let [w (get entry "witness")
