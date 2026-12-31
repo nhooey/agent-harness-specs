@@ -19,7 +19,7 @@ Sibling repositories (`agentelegraph` `src/bin/mux_e2e/` and `check_agy_workarou
 
 ## Non-goals
 
-- Authoring canonical schemas, initial `git_span`/`web_doc`/`local_cli` witness catalogs, or initial domain YAML specifications belongs to [Harness specification registry](../Harness%20specification%20registry/_0-overview.md); this plan produces executable verification probes, versioned `experiments/<domain>/<id>/results.yaml` ledgers, and verified `citena.ExperimentWitness` backfills into `sources.yaml` and `harnesses/*/*.yaml`.
+- Authoring canonical schemas, initial `git_span`/`web_doc`/`local_cli` witness catalogs, or initial domain YAML specifications is archived in [ADR 0001: Harness specification registry](../../docs/adr/0001-harness-specification-registry.md); this plan produces executable verification probes, versioned `experiments/<domain>/<id>/results.yaml` ledgers, and verified `citena.ExperimentWitness` backfills into `sources.yaml` and `harnesses/*/*.yaml`.
 - Running live interactive `tmux` sessions or hitting live model APIs inside sandboxed offline checks is out of scope; experiments run explicitly out-of-band and commit deterministic observation ledgers validated offline.
 - Replacing upstream harness test suites or benchmarking model intelligence is out of scope; every experiment probes a single concrete behavioral claim in `harnesses/*/*.yaml`.
 
@@ -44,7 +44,7 @@ This plan builds a reusable `tmux`-driven experiment framework and five domain-a
 
 ```mermaid
 flowchart LR
-  reg["Harness specification registry (schemas & domains)"]
+  reg["Registry architecture (ADR 0001)"]
   runner["01 Tmux test harness"]
   hooks["02 Hook and tool experiments"]
   disc["03 Discovery and plugin experiments"]

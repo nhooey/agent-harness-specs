@@ -3,8 +3,6 @@ state: in-progress
 observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
-  - Harness specification registry/canonical-tools-goal
-  - Harness specification registry/lifecycle-and-hooks-goal
 touches:
   - experiments/tools/
   - experiments/lifecycle/pre-tool-use-block-mutate/

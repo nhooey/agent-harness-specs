@@ -3,7 +3,6 @@ state: in-progress
 observed-commit: d01dc6f
 needs:
   - observation-ledger-emitter
-  - Harness specification registry/discovery-and-config-goal
 touches:
   - experiments/discovery/
   - sources.yaml

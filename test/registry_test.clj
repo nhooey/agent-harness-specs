@@ -1,9 +1,8 @@
 (ns registry-test
-  "Pure unit tests for Malli schemas, referential integrity, citena report evaluation, and GFM alert filtering."
+  "Pure unit tests for Malli schemas, referential integrity, and citena report evaluation."
   (:require
    [babashka.fs :as fs]
    [cheshire.core :as json]
-   [check-sentence-per-line :as spl]
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing run-tests]]
    [export-registry :as export-registry]
@@ -569,27 +568,6 @@
       (is (some #(string/includes? % "missing sibling spec experiments/plugins/orphan/spec.yaml") errs))
       (is (some #(string/includes? % "unknown ledger harness unknown-harness") errs))
       (is (some #(string/includes? % "unknown ledger witness_id shared/missing") errs)))))
-
-(deftest filter-alert-findings-test
-  (let [lines {"README.md" {1 "> [!NOTE]"
-                            2 "> [!WARNING]"
-                            3 ">   [!TIP]  "
-                            4 "> [!IMPORTANT]"
-                            5 "> [!CAUTION]"
-                            6 "Normal prose with two sentences. Here is another."}}
-        reader (fn [f l] (get-in lines [f l]))]
-    (is (= ["README.md:6:1: two sentences on one line"
-            "weird-line-without-number:abc: kept safely"]
-           (spl/filter-alert-findings
-            [""
-             "README.md:1:1: alert note"
-             "README.md:2:1: alert warning"
-             "README.md:3:1: alert tip"
-             "README.md:4:1: alert important"
-             "README.md:5:1: alert caution"
-             "README.md:6:1: two sentences on one line"
-             "weird-line-without-number:abc: kept safely"]
-            reader)))))
 
 (deftest evaluate-citena-report-test
   (testing "clean exit 0 graph-only report passes"

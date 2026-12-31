@@ -3,7 +3,6 @@ state: in-progress
 observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
-  - Harness specification registry/permissions-and-sandboxing-goal
 touches:
   - experiments/permissions-sandbox/
   - sources.yaml

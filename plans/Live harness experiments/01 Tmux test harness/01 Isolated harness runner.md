@@ -1,8 +1,6 @@
 ---
 state: implemented
 observed-commit: fd64a19
-needs:
-  - Harness specification registry/citations-and-experiment-ledger
 touches:
   - experiments/runner/
   - experiments/fixtures/

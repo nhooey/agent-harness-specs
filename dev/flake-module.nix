@@ -20,15 +20,6 @@
 
       malliClasspath = import ../nix/malli-classpath.nix { inherit lib pkgs; };
 
-      sentencePerLineCheck = pkgs.writeShellApplication {
-        name = "check-sentence-per-line";
-        runtimeInputs = [
-          pkgs.babashka
-          sentencePerLine
-        ];
-        text = ''exec bb "${../scripts/check_sentence_per_line.clj}" "$@"'';
-      };
-
       validationTools = [
         citena
         pkgs.babashka
@@ -174,7 +165,7 @@
           rumdl-check.enable = true;
         };
         settings.formatter.markdown-sentence-per-line = {
-          command = lib.getExe sentencePerLineCheck;
+          command = lib.getExe sentencePerLine;
           includes = [ "*.md" ];
         };
       };

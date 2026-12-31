@@ -3,7 +3,6 @@ state: proposed
 observed-commit: d01dc6f
 needs:
   - observation-ledger-emitter
-  - Harness specification registry/observability-and-transcripts-goal
 touches:
   - schemas/common.clj
   - canonical/observability.yaml
