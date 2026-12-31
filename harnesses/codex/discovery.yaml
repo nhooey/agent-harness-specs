@@ -15,6 +15,7 @@ root_env_overrides:
     notes: '`CODEX_SQLITE_HOME` (or `sqlite_home`) separately relocates the SQLite state databases.'
 artifacts:
   artifact.skills:
+    precedence_order: [scope.project, scope.personal, scope.org, scope.builtin]
     reload: live_watch
     verification_status: verified
     citations:
@@ -28,6 +29,9 @@ artifacts:
     locations:
       - scope: scope.project
         path: $CWD/.agents/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         file_format: markdown
@@ -38,6 +42,9 @@ artifacts:
             notes: '`REPO` rows scan `.agents/skills` from the working directory up to the repository root.'
       - scope: scope.personal
         path: $HOME/.agents/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         file_format: markdown
@@ -325,6 +332,7 @@ artifacts:
           - source_id: codex/docs-subagents
             mode: cite
   artifact.plugins_registry:
+    precedence_order: [scope.project, scope.personal]
     verification_status: verified
     stability: stable
     feature_flag: plugins
@@ -335,6 +343,9 @@ artifacts:
     locations:
       - scope: scope.project
         path: $PROJECT_ROOT/.agents/plugins/marketplace.json
+        role: marketplace_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: repo_root
         manifest_tier: declared_manifest
         declared_manifest: marketplace.json
@@ -345,6 +356,7 @@ artifacts:
             mode: cite
       - scope: scope.project
         path: $PROJECT_ROOT/.claude-plugin/marketplace.json
+        role: marketplace_manifest_compat
         traversal_mode: repo_root
         manifest_tier: declared_manifest
         declared_manifest: marketplace.json
@@ -356,6 +368,9 @@ artifacts:
             notes: Legacy-compatible marketplace.
       - scope: scope.personal
         path: $HOME/.agents/plugins/marketplace.json
+        role: marketplace_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: marketplace.json
@@ -365,7 +380,17 @@ artifacts:
           - source_id: codex/docs-plugins-packaging
             mode: cite
       - scope: scope.personal
+        path: $CODEX_HOME/plugins/<plugin>/
+        role: preinstall_dir
+        primary: true
+        install_mode: symlink
+        traversal_mode: fixed
+        verification_status: unverified
+        notes: Pre-installed plugin symlink root used by Nix wrappers; official Codex docs document `$CODEX_HOME/plugins/cache/`.
+      - scope: scope.personal
         path: $CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/
+        role: plugin_cache_dir
+        install_mode: copy
         traversal_mode: fixed
         verification_status: verified
         citations:
@@ -374,6 +399,7 @@ artifacts:
             notes: Installed copy; `<version>` is `local` for local plugins.
       - scope: scope.personal
         path: $CODEX_HOME/config.toml
+        role: plugins_enablement_config
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: '`[plugins."<plugin>@<marketplace>"] enabled` and `[marketplaces.<name>]`'

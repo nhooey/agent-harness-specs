@@ -1,5 +1,6 @@
 schema_version: 1
 harness: codex
+install_mode: copy
 surfaces:
   plugin.hooks:
     paths: [hooks/hooks.json]

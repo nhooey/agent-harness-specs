@@ -1,5 +1,7 @@
 schema_version: 1
 
+hook_modes: ['off', remind, block]
+
 domains:
   session:
     description: Session bootstrap, environment, configuration, and workspace transitions.

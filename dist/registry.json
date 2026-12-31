@@ -695,6 +695,7 @@
           "synchronous_capable" : false
         }
       },
+      "hook_modes" : [ "off", "remind", "block" ],
       "schema_version" : 1
     },
     "observability" : {
@@ -2602,9 +2603,12 @@
                 "notes" : "CLI filesystem location.",
                 "source_id" : "antigravity-cli/docs-plugins"
               } ],
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "One level deep; each folder needs `plugin.json`, `.antigravity-plugin/plugin.json`, or `.gemini-plugin/plugin.json`.",
               "path" : "$HOME/.gemini/config/plugins/<plugin>/",
+              "primary" : true,
+              "role" : "plugins_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -2616,8 +2620,11 @@
               } ],
               "declared_manifest" : "plugins.json",
               "file_format" : "json",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$HOME/.gemini/config/plugins.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -2627,8 +2634,11 @@
                 "notes" : "Manual plugin installation (workspace level).",
                 "source_id" : "antigravity-cli/docs-plugins"
               } ],
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$CWD/.agents/plugins/<plugin>/",
+              "primary" : true,
+              "role" : "plugins_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -2640,12 +2650,16 @@
               } ],
               "declared_manifest" : "plugins.json",
               "file_format" : "json",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$CWD/.agents/plugins.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
             } ],
+            "precedence_order" : [ "scope.project", "scope.personal" ],
             "verification_status" : "verified"
           },
           "artifact.rules" : {
@@ -2826,8 +2840,11 @@
                 "source_id" : "antigravity-cli/docs-customization-discovery"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$HOME/.gemini/antigravity-cli/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -2850,9 +2867,12 @@
                 "source_id" : "antigravity-cli/docs-customization-discovery"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "One level deep, plus versioned `<package>/<version>/SKILL.md` resolving `stable` or the highest SemVer; legacy `.agent/`, `_agents/`, and `_agent/` folders are also read.",
               "path" : "$CWD/.agents/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -2943,6 +2963,7 @@
             } ],
             "notes" : "CLI-only `$HOME/.gemini/antigravity-cli/skills/` and `$HOME/.gemini/skills/` outrank every other scope and ignore manifest `exclude`; plugin skills are named `<plugin>:<skill>` and never collide; `/skills reload` or a new conversation refreshes the list.",
             "precedence" : [ "scope.project", "scope.personal", "scope.builtin" ],
+            "precedence_order" : [ "scope.project", "scope.personal", "scope.builtin" ],
             "reload" : "on_command",
             "verification_status" : "verified"
           },
@@ -4580,6 +4601,7 @@
       },
       "plugins" : {
         "harness" : "antigravity-cli",
+        "install_mode" : "symlink",
         "packaging" : {
           "packaging.activation_scopes" : {
             "citations" : [ {
@@ -5401,8 +5423,11 @@
               } ],
               "declared_manifest" : "enabledPlugins",
               "file_format" : "json",
+              "install_mode" : "copy",
               "manifest_tier" : "declared_manifest",
               "path" : "$HOME/.claude/settings.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -5414,8 +5439,11 @@
               } ],
               "declared_manifest" : "enabledPlugins",
               "file_format" : "json",
+              "install_mode" : "copy",
               "manifest_tier" : "declared_manifest",
               "path" : "$CWD/.claude/settings.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.project",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -5427,8 +5455,11 @@
               } ],
               "declared_manifest" : "enabledPlugins",
               "file_format" : "json",
+              "install_mode" : "copy",
               "manifest_tier" : "declared_manifest",
               "path" : "$PROJECT_ROOT/.claude/settings.local.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.project_local",
               "traversal_mode" : "repo_root",
               "verification_status" : "verified"
@@ -5440,9 +5471,11 @@
               } ],
               "declared_manifest" : "installed_plugins.json",
               "file_format" : "json",
+              "install_mode" : "copy",
               "manifest_tier" : "declared_manifest",
               "notes" : "Install record beside cloned marketplaces and the versioned plugin cache.",
               "path" : "$HOME/.claude/plugins/installed_plugins.json",
+              "role" : "installed_plugins_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -5457,6 +5490,7 @@
               "verification_status" : "verified"
             } ],
             "notes" : "Managed `enabledPlugins` locks a plugin id; `--plugin-dir` and `CLAUDE_CODE_PLUGIN_DIRS` load `@inline` plugins for one session; `@skills-dir` plugins live under skills directories.",
+            "precedence_order" : [ "scope.org", "scope.project_local", "scope.project", "scope.personal", "scope.builtin" ],
             "verification_status" : "verified"
           },
           "artifact.rules" : {
@@ -5703,8 +5737,11 @@
                 "source_id" : "claude-code/docs-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$HOME/.claude/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -5715,9 +5752,12 @@
                 "source_id" : "claude-code/docs-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "Walks up to the repository (or linked worktree) root; `.claude/skills/` below the start directory loads once Claude touches a file there.",
               "path" : "$CWD/.claude/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -5745,6 +5785,7 @@
             } ],
             "notes" : "Plugin skills never collide because they load as `/plugin-name:skill-name`; a skill also shadows a same-named `.claude/commands/` file.",
             "precedence" : [ "scope.org", "scope.personal", "scope.project", "scope.builtin" ],
+            "precedence_order" : [ "scope.org", "scope.personal", "scope.project", "scope.builtin" ],
             "reload" : "live_watch",
             "verification_status" : "verified"
           },
@@ -7523,6 +7564,7 @@
       },
       "plugins" : {
         "harness" : "claude-code",
+        "install_mode" : "copy",
         "packaging" : {
           "packaging.activation_scopes" : {
             "citations" : [ {
@@ -8277,8 +8319,11 @@
               } ],
               "declared_manifest" : "marketplace.json",
               "file_format" : "json",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$PROJECT_ROOT/.agents/plugins/marketplace.json",
+              "primary" : true,
+              "role" : "marketplace_manifest",
               "scope" : "scope.project",
               "traversal_mode" : "repo_root",
               "verification_status" : "verified"
@@ -8292,6 +8337,7 @@
               "file_format" : "json",
               "manifest_tier" : "declared_manifest",
               "path" : "$PROJECT_ROOT/.claude-plugin/marketplace.json",
+              "role" : "marketplace_manifest_compat",
               "scope" : "scope.project",
               "traversal_mode" : "repo_root",
               "verification_status" : "verified"
@@ -8302,18 +8348,32 @@
               } ],
               "declared_manifest" : "marketplace.json",
               "file_format" : "json",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$HOME/.agents/plugins/marketplace.json",
+              "primary" : true,
+              "role" : "marketplace_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
+            }, {
+              "install_mode" : "symlink",
+              "notes" : "Pre-installed plugin symlink root used by Nix wrappers; official Codex docs document `$CODEX_HOME/plugins/cache/`.",
+              "path" : "$CODEX_HOME/plugins/<plugin>/",
+              "primary" : true,
+              "role" : "preinstall_dir",
+              "scope" : "scope.personal",
+              "traversal_mode" : "fixed",
+              "verification_status" : "unverified"
             }, {
               "citations" : [ {
                 "mode" : "cite",
                 "notes" : "Installed copy; `<version>` is `local` for local plugins.",
                 "source_id" : "codex/docs-plugins-packaging"
               } ],
+              "install_mode" : "copy",
               "path" : "$CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>/",
+              "role" : "plugin_cache_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -8327,10 +8387,12 @@
               "file_format" : "toml",
               "manifest_tier" : "declared_manifest",
               "path" : "$CODEX_HOME/config.toml",
+              "role" : "plugins_enablement_config",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
             } ],
+            "precedence_order" : [ "scope.project", "scope.personal" ],
             "stability" : "stable",
             "verification_status" : "verified"
           },
@@ -8474,8 +8536,11 @@
                 "source_id" : "codex/docs-build-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$CWD/.agents/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -8486,8 +8551,11 @@
                 "source_id" : "codex/docs-build-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$HOME/.agents/skills/<name>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -8535,6 +8603,7 @@
               "verification_status" : "verified"
             } ],
             "notes" : "Same-name skills from different locations are not merged; both appear in skill selectors. `[[skills.config]]` enables or disables skills by `name` or `path`.",
+            "precedence_order" : [ "scope.project", "scope.personal", "scope.org", "scope.builtin" ],
             "reload" : "live_watch",
             "verification_status" : "verified"
           },
@@ -10096,6 +10165,7 @@
       },
       "plugins" : {
         "harness" : "codex",
+        "install_mode" : "copy",
         "packaging" : {
           "packaging.activation_scopes" : {
             "citations" : [ {
@@ -13812,8 +13882,11 @@
               } ],
               "declared_manifest" : "`plugins` array",
               "file_format" : "jsonc",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$XDG_CONFIG_HOME/opencode/opencode.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -13826,6 +13899,7 @@
               "file_format" : "json",
               "manifest_tier" : "declared_manifest",
               "path" : "$XDG_CONFIG_HOME/opencode/cli.json",
+              "role" : "tui_plugins_manifest",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -13835,8 +13909,11 @@
                 "notes" : "Discover section.",
                 "source_id" : "opencode/docs-plugins"
               } ],
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "path" : "$XDG_CONFIG_HOME/opencode/plugins/",
+              "primary" : true,
+              "role" : "plugins_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -13847,8 +13924,11 @@
               } ],
               "declared_manifest" : "`plugins` array",
               "file_format" : "jsonc",
+              "install_mode" : "symlink",
               "manifest_tier" : "declared_manifest",
               "path" : "$CWD/opencode.json",
+              "primary" : true,
+              "role" : "plugins_manifest",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -13862,9 +13942,12 @@
                 "notes" : "V2 also discovers the V1 `.opencode/plugin/` directory.",
                 "source_id" : "opencode/docs-build-plugins-migrate-v1"
               } ],
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "A `plugins/` directory beside a project-root `opencode.json(c)` is not discovered.",
               "path" : "$CWD/.opencode/plugins/",
+              "primary" : true,
+              "role" : "plugins_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -13895,6 +13978,7 @@
             } ],
             "notes" : "`plugins` arrays apply lowest to highest precedence instead of replacing; `-<id>` entries disable plugins except `opencode.config.policy` and `opencode.provider.opencode`; `opencode plugin add` writes the global config.",
             "precedence" : [ "scope.org", "scope.project", "scope.personal" ],
+            "precedence_order" : [ "scope.org", "scope.project", "scope.personal" ],
             "reload" : "live_watch",
             "verification_status" : "verified"
           },
@@ -14147,9 +14231,12 @@
                 "source_id" : "opencode/docs-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "Root-level `<id>.md` files also load; nested `SKILL.md` files are found up to six levels deep.",
               "path" : "$XDG_CONFIG_HOME/opencode/skills/<id>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
@@ -14184,9 +14271,12 @@
                 "source_id" : "opencode/docs-skills"
               } ],
               "file_format" : "markdown",
+              "install_mode" : "symlink",
               "manifest_tier" : "direct_scan",
               "notes" : "The legacy singular `skill/` directory beside each config directory is also scanned.",
               "path" : "$CWD/.opencode/skills/<id>/SKILL.md",
+              "primary" : true,
+              "role" : "skills_dir",
               "scope" : "scope.project",
               "traversal_mode" : "cwd_to_root",
               "verification_status" : "verified"
@@ -14230,6 +14320,7 @@
             } ],
             "notes" : "Registration order from lowest precedence is built-in, `.claude/skills`, `.agents/skills`, `$XDG_CONFIG_HOME/opencode/skills`, project `.opencode/skills`, then explicit `skills` entries; later IDs shadow earlier ones, so project compatibility roots rank below the personal OpenCode root. `OPENCODE_DISABLE_CLAUDE_CODE=1` skips `.claude` skills.",
             "precedence" : [ "scope.project", "scope.personal", "scope.builtin" ],
+            "precedence_order" : [ "scope.project", "scope.personal", "scope.builtin" ],
             "verification_status" : "verified"
           },
           "artifact.subagents" : {
@@ -15889,6 +15980,7 @@
       },
       "plugins" : {
         "harness" : "opencode",
+        "install_mode" : "symlink",
         "notes" : "A plugin is one package or local directory with server, TUI, GUI, and RPC parts; the server part registers hooks, transforms, tools, and subscriptions from `setup(ctx)`.",
         "packaging" : {
           "packaging.activation_scopes" : {

@@ -114,6 +114,8 @@
    (c/closed-map
     {:json-schema/title "Canonical lifecycle events (canonical/lifecycle.yaml)"}
     [["schema_version" [:ref :ahs/SchemaVersion]]
+     ["hook_modes" {:json-schema/description "Canonical hook enforcement modes in increasing strictness order."}
+      (c/unique-vec {:min 1} [:enum "off" "remind" "block"])]
      ["domains" [:ref :ahs/Definitions]]
      ["boundary_kinds" [:ref :ahs/Definitions]]
      ["capabilities" [:ref :ahs/Definitions]]

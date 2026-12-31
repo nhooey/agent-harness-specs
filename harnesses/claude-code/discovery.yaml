@@ -18,6 +18,7 @@ root_env_overrides:
 artifacts:
   artifact.skills:
     precedence: [scope.org, scope.personal, scope.project, scope.builtin]
+    precedence_order: [scope.org, scope.personal, scope.project, scope.builtin]
     collision_mode: shadow
     reload: live_watch
     verification_status: verified
@@ -55,6 +56,9 @@ artifacts:
             mode: cite
       - scope: scope.personal
         path: $HOME/.claude/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         file_format: markdown
@@ -65,6 +69,9 @@ artifacts:
             notes: Personal row.
       - scope: scope.project
         path: $CWD/.claude/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         file_format: markdown
@@ -511,6 +518,7 @@ artifacts:
             mode: cite
             notes: Plugin subagents ignore `hooks`, `mcpServers`, and `permissionMode`.
   artifact.plugins_registry:
+    precedence_order: [scope.org, scope.project_local, scope.project, scope.personal, scope.builtin]
     verification_status: verified
     citations:
       - source_id: claude-code/docs-plugins-install
@@ -545,6 +553,9 @@ artifacts:
             mode: cite
       - scope: scope.personal
         path: $HOME/.claude/settings.json
+        role: plugins_manifest
+        primary: true
+        install_mode: copy
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: enabledPlugins
@@ -556,6 +567,9 @@ artifacts:
             notes: User scope bullet.
       - scope: scope.project
         path: $CWD/.claude/settings.json
+        role: plugins_manifest
+        primary: true
+        install_mode: copy
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: enabledPlugins
@@ -567,6 +581,9 @@ artifacts:
             notes: Project scope bullet.
       - scope: scope.project_local
         path: $PROJECT_ROOT/.claude/settings.local.json
+        role: plugins_manifest
+        primary: true
+        install_mode: copy
         traversal_mode: repo_root
         manifest_tier: declared_manifest
         declared_manifest: enabledPlugins
@@ -578,6 +595,8 @@ artifacts:
             notes: Local scope bullet.
       - scope: scope.personal
         path: $HOME/.claude/plugins/installed_plugins.json
+        role: installed_plugins_manifest
+        install_mode: copy
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: installed_plugins.json

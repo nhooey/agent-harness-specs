@@ -1,5 +1,6 @@
 schema_version: 1
 harness: opencode
+install_mode: symlink
 notes: A plugin is one package or local directory with server, TUI, GUI, and RPC parts; the server part registers hooks, transforms, tools, and subscriptions from `setup(ctx)`.
 surfaces:
   plugin.hooks:

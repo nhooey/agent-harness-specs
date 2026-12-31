@@ -18,7 +18,7 @@ Open only the files for your task; each harness leaf maps every canonical ID of 
 | Check versions and upstream links | `canonical/index.yaml` | `harnesses/<harness>/meta.yaml` |
 | Resolve a citation | `citena/sources.yaml` | — |
 
-Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) and export 18 offline Draft 2020-12 `.schema.json` files via `packages.<system>.schemas` (listed in `canonical/index.yaml`).
+Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) and export 19 offline Draft 2020-12 `.schema.json` files via `packages.<system>.schemas` (listed in `canonical/index.yaml` plus `registry.schema.json`).
 
 ## Authoring invariants
 
@@ -38,7 +38,7 @@ Authoritative Malli schemas live in `schemas/` (`common.clj`, `canonical.clj`, `
 
 - `nix flake check` runs the Babashka registry validator (`checks.<system>.registry`), unit tests (`checks.<system>.tests`), `registry-json-drift`, `plans check --strict`, and `treefmt` (`nixfmt`, `rumdl`, `markdown-sentence-per-line`).
 - `nix build --no-link .#registry` builds a minimal read-only registry bundle (`canonical/`, `harnesses/`, `experiments/*/*/results.yaml`, and exported Draft 2020-12 `schemas/`) for pinned downstream consumers.
-- `nix build --no-link .#schemas` exports all 18 Draft 2020-12 `.schema.json` files offline from `schemas.core`.
+- `nix build --no-link .#schemas` exports all 19 Draft 2020-12 `.schema.json` files offline from `schemas.core`.
 - `nix develop -c validate` runs `bb -m registry.validate` and `nix develop -c tests` runs `bb -m registry-test` against the working tree; new files must be `git add`ed before `nix flake check` sees them.
 
 ## Conventions

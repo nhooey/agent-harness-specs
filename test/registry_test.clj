@@ -166,8 +166,9 @@
 
 (deftest export-json-schemas-test
   (let [exported (schemas/export-json-schemas)]
-    (is (= 18 (count exported)))
+    (is (= 19 (count exported)))
     (is (contains? exported "common.schema.json"))
+    (is (contains? exported "registry.schema.json"))
     (is (contains? exported "registry-index.schema.json"))
     (is (contains? exported "canonical/traits.schema.json"))
     (is (contains? exported "harness/lifecycle.schema.json"))
@@ -188,7 +189,7 @@
     (try
       (let [written (export-schemas/write-schemas! (str tmp-dir))
             tmp-leftovers (fs/glob tmp-dir "**.tmp")]
-        (is (= 18 (count written)))
+        (is (= 19 (count written)))
         (is (empty? tmp-leftovers))
         (doseq [rel written
                 :let [p (fs/path tmp-dir rel)]]
@@ -309,6 +310,7 @@
 
    "canonical/lifecycle.yaml"
    {"schema_version" 1
+    "hook_modes" ["off" "remind" "block"]
     "domains" {"tool" {"description" "Tool."}}
     "boundary_kinds" {"pre" {"description" "Pre."}}
     "capabilities" {"block" {"description" "Block."}}
