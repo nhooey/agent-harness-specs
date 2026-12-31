@@ -3,6 +3,12 @@ harness: claude-code
 display_name: Claude Code
 vendor: Anthropic
 binary: claude
+process_names: [claude]
+directories:
+  config: $HOME/.claude
+  data: $HOME/.claude
+  state: $HOME/.claude
+  cache: $HOME/.claude/plugins/cache
 verified_local_version: 2.1.358
 verified_docs_version: 2.1.358
 verified_at: 2026-12-28

@@ -3,6 +3,12 @@ harness: opencode
 display_name: OpenCode
 vendor: Anomaly
 binary: opencode
+process_names: [opencode]
+directories:
+  config: $XDG_CONFIG_HOME/opencode
+  data: $XDG_DATA_HOME/opencode
+  state: $XDG_STATE_HOME/opencode
+  cache: $XDG_CACHE_HOME/opencode
 verified_local_version: 2.5.1
 verified_docs_version: 2.6.7
 verified_at: 2026-12-28

@@ -11,6 +11,11 @@ mcp_naming:
       mode: cite
       notes: Matcher section (`call_mcp_tool|mcp_.*`).
   notes: 'Only tools configured with `"eager": true` surface as `mcp_<server>_<tool>`; lazy tools (the default) run through `call_mcp_tool`, and plugin servers are namespaced `<plugin>_<server>`.'
+hook_tool_aliases:
+  tool.shell: [run_command]
+  tool.file_read: [read_file]
+  tool.file_write: [write_file]
+  tool.file_edit: [edit_file]
 tools:
   tool.shell:
     verification_status: verified

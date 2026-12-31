@@ -16,6 +16,14 @@ execution_model:
     input: One JSON event object on stdin with `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `model`, and event-specific fields.
     output: Optional JSON on stdout with `continue`, `stopReason`, `systemMessage`, `decision`, and `hookSpecificOutput`; some events accept plain text as developer context.
     block_signal: Exit code `2` with the reason on stderr, or `decision` / `permissionDecision` deny shapes.
+  wire_schema:
+    envelope_style: codex_hook_specific
+    exit_code_block: 2
+    verdict_map:
+      allow: '{"continue": true}'
+      deny: '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "..."}}'
+      block: 'exit 2 with reason on stderr'
+    ask_fallback: deny
   fail_policy:
     default: fail_open
     notes: Errors, timeouts, malformed output, and unsupported fields mark the hook run failed and let the operation continue; reserved `PermissionRequest` fields (`updatedInput`, `updatedPermissions`, `interrupt`) fail closed.

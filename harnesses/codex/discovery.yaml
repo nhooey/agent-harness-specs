@@ -55,10 +55,17 @@ artifacts:
             notes: '`USER` row.'
       - scope: scope.personal
         path: $CODEX_HOME/skills/<name>/SKILL.md
+        role: skills_dir
+        install_mode: symlink
         traversal_mode: fixed
+        manifest_tier: direct_scan
         file_format: markdown
-        verification_status: unverified
-        notes: '`CODEX_HOME` is documented to hold skills state, but the skills page lists no `$CODEX_HOME/skills` discovery root.'
+        verification_status: verified
+        citations:
+          - source_id: codex/cli-debug-prompt-input-skills
+            mode: cite
+            notes: Clean-room `codex debug prompt-input` probe on 0.180.0 discovers skills under `$CODEX_HOME/skills` (`r0`) ahead of `$HOME/.agents/skills` (`r1`).
+        notes: Empirically confirmed as skill root `r0` on `codex 0.180.0` even though the public skills docs omit `$CODEX_HOME/skills`.
       - scope: scope.org
         path: $LINUX_ETC/codex/skills/<name>/SKILL.md
         platforms: [macos, linux]

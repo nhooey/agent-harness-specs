@@ -440,6 +440,16 @@ sources:
       observed_at: 2026-12-28
       visibility: public
     tags: [version]
+  opencode/cli-debug-agents-plugins:
+    witness:
+      kind: local_cli
+      command: [opencode, debug, agents]
+      tool: opencode
+      version: 2.5.1
+      exit_code: 0
+      observed_at: 2026-12-31
+      visibility: public
+    tags: [plugins]
   opencode/release-latest:
     witness:
       kind: web_doc
@@ -1019,6 +1029,16 @@ sources:
       observed_at: 2026-12-28
       visibility: public
     tags: [version]
+  codex/cli-debug-prompt-input-skills:
+    witness:
+      kind: local_cli
+      command: [codex, debug, prompt-input]
+      tool: codex
+      version: 0.180.0
+      exit_code: 0
+      observed_at: 2026-12-31
+      visibility: public
+    tags: [discovery]
   codex/release-latest:
     witness:
       kind: web_doc

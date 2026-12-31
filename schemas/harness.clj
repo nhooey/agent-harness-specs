@@ -31,6 +31,15 @@
      ["display_name" [:ref :ahs/Text]]
      ["vendor" [:ref :ahs/Text]]
      ["binary" [:re #"^[a-z][a-z0-9-]*$"]]
+     ["process_names" {:optional true :json-schema/description "Observed OS process executable names for status-line and daemon discovery."}
+      [:ref :ahs/NonEmptyStrings]]
+     ["directories" {:optional true :json-schema/description "Per-user runtime directory templates using canonical/discovery.yaml placeholders."}
+      (c/closed-map
+       {:min-properties 1}
+       [["config" {:optional true} [:ref :ahs/Text]]
+        ["data" {:optional true} [:ref :ahs/Text]]
+        ["state" {:optional true} [:ref :ahs/Text]]
+        ["cache" {:optional true} [:ref :ahs/Text]]])]
      ["verified_local_version" {:json-schema/description "Installed CLI version reported by the binary, or null when verified from upstream source/docs without a local CLI install."}
       [:maybe [:ref :ahs/Version]]]
      ["verified_docs_version" {:json-schema/description "Latest upstream release covered by the cited documentation."}
@@ -75,8 +84,19 @@
          [:ref :ahs/Text]]])]
      ["tools" {:json-schema/description "One entry per canonical/tools.yaml tool class."}
       (c/map-of {:min 1} [:ref :ahs/ToolClassId] [:ref :ahs/ToolEntry])]
+     ["hook_tool_aliases" {:optional true :json-schema/description "Maps canonical tool class IDs to native tool names as reported in hook payloads."}
+      (c/map-of {:min 1} [:ref :ahs/ToolClassId] [:ref :ahs/NonEmptyStrings])]
      ["native_only_tools" {:optional true :json-schema/description "Native tools without a canonical class, keyed by native name."}
       (c/map-of non-ws-key [:ref :ahs/DescribedClaim])]])
+
+   :ahs/WireSchema
+   (c/closed-map
+    {:json-schema/description "Machine-readable hook wire envelope and verdict mapping."}
+    [["envelope_style" [:enum "claude_hook_specific" "antigravity_protojson" "codex_hook_specific" "opencode_in_process" "grok_stdin_json"]]
+     ["exit_code_block" [:maybe [:int {:min 0}]]]
+     ["verdict_map" (c/map-of {:min 1} [:ref :ahs/SnakeId] [:ref :ahs/Text])]
+     ["ask_fallback" {:optional true :json-schema/description "Fallback decision when ask_user is unsupported (e.g. Codex no_ask_decision)."}
+      [:enum "deny" "allow" "block"]]])
 
    :ahs/ExecutionModel
    (c/claim-map
@@ -89,6 +109,7 @@
         ["input" [:ref :ahs/Text]]
         ["output" [:ref :ahs/Text]]
         ["block_signal" {:optional true} [:ref :ahs/Text]]])]
+     ["wire_schema" {:optional true} [:ref :ahs/WireSchema]]
      ["fail_policy"
       (c/closed-map
        [["default" [:ref :ahs/FailMode]]
@@ -201,6 +222,10 @@
                 [:ref :ahs/PackagingId]
                 (c/claim-map
                  [["value" {:optional true} [:or :string :boolean :nil]]
+                  ["paths" {:optional true :json-schema/description "Structured candidate file paths or entrypoints when multiple paths apply."}
+                   [:ref :ahs/NonEmptyStrings]]
+                  ["package_exports" {:optional true :json-schema/description "Structured package.json export keys for code-export plugins."}
+                   [:ref :ahs/NonEmptyStrings]]
                   ["format" {:optional true} [:ref :ahs/SnakeId]]
                   ["scopes" {:optional true} (c/unique-vec {:min 1} [:ref :ahs/ScopeId])]]))]])
 

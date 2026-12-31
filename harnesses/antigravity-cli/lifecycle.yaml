@@ -12,6 +12,15 @@ execution_model:
     input: camelCase JSON event on stdin with common fields (`conversationId`, `rootConversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, `cwd`).
     output: camelCase JSON decision object on stdout; policy decisions apply only when the handler exits `0`.
     block_signal: 'Exit `0` with `{"decision": "deny"}` on `PreToolUse`; non-zero exits are execution failures, not blocks.'
+  wire_schema:
+    envelope_style: antigravity_protojson
+    exit_code_block: 0
+    verdict_map:
+      allow: '{"decision": "allow"}'
+      deny: '{"decision": "deny", "reason": "..."}'
+      ask: '{"decision": "ask"}'
+      force_ask: '{"decision": "force_ask"}'
+      block: '{"decision": "deny", "reason": "..."}'
   fail_policy:
     default: fail_open
     by_scope:
@@ -500,9 +509,16 @@ events:
         notes: '`invoke_subagent` in supported tools and `rootConversationId` common field.'
     emulation: Match `PreToolUse` on `invoke_subagent` in the parent; child hook payloads carry `rootConversationId` differing from `conversationId`.
   subagent.stop:
-    native_name: Stop
-    verification_status: unverified
-    notes: Whether native `Stop` fires inside subagent conversations is undocumented; the portable Agent Plugins `Stop` runs only for top-level conversations.
+    native_name: null
+    verification_status: unsupported
+    citations:
+      - source_id: antigravity-cli/docs-hooks
+        mode: absence
+        notes: The hooks event table enumerates the complete native hook set with no `SubagentStop` event.
+      - source_id: antigravity-cli/docs-build-plugins
+        mode: absence
+        notes: Portable Agent Plugins `Stop` runs only for top-level conversations, not subagents.
+    notes: No dedicated `SubagentStop` hook exists; portable Agent Plugins `Stop` fires only for top-level conversations.
   subagent.teammate_idle:
     native_name: null
     verification_status: unsupported
