@@ -93,6 +93,9 @@
         "$PROJECT_ROOT" : {
           "description" : "Repository or workspace root the session runs in."
         },
+        "$XDG_CACHE_HOME" : {
+          "description" : "XDG cache root (defaults to `$HOME/.cache`)."
+        },
         "$XDG_CONFIG_HOME" : {
           "description" : "XDG configuration root (defaults to `$HOME/.config`)."
         },
@@ -3492,9 +3495,18 @@
             "verification_status" : "partial"
           },
           "subagent.stop" : {
-            "native_name" : "Stop",
-            "notes" : "Whether native `Stop` fires inside subagent conversations is undocumented; the portable Agent Plugins `Stop` runs only for top-level conversations.",
-            "verification_status" : "unverified"
+            "citations" : [ {
+              "mode" : "absence",
+              "notes" : "The hooks event table enumerates the complete native hook set with no `SubagentStop` event.",
+              "source_id" : "antigravity-cli/docs-hooks"
+            }, {
+              "mode" : "absence",
+              "notes" : "Portable Agent Plugins `Stop` runs only for top-level conversations, not subagents.",
+              "source_id" : "antigravity-cli/docs-build-plugins"
+            } ],
+            "native_name" : null,
+            "notes" : "No dedicated `SubagentStop` hook exists; portable Agent Plugins `Stop` fires only for top-level conversations.",
+            "verification_status" : "unsupported"
           },
           "subagent.teammate_idle" : {
             "citations" : [ {
@@ -3768,6 +3780,17 @@
             "input" : "camelCase JSON event on stdin with common fields (`conversationId`, `rootConversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, `cwd`).",
             "output" : "camelCase JSON decision object on stdout; policy decisions apply only when the handler exits `0`.",
             "transport" : "stdin_stdout"
+          },
+          "wire_schema" : {
+            "envelope_style" : "antigravity_protojson",
+            "exit_code_block" : 0,
+            "verdict_map" : {
+              "allow" : "{\"decision\": \"allow\"}",
+              "ask" : "{\"decision\": \"ask\"}",
+              "block" : "{\"decision\": \"deny\", \"reason\": \"...\"}",
+              "deny" : "{\"decision\": \"deny\", \"reason\": \"...\"}",
+              "force_ask" : "{\"decision\": \"force_ask\"}"
+            }
           }
         },
         "harness" : "antigravity-cli",
@@ -3880,6 +3903,11 @@
           "summary" : "Hooks exchange strict camelCase protojson over stdin/stdout; release notes ship both on the public changelog and inside the binary (`agy changelog`)."
         },
         "binary" : "agy",
+        "directories" : {
+          "config" : "$HOME/.gemini/config",
+          "data" : "$HOME/.gemini/antigravity-cli",
+          "state" : "$HOME/.gemini/antigravity-cli"
+        },
         "display_name" : "Antigravity CLI",
         "harness" : "antigravity-cli",
         "nav_links" : [ {
@@ -3899,6 +3927,7 @@
           "label" : "speakeasy-api/agenthooks",
           "url" : "https://github.com/speakeasy-api/agenthooks"
         } ],
+        "process_names" : [ "agy", "antigravity" ],
         "schema_version" : 1,
         "vendor" : "Google",
         "verified_at" : "2026-12-28",
@@ -4830,6 +4859,12 @@
       },
       "tools" : {
         "harness" : "antigravity-cli",
+        "hook_tool_aliases" : {
+          "tool.file_edit" : [ "edit_file" ],
+          "tool.file_read" : [ "read_file" ],
+          "tool.file_write" : [ "write_file" ],
+          "tool.shell" : [ "run_command" ]
+        },
         "mcp_naming" : {
           "citations" : [ {
             "mode" : "cite",
@@ -6732,6 +6767,16 @@
             "input" : "Event JSON on stdin for `command` handlers, as the POST body for `http` handlers, and as `$ARGUMENTS` for `prompt` and `agent` handlers.",
             "output" : "One JSON object on stdout or in a 2xx response body carrying universal fields (`continue`, `systemMessage`), a top-level `decision`/`reason`, or `hookSpecificOutput`; plain stdout adds context on a few events.",
             "transport" : "stdin_stdout"
+          },
+          "wire_schema" : {
+            "envelope_style" : "claude_hook_specific",
+            "exit_code_block" : 2,
+            "verdict_map" : {
+              "allow" : "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\"}}",
+              "ask" : "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"...\"}}",
+              "block" : "exit 2 with reason on stderr",
+              "deny" : "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"...\"}}"
+            }
           }
         },
         "harness" : "claude-code",
@@ -6868,6 +6913,12 @@
           "summary" : "Hooks receive JSON on stdin and answer with exit codes or JSON on stdout; settings merge across managed, user, project, and local scopes."
         },
         "binary" : "claude",
+        "directories" : {
+          "cache" : "$HOME/.claude/plugins/cache",
+          "config" : "$HOME/.claude",
+          "data" : "$HOME/.claude",
+          "state" : "$HOME/.claude"
+        },
         "display_name" : "Claude Code",
         "harness" : "claude-code",
         "nav_links" : [ {
@@ -6891,6 +6942,7 @@
           "label" : "speakeasy-api/agenthooks",
           "url" : "https://github.com/speakeasy-api/agenthooks"
         } ],
+        "process_names" : [ "claude" ],
         "schema_version" : 1,
         "vendor" : "Anthropic",
         "verified_at" : "2026-12-28",
@@ -7809,6 +7861,12 @@
       },
       "tools" : {
         "harness" : "claude-code",
+        "hook_tool_aliases" : {
+          "tool.file_edit" : [ "Edit", "NotebookEdit" ],
+          "tool.file_read" : [ "Read" ],
+          "tool.file_write" : [ "Write" ],
+          "tool.shell" : [ "Bash", "PowerShell" ]
+        },
         "mcp_naming" : {
           "citations" : [ {
             "mode" : "cite",
@@ -8560,12 +8618,20 @@
               "traversal_mode" : "fixed",
               "verification_status" : "verified"
             }, {
+              "citations" : [ {
+                "mode" : "cite",
+                "notes" : "Clean-room `codex debug prompt-input` probe on 0.180.0 discovers skills under `$CODEX_HOME/skills` (`r0`) ahead of `$HOME/.agents/skills` (`r1`).",
+                "source_id" : "codex/cli-debug-prompt-input-skills"
+              } ],
               "file_format" : "markdown",
-              "notes" : "`CODEX_HOME` is documented to hold skills state, but the skills page lists no `$CODEX_HOME/skills` discovery root.",
+              "install_mode" : "symlink",
+              "manifest_tier" : "direct_scan",
+              "notes" : "Empirically confirmed as skill root `r0` on `codex 0.180.0` even though the public skills docs omit `$CODEX_HOME/skills`.",
               "path" : "$CODEX_HOME/skills/<name>/SKILL.md",
+              "role" : "skills_dir",
               "scope" : "scope.personal",
               "traversal_mode" : "fixed",
-              "verification_status" : "unverified"
+              "verification_status" : "verified"
             }, {
               "citations" : [ {
                 "mode" : "cite",
@@ -9343,6 +9409,16 @@
             "input" : "One JSON event object on stdin with `session_id`, `transcript_path`, `cwd`, `hook_event_name`, `model`, and event-specific fields.",
             "output" : "Optional JSON on stdout with `continue`, `stopReason`, `systemMessage`, `decision`, and `hookSpecificOutput`; some events accept plain text as developer context.",
             "transport" : "stdin_stdout"
+          },
+          "wire_schema" : {
+            "ask_fallback" : "deny",
+            "envelope_style" : "codex_hook_specific",
+            "exit_code_block" : 2,
+            "verdict_map" : {
+              "allow" : "{\"continue\": true}",
+              "block" : "exit 2 with reason on stderr",
+              "deny" : "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"...\"}}"
+            }
           }
         },
         "harness" : "codex",
@@ -9436,6 +9512,12 @@
           "summary" : "Configuration lives in TOML `config.toml`; feature-flagged surfaces gate experimental behavior."
         },
         "binary" : "codex",
+        "directories" : {
+          "cache" : "$CODEX_HOME/plugins/cache",
+          "config" : "$CODEX_HOME",
+          "data" : "$CODEX_HOME",
+          "state" : "$CODEX_HOME"
+        },
         "display_name" : "OpenAI Codex CLI",
         "harness" : "codex",
         "nav_links" : [ {
@@ -9455,6 +9537,7 @@
           "label" : "Codex releases",
           "url" : "https://github.com/openai/codex/releases"
         } ],
+        "process_names" : [ "codex" ],
         "schema_version" : 1,
         "vendor" : "OpenAI",
         "verified_at" : "2026-12-28",
@@ -10339,6 +10422,11 @@
       },
       "tools" : {
         "harness" : "codex",
+        "hook_tool_aliases" : {
+          "tool.file_edit" : [ "apply_patch", "Edit" ],
+          "tool.file_write" : [ "apply_patch", "Write" ],
+          "tool.shell" : [ "Bash" ]
+        },
         "mcp_naming" : {
           "citations" : [ {
             "mode" : "cite",
@@ -15138,6 +15226,15 @@
             "input" : "One mutable event object per callback, registered through `ctx.<domain>.hook(name, callback)` inside `setup`.",
             "output" : "In-place mutation of the event object; the callback return value is ignored.",
             "transport" : "in_process"
+          },
+          "wire_schema" : {
+            "envelope_style" : "opencode_in_process",
+            "exit_code_block" : null,
+            "verdict_map" : {
+              "allow" : "return without throwing",
+              "block" : "throw new Tool.Error(\"...\")",
+              "deny" : "throw new Tool.Error(\"...\")"
+            }
           }
         },
         "harness" : "opencode",
@@ -15377,6 +15474,12 @@
           "summary" : "Plugins mutate hook `output` objects in place or throw to block; event-bus subscribers observe asynchronously."
         },
         "binary" : "opencode",
+        "directories" : {
+          "cache" : "$XDG_CACHE_HOME/opencode",
+          "config" : "$XDG_CONFIG_HOME/opencode",
+          "data" : "$XDG_DATA_HOME/opencode",
+          "state" : "$XDG_STATE_HOME/opencode"
+        },
         "display_name" : "OpenCode",
         "harness" : "opencode",
         "nav_links" : [ {
@@ -15400,6 +15503,7 @@
           "label" : "speakeasy-api/agenthooks",
           "url" : "https://github.com/speakeasy-api/agenthooks"
         } ],
+        "process_names" : [ "opencode" ],
         "schema_version" : 1,
         "vendor" : "Anomaly",
         "verified_at" : "2026-12-28",
@@ -16030,7 +16134,9 @@
               "notes" : "The default export must define `id` plus `setup` or `effect`.",
               "source_id" : "opencode/src-core-plugin-module"
             } ],
-            "value" : "`exports[\".\"]` (or `./server`) in `package.json`, else root `server.ts`/`index.ts`/`.js`; direct `.ts`/`.js` files under `.opencode/plugins/`",
+            "package_exports" : [ ".", "./server" ],
+            "paths" : [ "server.ts", "index.ts", "server.js", "index.js" ],
+            "value" : "server.ts",
             "verification_status" : "verified"
           },
           "packaging.manifest" : {
@@ -16057,12 +16163,22 @@
             "verification_status" : "verified"
           },
           "packaging.readonly_store" : {
-            "value" : null,
-            "verification_status" : "unverified"
+            "citations" : [ {
+              "mode" : "cite",
+              "notes" : "Clean-room `opencode debug agents` probe on 2.5.1 loads and executes `setup()` from a `chmod a-w` plugin directory linked into `$OPENCODE_CONFIG_DIR/plugins/`.",
+              "source_id" : "opencode/cli-debug-agents-plugins"
+            } ],
+            "value" : true,
+            "verification_status" : "verified"
           },
           "packaging.symlink_tolerance" : {
-            "value" : null,
-            "verification_status" : "unverified"
+            "citations" : [ {
+              "mode" : "cite",
+              "notes" : "Clean-room `opencode debug agents` probe on 2.5.1 follows a directory symlink under `$OPENCODE_CONFIG_DIR/plugins/` and executes `setup()`.",
+              "source_id" : "opencode/cli-debug-agents-plugins"
+            } ],
+            "value" : true,
+            "verification_status" : "verified"
           },
           "packaging.vendor_namespace_dir" : {
             "citations" : [ {
@@ -16201,6 +16317,12 @@
       },
       "tools" : {
         "harness" : "opencode",
+        "hook_tool_aliases" : {
+          "tool.file_edit" : [ "edit", "patch" ],
+          "tool.file_read" : [ "read" ],
+          "tool.file_write" : [ "write", "patch" ],
+          "tool.shell" : [ "shell" ]
+        },
         "mcp_naming" : {
           "citations" : [ {
             "mode" : "cite",

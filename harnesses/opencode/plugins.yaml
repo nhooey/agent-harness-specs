@@ -118,13 +118,23 @@ packaging:
       - source_id: opencode/cli-plugin-help
         mode: cite
   packaging.symlink_tolerance:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: opencode/cli-debug-agents-plugins
+        mode: cite
+        notes: Clean-room `opencode debug agents` probe on 2.5.1 follows a directory symlink under `$OPENCODE_CONFIG_DIR/plugins/` and executes `setup()`.
   packaging.readonly_store:
-    value: null
-    verification_status: unverified
+    value: true
+    verification_status: verified
+    citations:
+      - source_id: opencode/cli-debug-agents-plugins
+        mode: cite
+        notes: Clean-room `opencode debug agents` probe on 2.5.1 loads and executes `setup()` from a `chmod a-w` plugin directory linked into `$OPENCODE_CONFIG_DIR/plugins/`.
   packaging.hook_file_path:
-    value: '`exports["."]` (or `./server`) in `package.json`, else root `server.ts`/`index.ts`/`.js`; direct `.ts`/`.js` files under `.opencode/plugins/`'
+    value: server.ts
+    paths: [server.ts, index.ts, server.js, index.js]
+    package_exports: ['.', ./server]
     verification_status: verified
     citations:
       - source_id: opencode/docs-build-plugins

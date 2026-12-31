@@ -15,6 +15,13 @@ execution_model:
     input: One mutable event object per callback, registered through `ctx.<domain>.hook(name, callback)` inside `setup`.
     output: In-place mutation of the event object; the callback return value is ignored.
     block_signal: Throw from `ctx.tool.hook("execute.before")`; a `Tool.Error` rejects the call before it runs.
+  wire_schema:
+    envelope_style: opencode_in_process
+    exit_code_block: null
+    verdict_map:
+      allow: return without throwing
+      deny: 'throw new Tool.Error("...")'
+      block: 'throw new Tool.Error("...")'
   fail_policy:
     default: fail_closed
     notes: Callback failures propagate; a throwing `execute.before` rejects the tool call, a failing session hook fails the execution, and a throwing push `send` hook drops that notification.

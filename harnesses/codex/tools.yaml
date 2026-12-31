@@ -11,6 +11,10 @@ mcp_naming:
       mode: cite
       notes: Matcher patterns and tool coverage sections use names such as `mcp__filesystem__read_file`.
   notes: The under-development `non_prefixed_mcp_tool_names` feature would drop the prefix.
+hook_tool_aliases:
+  tool.shell: [Bash]
+  tool.file_write: [apply_patch, Write]
+  tool.file_edit: [apply_patch, Edit]
 tools:
   tool.shell:
     verification_status: verified

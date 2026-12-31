@@ -23,6 +23,8 @@ placeholders:
     description: XDG data root (defaults to `$HOME/.local/share`).
   $XDG_STATE_HOME:
     description: XDG state root (defaults to `$HOME/.local/state`).
+  $XDG_CACHE_HOME:
+    description: XDG cache root (defaults to `$HOME/.cache`).
   $PROJECT_ROOT:
     description: Repository or workspace root the session runs in.
   $CWD:

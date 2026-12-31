@@ -15,6 +15,11 @@ mcp_naming:
       mode: cite
       notes: 'Extensions section; MCP tools are reached through `execute` (Code Mode) unless the server sets `codemode: false`.'
   notes: 'By default MCP tools live in the Code Mode catalog under the server namespace; only `codemode: false` servers list `<server>_<tool>` as direct tools.'
+hook_tool_aliases:
+  tool.shell: [shell]
+  tool.file_read: [read]
+  tool.file_write: [write, patch]
+  tool.file_edit: [edit, patch]
 tools:
   tool.shell:
     verification_status: verified

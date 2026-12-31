@@ -8,6 +8,11 @@ mcp_naming:
       mode: cite
       notes: Match MCP tools section; plugin-bundled servers use `mcp__plugin_<plugin-name>_<server-name>__<tool>`.
   notes: Plugin-bundled servers insert a scoped `plugin_<plugin-name>_<server-name>` segment; mod-registered tools appear as `mcp__<plugin>__<name>`.
+hook_tool_aliases:
+  tool.shell: [Bash, PowerShell]
+  tool.file_read: [Read]
+  tool.file_write: [Write]
+  tool.file_edit: [Edit, NotebookEdit]
 tools:
   tool.shell:
     verification_status: verified

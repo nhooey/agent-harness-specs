@@ -15,6 +15,14 @@ execution_model:
     input: Event JSON on stdin for `command` handlers, as the POST body for `http` handlers, and as `$ARGUMENTS` for `prompt` and `agent` handlers.
     output: One JSON object on stdout or in a 2xx response body carrying universal fields (`continue`, `systemMessage`), a top-level `decision`/`reason`, or `hookSpecificOutput`; plain stdout adds context on a few events.
     block_signal: Exit code 2 with the reason on stderr.
+  wire_schema:
+    envelope_style: claude_hook_specific
+    exit_code_block: 2
+    verdict_map:
+      allow: '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow"}}'
+      deny: '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "..."}}'
+      ask: '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "..."}}'
+      block: 'exit 2 with reason on stderr'
   fail_policy:
     default: fail_open
     notes: Failures, non-0/2 exits, and timeouts are non-blocking unless a `command`, `http`, or `mcp_tool` handler sets `onFailure` to `block`; a timed-out `PreModelSwitch` hook blocks the switch.

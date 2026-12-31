@@ -3,6 +3,12 @@ harness: codex
 display_name: OpenAI Codex CLI
 vendor: OpenAI
 binary: codex
+process_names: [codex]
+directories:
+  config: $CODEX_HOME
+  data: $CODEX_HOME
+  state: $CODEX_HOME
+  cache: $CODEX_HOME/plugins/cache
 verified_local_version: 0.180.0
 verified_docs_version: 0.180.0
 verified_at: 2026-12-28

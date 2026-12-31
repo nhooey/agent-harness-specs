@@ -3,6 +3,11 @@ harness: antigravity-cli
 display_name: Antigravity CLI
 vendor: Google
 binary: agy
+process_names: [agy, antigravity]
+directories:
+  config: $HOME/.gemini/config
+  data: $HOME/.gemini/antigravity-cli
+  state: $HOME/.gemini/antigravity-cli
 verified_local_version: 1.6.4
 verified_docs_version: 1.6.3
 verified_at: 2026-12-28
