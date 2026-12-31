@@ -14,7 +14,7 @@ No executable experiment runner, isolated `tmux` driver, standalone fixture tree
 ## Non-goals
 
 - Domain-specific experiment specs and assertions belong to sibling domains (`02 Hook and tool experiments`, `03 Discovery and plugin experiments`, `04 Enforcement and transcript experiments`).
-- Defining `schemas/experiment-spec.schema.json`, `schemas/experiment-details.schema.json`, and wiring `citena`'s exported `ledger.schema.json` belongs to [01 Foundation/04 Citations and experiment ledger](../../Harness%20specification%20registry/01%20Foundation/04%20Citations%20and%20experiment%20ledger.md).
+- Defining `schemas/experiment-spec.schema.json`, `schemas/experiment-details.schema.json`, and wiring `citena`'s exported `ledger.schema.json` is recorded in [ADR 0001: Harness specification registry](../../../docs/adr/0001-harness-specification-registry.md).
 
 ## Rabbit holes
 

@@ -16,11 +16,11 @@ It maps Claude Code, Antigravity CLI, OpenCode, OpenAI Codex, and xAI Grok Build
 | [`canonical/`](canonical/) | Harness-agnostic vocabularies: [`traits.yaml`](canonical/traits.yaml) plus one file per domain, enumerated by [`index.yaml`](canonical/index.yaml). |
 | [`harnesses/<harness>/`](harnesses/) | `meta.yaml` (identity and version pins) plus one leaf per domain mapping every canonical ID. |
 | [`schemas/`](schemas/) | Authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) exported offline as 18 Draft 2020-12 `.schema.json` files via `packages.<system>.schemas`. |
-| [`scripts/`](scripts/) | Pure-core/thin-shell Babashka validators (`registry/validate.clj`, `registry/refs.clj`), schema exporter (`export_schemas.clj`), and Markdown line check (`check_sentence_per_line.clj`). |
-| [`test/`](test/) | Pure Babashka `clojure.test` unit suite (`registry_test.clj`) for Malli schemas, referential integrity, citena report evaluation, and GFM alert filtering. |
+| [`scripts/`](scripts/) | Pure-core/thin-shell Babashka validators (`registry/validate.clj`, `registry/refs.clj`), schema exporter (`export_schemas.clj`), and JSON registry exporter (`export_registry.clj`). |
+| [`test/`](test/) | Pure Babashka `clojure.test` unit suite (`registry_test.clj`) for Malli schemas, referential integrity, and citena report evaluation. |
 | [`citena/`](citena/) | `citena` project directory holding [`citena.yaml`](citena/citena.yaml) (verification policy), [`sources.yaml`](citena/sources.yaml) (witness catalog keyed by namespaced `source_id`), and [`watch.yaml`](citena/watch.yaml) (upstream watchlist). |
 | `experiments/` | Observation ledgers and experiment specs added by [Live harness experiments](plans/Live%20harness%20experiments/_0-overview.md). |
-| [`docs/`](docs/) | Historical discovery research and synthesis. |
+| [`docs/`](docs/) | Architectural decision records ([`docs/adr/`](docs/adr/)), historical discovery research, and synthesis. |
 | [`plans/`](plans/) | Declarative plan graphs for registry work. |
 
 ## Domains

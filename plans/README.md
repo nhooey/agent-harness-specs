@@ -7,16 +7,17 @@ Each plan organizes work by domain rather than by task kind, keeping observed re
 
 | Plan | Ownership boundary |
 | --- | --- |
-| [Harness specification registry](Harness%20specification%20registry/_0-overview.md) | Data-only YAML registry, minimal devshell/checks `flake.nix` (zero runtime adapter code), offline JSON Schema 2020-12 suite, repo-root `sources.yaml` and `watch.yaml` (`git_span`, `web_doc`, `local_cli`, `experiment` witnesses), and Stage 1–2 human/agent reference views across six cohesive domains (canonical tools, lifecycle and hooks, discovery and config, plugin capabilities, permissions and sandboxing, and observability and transcripts) for Claude Code, Antigravity CLI, OpenCode, and OpenAI Codex. |
 | [Live harness experiments](Live%20harness%20experiments/_0-overview.md) | Out-of-band `tmux`-driven integration test harness, isolated temp-home/workspace fixtures, domain probe suites, 3-state canary observation ledgers (`experiments/<domain>/<id>/results.yaml`), and `experiment` witness backfills into `sources.yaml` and `harnesses/*/*.yaml`. |
+
+The completed `Harness specification registry` plan is archived in [ADR 0001: Harness specification registry](../docs/adr/0001-harness-specification-registry.md).
 
 ## Portfolio dependency map
 
-`Harness specification registry` delivers the complete data-only specification catalog, devshell/checks `flake.nix`, and citation/ledger schemas with zero runtime adapter code; `Live harness experiments` builds on its citation ledger schema and domain goals to run automated `tmux` probes and backfill verified `experiment` citations:
+`Live harness experiments` builds on the implemented registry layout, citation ledger schema, and six canonical domains recorded in [ADR 0001](../docs/adr/0001-harness-specification-registry.md) to run automated `tmux` probes and backfill verified `experiment` citations:
 
 ```mermaid
 flowchart LR
-  reg["Harness specification registry (data, schemas, checks)"]
+  reg["Registry architecture (ADR 0001, implemented)"]
   exp["Live harness experiments (tmux probes & observation ledgers)"]
 
   reg --> exp

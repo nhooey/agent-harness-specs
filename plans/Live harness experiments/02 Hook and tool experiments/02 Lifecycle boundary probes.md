@@ -3,7 +3,6 @@ state: in-progress
 observed-commit: 5ac2086
 needs:
   - observation-ledger-emitter
-  - Harness specification registry/lifecycle-and-hooks-goal
 touches:
   - experiments/lifecycle/session-start-injection/
   - experiments/lifecycle/stop-veto-single-shot/

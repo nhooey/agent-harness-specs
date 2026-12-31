@@ -78,13 +78,9 @@
             ];
           };
 
-          registryJsonPkg = pkgs.runCommand "agent-harness-specs-registry-json" {
-            nativeBuildInputs = [
-              pkgs.babashka
-              pkgs.yq-go
-            ];
-            BABASHKA_CLASSPATH = "${./scripts}";
-          } ''bb -m export-registry --root "${registryDataSrc}" --out "$out"'';
+          registryJsonPkg =
+            pkgs.runCommand "agent-harness-specs-registry-json" { }
+              ''cp --no-preserve=mode "${./dist/registry.json}" "$out"'';
 
           registryPkg = pkgs.runCommand "agent-harness-specs-registry" { } ''
             mkdir -p "$out"
