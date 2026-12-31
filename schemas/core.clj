@@ -20,15 +20,55 @@
   "Local JSON Pointer prefix for Draft 2020-12 definitions."
   "#/$defs/")
 
+(def ^:private compiled-definitions
+  "Compiled multi-document registry Malli schemas exported in `registry.schema.json`."
+  {:ahs/CompiledCanonical
+   (common/closed-map
+    {:json-schema/description "All canonical vocabulary documents keyed by filename stem."}
+    [["index" [:ref :ahs/RegistryIndex]]
+     ["traits" [:ref :ahs/CanonicalTraits]]
+     ["tools" [:ref :ahs/CanonicalTools]]
+     ["lifecycle" [:ref :ahs/CanonicalLifecycle]]
+     ["discovery" [:ref :ahs/CanonicalDiscovery]]
+     ["plugins" [:ref :ahs/CanonicalPlugins]]
+     ["permissions-sandbox" [:ref :ahs/CanonicalPermissionsSandbox]]
+     ["observability" [:ref :ahs/CanonicalObservability]]])
+
+   :ahs/CompiledHarness
+   (common/closed-map
+    {:json-schema/description "Per-harness metadata and six domain leaves keyed by filename stem."}
+    [["meta" [:ref :ahs/HarnessMeta]]
+     ["tools" [:ref :ahs/HarnessTools]]
+     ["lifecycle" [:ref :ahs/HarnessLifecycle]]
+     ["discovery" [:ref :ahs/HarnessDiscovery]]
+     ["plugins" [:ref :ahs/HarnessPlugins]]
+     ["permissions-sandbox" [:ref :ahs/HarnessPermissionsSandbox]]
+     ["observability" [:ref :ahs/HarnessObservability]]])
+
+   :ahs/CompiledExperimentLedger
+   [:map {:json-schema/description "Citena observation ledger (schema validated separately by citena ledger.schema.json)."}
+    ["schema_version" [:ref :ahs/SchemaVersion]]
+    ["entries" [:vector [:map]]]]
+
+   :ahs/CompiledRegistry
+   (common/closed-map
+    {:json-schema/title "Compiled agent-harness-specs JSON registry (dist/registry.json)"}
+    [["schema_version" [:ref :ahs/SchemaVersion]]
+     ["canonical" [:ref :ahs/CompiledCanonical]]
+     ["harnesses" (common/map-of {:min 1} [:ref :ahs/HarnessId] [:ref :ahs/CompiledHarness])]
+     ["experiments" (common/map-of [:re #"^[a-z-]+/[a-z0-9-]+$"] [:ref :ahs/CompiledExperimentLedger])]])})
+
 (def registry-definitions
   "Complete immutable map of all agent-harness-specs Malli schema definitions."
   (merge common/definitions
          canonical/definitions
-         harness/definitions))
+         harness/definitions
+         compiled-definitions))
 
 (def export-roots
   "Maps exported document `.schema.json` relative paths to their root Malli schema keys."
   (array-map
+   "registry.schema.json" :ahs/CompiledRegistry
    "registry-index.schema.json" :ahs/RegistryIndex
    "experiment-spec.schema.json" :ahs/ExperimentSpec
    "experiment-details.schema.json" :ahs/ExperimentDetails
@@ -336,7 +376,7 @@
      doc)))
 
 (defn export-json-schemas
-  "Exports all 18 offline Draft 2020-12 JSON Schemas as a sorted map of
+  "Exports all 19 offline Draft 2020-12 JSON Schemas as a sorted map of
   `{\"relative/path.schema.json\" \"<pretty JSON with trailing newline>\"}`."
   ([]
    (export-json-schemas registry-definitions))

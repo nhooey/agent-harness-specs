@@ -68,6 +68,7 @@
               inherit src;
               nativeBuildInputs = [
                 pkgs.babashka
+                pkgs.check-jsonschema
                 pkgs.diffutils
                 pkgs.yq-go
               ];
@@ -76,6 +77,8 @@
             ''
               bb -m export-registry --root "$src" --out "$TMPDIR/registry.json"
               diff -u "$src/dist/registry.json" "$TMPDIR/registry.json"
+              bb -m export-schemas --out "$TMPDIR/schemas"
+              check-jsonschema --quiet --schemafile "$TMPDIR/schemas/registry.schema.json" "$src/dist/registry.json"
               touch "$out"
             '';
       };

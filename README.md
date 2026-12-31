@@ -15,7 +15,7 @@ It maps Claude Code, Antigravity CLI, OpenCode, OpenAI Codex, and xAI Grok Build
 | --- | --- |
 | [`canonical/`](canonical/) | Harness-agnostic vocabularies: [`traits.yaml`](canonical/traits.yaml) plus one file per domain, enumerated by [`index.yaml`](canonical/index.yaml). |
 | [`harnesses/<harness>/`](harnesses/) | `meta.yaml` (identity and version pins) plus one leaf per domain mapping every canonical ID. |
-| [`schemas/`](schemas/) | Authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) exported offline as 18 Draft 2020-12 `.schema.json` files via `packages.<system>.schemas`. |
+| [`schemas/`](schemas/) | Authoritative Malli schemas (`common.clj`, `canonical.clj`, `harness.clj`, `core.clj`) exported offline as 19 Draft 2020-12 `.schema.json` files via `packages.<system>.schemas`. |
 | [`scripts/`](scripts/) | Pure-core/thin-shell Babashka validators (`registry/validate.clj`, `registry/refs.clj`), schema exporter (`export_schemas.clj`), and JSON registry exporter (`export_registry.clj`). |
 | [`test/`](test/) | Pure Babashka `clojure.test` unit suite (`registry_test.clj`) for Malli schemas, referential integrity, and citena report evaluation. |
 | [`citena/`](citena/) | `citena` project directory holding [`citena.yaml`](citena/citena.yaml) (verification policy), [`sources.yaml`](citena/sources.yaml) (witness catalog keyed by namespaced `source_id`), and [`watch.yaml`](citena/watch.yaml) (upstream watchlist). |
@@ -78,7 +78,7 @@ Private `local_file` witnesses and host-specific paths never enter this reposito
 ```bash
 nix flake check                      # registry pipeline, unit tests, plans check, treefmt
 nix build --no-link .#registry       # build minimal read-only registry + schemas bundle
-nix build --no-link .#schemas        # export all 18 offline Draft 2020-12 JSON Schemas
+nix build --no-link .#schemas        # export all 19 offline Draft 2020-12 JSON Schemas
 nix develop -c validate              # bb -m registry.validate against the working tree
 nix develop -c tests                 # bb -m registry-test unit suite
 nix develop -c plans-check           # plans check --strict
@@ -86,7 +86,7 @@ nix develop -c plans-check           # plans check --strict
 
 `bb -m registry.validate` ([`scripts/registry/validate.clj`](scripts/registry/validate.clj)) runs, offline and in order:
 
-- Offline export of all 18 Draft 2020-12 JSON Schemas from `schemas.core/export-json-schemas`, checked with `check-jsonschema --check-metaschema` plus a zero-remote-`$id` guard.
+- Offline export of all 19 Draft 2020-12 JSON Schemas from `schemas.core/export-json-schemas`, checked with `check-jsonschema --check-metaschema` plus a zero-remote-`$id` guard.
 - `yamllint --strict` with [`.yamllint.yaml`](.yamllint.yaml) and a structural `yq` guard rejecting anchors, aliases, and merge keys.
 - Strict YAML 1.2 parsing via `yq --output-format=json --indent=0` and direct Malli schema validation (`schemas.core/validate`) across canonical, harness, and experiment-spec YAML files (`citena/sources.yaml`, `citena/watch.yaml`, `citena/citena.yaml`, and observation ledgers validate against `citena`'s exported JSON Schemas, with ledger `details` checked against `:ahs/ExperimentDetails`).
 - Pure extraction of all claim-level and provenance citations into strict YAML 1.2 (`{schema_version: 1, citations: [...]}`), validated against `citena`'s `citations.schema.json`.

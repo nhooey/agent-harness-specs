@@ -299,7 +299,7 @@
      (mapcat (fn [[id art]]
                (let [locs (get art "locations")]
                  (concat
-                  (ref-errors p "scope" [(get art "precedence") (map #(get % "scope") locs)] scopes)
+                  (ref-errors p "scope" [(get art "precedence") (get art "precedence_order") (map #(get % "scope") locs)] scopes)
                   (ref-errors p "collision mode" (get art "collision_mode") (key-set (get disc "collision_modes")))
                   (ref-errors p "reload mode" (get art "reload") (key-set (get disc "reload_modes")))
                   (ref-errors p "traversal mode" (map #(get % "traversal_mode") locs) (key-set (get disc "traversal_modes")))

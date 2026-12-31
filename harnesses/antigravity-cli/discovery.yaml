@@ -9,6 +9,7 @@ external_layers:
 artifacts:
   artifact.skills:
     precedence: [scope.project, scope.personal, scope.builtin]
+    precedence_order: [scope.project, scope.personal, scope.builtin]
     collision_mode: shadow
     reload: on_command
     verification_status: verified
@@ -23,6 +24,9 @@ artifacts:
     locations:
       - scope: scope.personal
         path: $HOME/.gemini/antigravity-cli/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         file_format: markdown
@@ -43,6 +47,9 @@ artifacts:
             notes: Which customization wins (CLI Shared folder).
       - scope: scope.project
         path: $CWD/.agents/skills/<name>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         file_format: markdown
@@ -428,6 +435,7 @@ artifacts:
             mode: cite
             notes: Subagents.
   artifact.plugins_registry:
+    precedence_order: [scope.project, scope.personal]
     verification_status: verified
     citations:
       - source_id: antigravity-cli/docs-plugins
@@ -439,6 +447,9 @@ artifacts:
     locations:
       - scope: scope.personal
         path: $HOME/.gemini/config/plugins/<plugin>/
+        role: plugins_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         verification_status: verified
@@ -449,6 +460,9 @@ artifacts:
         notes: One level deep; each folder needs `plugin.json`, `.antigravity-plugin/plugin.json`, or `.gemini-plugin/plugin.json`.
       - scope: scope.personal
         path: $HOME/.gemini/config/plugins.json
+        role: plugins_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: plugins.json
@@ -460,6 +474,9 @@ artifacts:
             notes: Discovery manifests (`entries`, `inherits`, `exclude`).
       - scope: scope.project
         path: $CWD/.agents/plugins/<plugin>/
+        role: plugins_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         verification_status: verified
@@ -469,6 +486,9 @@ artifacts:
             notes: Manual plugin installation (workspace level).
       - scope: scope.project
         path: $CWD/.agents/plugins.json
+        role: plugins_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: declared_manifest
         declared_manifest: plugins.json

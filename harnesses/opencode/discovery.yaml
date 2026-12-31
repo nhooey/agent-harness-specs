@@ -16,6 +16,7 @@ root_env_overrides:
 artifacts:
   artifact.skills:
     precedence: [scope.project, scope.personal, scope.builtin]
+    precedence_order: [scope.project, scope.personal, scope.builtin]
     collision_mode: shadow
     verification_status: verified
     citations:
@@ -60,6 +61,9 @@ artifacts:
             notes: Locations section.
       - scope: scope.personal
         path: $XDG_CONFIG_HOME/opencode/skills/<id>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         file_format: markdown
@@ -91,6 +95,9 @@ artifacts:
             notes: Global compatibility row.
       - scope: scope.project
         path: $CWD/.opencode/skills/<id>/SKILL.md
+        role: skills_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         file_format: markdown
@@ -491,6 +498,7 @@ artifacts:
             notes: Agents section.
   artifact.plugins_registry:
     precedence: [scope.org, scope.project, scope.personal]
+    precedence_order: [scope.org, scope.project, scope.personal]
     collision_mode: append_ordered
     reload: live_watch
     verification_status: verified
@@ -504,6 +512,9 @@ artifacts:
     locations:
       - scope: scope.personal
         path: $XDG_CONFIG_HOME/opencode/opencode.json
+        role: plugins_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: '`plugins` array'
@@ -514,6 +525,7 @@ artifacts:
             mode: cite
       - scope: scope.personal
         path: $XDG_CONFIG_HOME/opencode/cli.json
+        role: tui_plugins_manifest
         traversal_mode: fixed
         manifest_tier: declared_manifest
         declared_manifest: '`plugins` array (TUI-only plugins)'
@@ -524,6 +536,9 @@ artifacts:
             mode: cite
       - scope: scope.personal
         path: $XDG_CONFIG_HOME/opencode/plugins/
+        role: plugins_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: fixed
         manifest_tier: direct_scan
         verification_status: verified
@@ -533,6 +548,9 @@ artifacts:
             notes: Discover section.
       - scope: scope.project
         path: $CWD/opencode.json
+        role: plugins_manifest
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: declared_manifest
         declared_manifest: '`plugins` array'
@@ -543,6 +561,9 @@ artifacts:
             mode: cite
       - scope: scope.project
         path: $CWD/.opencode/plugins/
+        role: plugins_dir
+        primary: true
+        install_mode: symlink
         traversal_mode: cwd_to_root
         manifest_tier: direct_scan
         verification_status: verified

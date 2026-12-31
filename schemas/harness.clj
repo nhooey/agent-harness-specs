@@ -138,11 +138,19 @@
      ["harness_exclusives" {:optional true :json-schema/description "Native hooks or events without a canonical counterpart, keyed by native name."}
       (c/map-of non-ws-key [:ref :ahs/HarnessExclusive])]])
 
+   :ahs/InstallMode [:enum "symlink" "copy"]
+
    :ahs/DiscoveryLocation
    (c/claim-map
     [["scope" [:ref :ahs/ScopeId]]
      ["path" {:json-schema/description "Path template using canonical/discovery.yaml placeholders."}
       [:ref :ahs/Text]]
+     ["role" {:optional true :json-schema/description "Machine-readable location role for runtime projection (e.g. skills_dir, plugins_dir, plugins_manifest, marketplace_manifest, preinstall_dir)."}
+      [:ref :ahs/SnakeId]]
+     ["primary" {:optional true :json-schema/description "Marks the canonical install/write target for this scope when multiple locations share a scope."}
+      :boolean]
+     ["install_mode" {:optional true :json-schema/description "How runtime artifacts at this location are materialized."}
+      [:ref :ahs/InstallMode]]
      ["platforms" {:optional true} (c/unique-vec {:min 1} [:ref :ahs/Platform])]
      ["traversal_mode" {:optional true} [:ref :ahs/SnakeId]]
      ["manifest_tier" {:optional true} [:ref :ahs/SnakeId]]
@@ -156,6 +164,8 @@
     [["locations" {:json-schema/description "Discovery locations; empty when the artifact class is unsupported."}
       [:vector [:ref :ahs/DiscoveryLocation]]]
      ["precedence" {:optional true :json-schema/description "Scopes from highest to lowest precedence."}
+      (c/unique-vec {:min 1} [:ref :ahs/ScopeId])]
+     ["precedence_order" {:optional true :json-schema/description "Structured scope precedence order (highest to lowest) for runtime table projection."}
       (c/unique-vec {:min 1} [:ref :ahs/ScopeId])]
      ["collision_mode" {:optional true} [:ref :ahs/SnakeId]]
      ["reload" {:optional true} [:ref :ahs/SnakeId]]])
@@ -177,7 +187,9 @@
    :ahs/HarnessPlugins
    (c/harness-doc-map
     {:json-schema/title "Harness plugin mappings (harnesses/<harness>/plugins.yaml)"}
-    [["surfaces" {:json-schema/description "One entry per canonical/plugins.yaml surface."}
+    [["install_mode" {:optional true :json-schema/description "Default plugin installation mode (symlink or copy)."}
+      [:ref :ahs/InstallMode]]
+     ["surfaces" {:json-schema/description "One entry per canonical/plugins.yaml surface."}
       (c/map-of {:min 1}
                 [:ref :ahs/PluginSurfaceId]
                 (c/claim-map

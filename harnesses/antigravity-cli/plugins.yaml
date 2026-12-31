@@ -1,5 +1,6 @@
 schema_version: 1
 harness: antigravity-cli
+install_mode: symlink
 surfaces:
   plugin.hooks:
     paths: [hooks.json]
