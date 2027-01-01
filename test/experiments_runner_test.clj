@@ -91,6 +91,19 @@
     (is (= "/tmp/repo" (:root opts)))
     (is (= {"codex" "/opt/codex"} (:bins opts))))
 
+  (testing "defaults and unknown flag rejection"
+    (is (= {:dry-run? false
+            :allow-llm? false
+            :update-ledger? false
+            :domains #{}
+            :harnesses #{}
+            :experiments #{}
+            :bins {}
+            :root "."}
+           (cli/parse-cli-args [])))
+    (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Unknown option"
+                          (cli/parse-cli-args ["--bogus"]))))
+
   (let [entries [{:slug "plugins/a" :spec {"domain" "plugins"}}
                  {:slug "discovery/b" :spec {"domain" "discovery"}}
                  {:slug "lifecycle/c" :spec {"domain" "lifecycle"}}]]
