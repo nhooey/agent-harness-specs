@@ -17,7 +17,7 @@ sources:
       rev: 83819c4d3b6d1bb188b5056a7e06dd41c49e0fdf
       path: CHANGELOG.md
       title: Claude Code changelog
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version, changelog]
   claude-code/cli-help:
@@ -35,7 +35,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/hooks.md
       title: Hooks reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, tools, observability]
   claude-code/docs-settings:
@@ -43,7 +43,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/settings.md
       title: Settings files and precedence
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   claude-code/docs-settings-reference:
@@ -51,7 +51,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/settings-reference.md
       title: All settings
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, permissions-sandbox, observability]
   claude-code/docs-managed-settings:
@@ -59,7 +59,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/managed-settings.md
       title: Deploy managed settings
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   claude-code/docs-claude-directory:
@@ -67,7 +67,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/claude-directory.md
       title: Explore the .claude directory
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability]
   claude-code/docs-memory:
@@ -75,7 +75,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/memory.md
       title: How Claude remembers your project
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   claude-code/docs-skills:
@@ -83,7 +83,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/skills.md
       title: Extend Claude with skills
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools, observability]
   claude-code/docs-sub-agents:
@@ -91,7 +91,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/sub-agents.md
       title: Create custom subagents
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, permissions-sandbox, observability]
   claude-code/docs-mcp:
@@ -99,7 +99,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/mcp.md
       title: Connect Claude Code to tools via MCP
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [tools, discovery, plugins]
   claude-code/docs-tools-reference:
@@ -107,7 +107,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/tools-reference.md
       title: Tools reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   claude-code/docs-sdk-todo-tracking:
@@ -115,7 +115,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/agent-sdk/todo-tracking.md
       title: Track todos
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [tools]
   claude-code/docs-permissions:
@@ -123,7 +123,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/permissions.md
       title: Configure permissions
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   claude-code/docs-sandboxing:
@@ -131,7 +131,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/sandboxing.md
       title: Bash sandboxing overview
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   claude-code/docs-sandbox-reference:
@@ -139,7 +139,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/sandbox-reference.md
       title: Bash sandboxing reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox]
   claude-code/docs-sandbox-setup:
@@ -147,7 +147,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/sandbox-setup.md
       title: Set up Bash sandboxing
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   claude-code/docs-plugins-manifest:
@@ -155,7 +155,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/manifest-reference.md
       title: Plugin manifest reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, lifecycle]
   claude-code/docs-plugins-loading:
@@ -163,7 +163,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/loading.md
       title: Plugin loading reference
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, discovery]
   claude-code/docs-plugins-install:
@@ -171,7 +171,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/install.md
       title: Install and manage plugins
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, discovery]
   claude-code/docs-mods-overview:
@@ -179,7 +179,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/overview.md
       title: Mods overview
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, lifecycle, observability]
   claude-code/docs-mods-events:
@@ -187,7 +187,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/events.md
       title: React to events with a mod
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, lifecycle]
   claude-code/docs-mods-api:
@@ -195,7 +195,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/api.md
       title: Use the mods API
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins]
   claude-code/docs-mods-reference:
@@ -203,7 +203,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/plugins/mods/reference.md
       title: Mods reference
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, lifecycle]
   claude-code/docs-channels:
@@ -211,7 +211,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/channels.md
       title: Push events into a running session with channels
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins]
   claude-code/docs-monitoring:
@@ -219,7 +219,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/monitoring-usage.md
       title: Monitoring
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   claude-code/docs-statusline:
@@ -227,7 +227,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/statusline.md
       title: Customize your status line
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   claude-code/docs-sessions:
@@ -235,7 +235,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/sessions.md
       title: Manage sessions
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   claude-code/docs-context-window:
@@ -243,7 +243,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/context-window.md
       title: Explore the context window
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   claude-code/docs-cli-reference:
@@ -251,7 +251,7 @@ sources:
       kind: web_doc
       url: https://code.claude.com/docs/en/cli-reference.md
       title: CLI reference
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox, discovery]
 
@@ -270,7 +270,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/changelog.md
       title: Google Antigravity changelog (Antigravity CLI section)
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version, changelog]
   antigravity-cli/cli-changelog:
@@ -298,7 +298,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/hooks.md
       title: Hooks
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, tools, permissions-sandbox]
   antigravity-cli/docs-build-plugins:
@@ -306,7 +306,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/build-plugins.md
       title: Build plugins
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, lifecycle, discovery]
   antigravity-cli/docs-plugins:
@@ -314,7 +314,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/plugins.md
       title: Plugins
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, discovery]
   antigravity-cli/docs-customization-discovery:
@@ -322,7 +322,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/customization-discovery.md
       title: Customization discovery
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   antigravity-cli/docs-skills:
@@ -330,7 +330,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/skills.md
       title: Agent skills
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools, observability]
   antigravity-cli/docs-rules:
@@ -338,7 +338,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/rules.md
       title: Rules
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   antigravity-cli/docs-mcp:
@@ -346,7 +346,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/mcp.md
       title: Model Context Protocol (MCP)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [tools, discovery]
   antigravity-cli/docs-sandbox:
@@ -354,7 +354,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/sandbox.md
       title: Terminal sandbox
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   antigravity-cli/docs-permissions:
@@ -362,7 +362,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/permissions.md
       title: Agent permissions
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox]
   antigravity-cli/docs-subagents:
@@ -370,7 +370,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/subagents.md
       title: Custom subagents
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools, permissions-sandbox]
   antigravity-cli/docs-settings:
@@ -378,7 +378,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/settings.md
       title: Settings
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability]
   antigravity-cli/docs-cli-reference:
@@ -386,7 +386,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/cli/reference.md
       title: CLI commands
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox, observability, discovery]
   antigravity-cli/docs-cli-modes:
@@ -394,7 +394,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/cli/modes.md
       title: Choose an execution mode
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   antigravity-cli/docs-cli-statusline:
@@ -402,7 +402,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/cli/statusline.md
       title: Status line customization
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   antigravity-cli/docs-cli-headless:
@@ -410,7 +410,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/cli/headless.md
       title: Headless mode
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   antigravity-cli/docs-compact:
@@ -418,7 +418,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/commands/compact.md
       title: Compact command (/compact)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability, lifecycle]
   antigravity-cli/docs-cli-context:
@@ -426,7 +426,7 @@ sources:
       kind: web_doc
       url: https://antigravity.google/docs/cli/commands/context.md
       title: Context command (/context)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
 
@@ -455,7 +455,7 @@ sources:
       kind: web_doc
       url: https://github.com/anomalyco/opencode/releases/tag/v2.6.7
       title: OpenCode v2.6.7 release
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version, changelog]
   opencode/docs-plugins:
@@ -463,7 +463,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/plugins/
       title: Configure plugins
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, discovery]
   opencode/docs-build-plugins:
@@ -471,7 +471,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/
       title: Building plugins
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   opencode/docs-build-plugins-server:
@@ -479,7 +479,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/server/
       title: Server plugins (Promise API, transforms, hooks)
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, plugins, tools]
   opencode/docs-build-plugins-migrate-v1:
@@ -487,7 +487,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/migrate-v1/
       title: Migrate plugins from V1
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [lifecycle, plugins]
   opencode/docs-build-plugins-cli:
@@ -495,7 +495,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/build/plugins/cli/
       title: TUI plugins
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, observability]
   opencode/docs-cli-plugins:
@@ -503,7 +503,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/cli/plugins/
       title: CLI plugins
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [plugins, discovery]
   opencode/docs-tools:
@@ -511,7 +511,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/tools/
       title: Tools
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [tools]
   opencode/docs-permissions:
@@ -519,7 +519,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/permissions/
       title: Permissions
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox, tools]
   opencode/docs-policies:
@@ -527,7 +527,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/policies/
       title: Policies
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   opencode/docs-config:
@@ -535,7 +535,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/config/
       title: Config
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   opencode/docs-skills:
@@ -543,7 +543,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/skills/
       title: Skills
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools]
   opencode/docs-instructions:
@@ -551,7 +551,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/instructions/
       title: Instructions
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability]
   opencode/docs-agents:
@@ -559,7 +559,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/agents/
       title: Agents
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   opencode/docs-commands:
@@ -567,7 +567,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/commands/
       title: Commands
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   opencode/docs-mcp-servers:
@@ -575,7 +575,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/mcp-servers/
       title: MCP servers
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools]
   opencode/docs-compaction:
@@ -583,7 +583,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/compaction/
       title: Compaction
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   opencode/docs-troubleshooting:
@@ -591,7 +591,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/troubleshooting/
       title: Troubleshooting (logs, telemetry export, database)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   opencode/docs-cli:
@@ -599,7 +599,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/cli/
       title: CLI intro (debug paths)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   opencode/docs-cli-commands:
@@ -607,7 +607,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/cli/commands/
       title: CLI commands
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   opencode/docs-cli-config:
@@ -615,7 +615,7 @@ sources:
       kind: web_doc
       url: https://opencode.ai/docs/cli/config/
       title: CLI settings (`cli.json`)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability]
   opencode/cli-help:
@@ -655,7 +655,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/README.md
       title: V2 Promise plugin API overview
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, plugins]
   opencode/src-plugin-promise-plugin:
@@ -665,7 +665,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/plugin.ts
       title: Promise plugin definition and context domains
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, plugins]
   opencode/src-plugin-promise-session:
@@ -675,7 +675,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/session.ts
       title: Session hook event types
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, observability]
   opencode/src-plugin-promise-tool:
@@ -685,7 +685,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/tool.ts
       title: Tool transform editor and execute hooks
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, plugins, tools]
   opencode/src-plugin-promise-permission:
@@ -695,7 +695,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/permission.ts
       title: Permission evaluate hook and assert API
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, permissions-sandbox]
   opencode/src-plugin-promise-shell:
@@ -705,7 +705,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/shell.ts
       title: Shell create.before hook
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   opencode/src-plugin-promise-event:
@@ -715,7 +715,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/plugin/src/promise/event.ts
       title: Plugin event-stream subscription
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, observability]
   opencode/src-core-plugin-hooks:
@@ -725,7 +725,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/plugin/hooks.ts
       title: Hook registry and sequential trigger
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   opencode/src-core-plugin-module:
@@ -735,7 +735,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/plugin/module.ts
       title: Plugin module loader and export contract
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   opencode/src-core-event-logger:
@@ -745,7 +745,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/event-logger.ts
       title: Built-in bus event logger
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   opencode/src-core-tool-shell:
@@ -755,7 +755,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/shell.ts
       title: shell tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-read:
@@ -765,7 +765,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/read.ts
       title: read tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-write:
@@ -775,7 +775,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/write.ts
       title: write tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-edit:
@@ -785,7 +785,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/edit.ts
       title: edit tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-patch:
@@ -795,7 +795,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/patch.ts
       title: patch tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-glob:
@@ -805,7 +805,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/glob.ts
       title: glob tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-grep:
@@ -815,7 +815,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/grep.ts
       title: grep tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-webfetch:
@@ -825,7 +825,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/webfetch.ts
       title: webfetch tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-websearch:
@@ -835,7 +835,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/websearch.ts
       title: websearch tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-skill:
@@ -845,7 +845,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/skill.ts
       title: skill tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, observability]
   opencode/src-core-tool-subagent:
@@ -855,7 +855,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/subagent.ts
       title: subagent tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, observability]
   opencode/src-core-tool-question:
@@ -865,7 +865,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/question.ts
       title: question tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-tool-todo:
@@ -875,7 +875,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/plugin/todo.ts
       title: todowrite tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, lifecycle]
   opencode/src-core-tool-mcp:
@@ -885,7 +885,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/tool/mcp.ts
       title: MCP tool registration and naming
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   opencode/src-core-config-discovery:
@@ -895,7 +895,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/config/discovery.ts
       title: Config source discovery
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   opencode/src-core-config-plugin-skill:
@@ -905,7 +905,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/config/plugin/skill.ts
       title: Skill source resolution and compatibility roots
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   opencode/src-util-global:
@@ -915,7 +915,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/util/src/global.ts
       title: Global XDG paths and `OPENCODE_CONFIG_DIR`
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, observability]
   opencode/src-core-instruction-discovery:
@@ -925,7 +925,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/instruction-discovery.ts
       title: AGENTS.md instruction source (`core/instructions`)
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, observability]
   opencode/src-core-instructions-index:
@@ -935,7 +935,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/instructions/index.ts
       title: Instruction value hashing
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   opencode/src-core-session-sql:
@@ -945,7 +945,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/session/sql.ts
       title: V2 session SQLite tables
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   opencode/src-core-database-schema-gen:
@@ -955,7 +955,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/database/schema.gen.ts
       title: Generated SQLite schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   opencode/src-core-session-compaction:
@@ -965,7 +965,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/core/src/session/compaction.ts
       title: Session compaction
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   opencode/src-schema-session-event:
@@ -975,7 +975,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/session-event.ts
       title: Session event definitions
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, observability]
   opencode/src-schema-session-status-event:
@@ -985,7 +985,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/session-status-event.ts
       title: Session status and idle events
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   opencode/src-schema-permission:
@@ -995,7 +995,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/permission.ts
       title: Permission events and rule schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, permissions-sandbox]
   opencode/src-schema-filesystem:
@@ -1005,7 +1005,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/filesystem.ts
       title: Filesystem change event
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   opencode/src-schema-config:
@@ -1015,7 +1015,7 @@ sources:
       rev: e78283a2217c8c7501c5b45a4687ab1781f8e8c2
       path: packages/schema/src/config.ts
       title: Config update event
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
 
@@ -1044,7 +1044,7 @@ sources:
       kind: web_doc
       url: https://github.com/openai/codex/releases/tag/rust-v0.180.0
       title: Codex rust-v0.180.0 release
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version, changelog]
   codex/docs-hooks:
@@ -1052,7 +1052,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/hooks.md
       title: Codex hooks reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, plugins, permissions-sandbox, tools]
   codex/docs-config-basic:
@@ -1060,7 +1060,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-basic.md
       title: Codex config basics
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability]
   codex/docs-config-advanced:
@@ -1068,7 +1068,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-advanced.md
       title: Codex advanced configuration
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, observability, lifecycle]
   codex/docs-config-reference:
@@ -1076,7 +1076,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/config-reference.md
       title: Codex configuration reference
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, observability, tools, permissions-sandbox]
   codex/docs-environment-variables:
@@ -1084,7 +1084,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/config-file/environment-variables.md
       title: Codex environment variables
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, observability]
   codex/docs-sandboxing:
@@ -1092,7 +1092,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/sandboxing.md
       title: Codex sandbox
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   codex/docs-permissions:
@@ -1100,7 +1100,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/permissions.md
       title: Codex permission profiles
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox]
   codex/docs-agent-approvals-security:
@@ -1108,7 +1108,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-approvals-security.md
       title: Codex agent approvals and security
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox, observability, tools]
   codex/docs-agents-md:
@@ -1116,7 +1116,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/agents-md.md
       title: Custom instructions with AGENTS.md
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   codex/docs-rules:
@@ -1124,7 +1124,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/rules.md
       title: Codex command rules
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [permissions-sandbox]
   codex/docs-subagents:
@@ -1132,7 +1132,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/agent-configuration/subagents.md
       title: Codex subagents
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, permissions-sandbox, tools]
   codex/docs-build-skills:
@@ -1140,7 +1140,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/build-skills.md
       title: Build skills
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, tools]
   codex/docs-plugins-packaging:
@@ -1148,7 +1148,7 @@ sources:
       kind: web_doc
       url: https://developers.openai.com/plugins/build/plugins.md
       title: Package your plugin
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, discovery]
   codex/docs-mcp:
@@ -1156,7 +1156,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/extend/mcp.md
       title: Codex Model Context Protocol
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery, plugins]
   codex/docs-non-interactive-mode:
@@ -1164,7 +1164,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/non-interactive-mode.md
       title: Codex non-interactive mode
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [observability]
   codex/docs-custom-prompts:
@@ -1172,7 +1172,7 @@ sources:
       kind: web_doc
       url: https://learn.chatgpt.com/docs/custom-prompts.md
       title: Codex custom prompts (deprecated)
-      accessed_at: 2026-12-19
+      version_date: 2026-12-19
       visibility: public
     tags: [discovery]
   codex/cli-help:
@@ -1232,7 +1232,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/spec_plan.rs
       title: Codex tool registry plan
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-shell-spec:
@@ -1242,7 +1242,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/shell_spec.rs
       title: Codex exec_command and write_stdin tool specs
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, permissions-sandbox]
   codex/src-apply-patch-spec:
@@ -1252,7 +1252,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/apply_patch_spec.rs
       title: Codex apply_patch freeform tool spec
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-multi-agents-spec:
@@ -1262,7 +1262,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/multi_agents_spec.rs
       title: Codex multi-agent tool specs
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-plan-spec:
@@ -1272,7 +1272,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/plan_spec.rs
       title: Codex update_plan tool spec
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-request-user-input-spec:
@@ -1282,7 +1282,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/request_user_input_spec.rs
       title: Codex request_user_input tool spec
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-view-image-spec:
@@ -1292,7 +1292,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/view_image_spec.rs
       title: Codex view_image tool spec
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-mcp-handler:
@@ -1302,7 +1302,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/mcp.rs
       title: Codex MCP tool handler and naming
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-mcp-resource-spec:
@@ -1312,7 +1312,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/handlers/mcp_resource_spec.rs
       title: Codex MCP resource tool specs
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-hosted-spec:
@@ -1322,7 +1322,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/core/src/tools/hosted_spec.rs
       title: Codex hosted web_search tool spec
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   codex/src-rollout-lib:
@@ -1332,7 +1332,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/lib.rs
       title: Codex rollout persistence crate root
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   codex/src-rollout-recorder:
@@ -1342,7 +1342,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/recorder.rs
       title: Codex rollout recorder
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   codex/src-rollout-file-name:
@@ -1352,7 +1352,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/rollout_file_name.rs
       title: Codex rollout file naming
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   codex/src-rollout-compression:
@@ -1362,7 +1362,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/rollout/src/compression.rs
       title: Codex rollout zstd compression
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   codex/src-state-sqlite:
@@ -1372,7 +1372,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/state/src/sqlite.rs
       title: Codex SQLite runtime databases
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   codex/src-history-lib:
@@ -1382,7 +1382,7 @@ sources:
       rev: cc8ab2ea5654c15673ca3095fee461c88429a0c3
       path: codex-rs/history/src/lib.rs
       title: Codex persisted rollout item types
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   shared/spec-agent-plugins:
@@ -1390,7 +1390,7 @@ sources:
       kind: web_doc
       url: https://agent-plugins.org/
       title: Agent Plugins open specification
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   shared/spec-agent-plugins-schema:
@@ -1398,7 +1398,7 @@ sources:
       kind: web_doc
       url: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json
       title: Agent Plugins 1.0.0 plugin.json JSON Schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   shared/spec-agent-plugins-hooks-schema:
@@ -1406,7 +1406,7 @@ sources:
       kind: web_doc
       url: https://agent-plugins.org/schemas/1.1.0/hooks.schema.json
       title: Agent Plugins 1.1.0 hooks.json JSON Schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, lifecycle]
   shared/exp-agent-plugins-layout:
@@ -1472,7 +1472,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-version/Cargo.toml
       title: Grok Build lockstepped CLI version crate manifest
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version]
   grok-build/docs-readme:
@@ -1482,7 +1482,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: README.md
       title: Grok Build repository README
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [version]
   grok-build/docs-config:
@@ -1492,7 +1492,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/05-configuration.md
       title: Grok Build configuration user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, observability]
   grok-build/docs-mcp:
@@ -1502,7 +1502,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/07-mcp-servers.md
       title: Grok Build MCP servers user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, discovery, observability]
   grok-build/docs-skills:
@@ -1512,7 +1512,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/08-skills.md
       title: Grok Build skills user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, discovery]
   grok-build/docs-plugins:
@@ -1522,7 +1522,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/09-plugins.md
       title: Grok Build plugins user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, plugins]
   grok-build/docs-hooks:
@@ -1532,7 +1532,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md
       title: Grok Build hooks user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, discovery, permissions-sandbox]
   grok-build/docs-rules:
@@ -1542,7 +1542,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/12-project-rules.md
       title: Grok Build project rules user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   grok-build/docs-headless:
@@ -1552,7 +1552,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/14-headless-mode.md
       title: Grok Build headless mode user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, discovery, permissions-sandbox, observability]
   grok-build/docs-agent-mode:
@@ -1562,7 +1562,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/15-agent-mode.md
       title: Grok Build ACP agent mode user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins, permissions-sandbox, observability]
   grok-build/docs-subagents:
@@ -1572,7 +1572,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/16-subagents.md
       title: Grok Build subagents and personas user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, discovery, permissions-sandbox]
   grok-build/docs-sessions:
@@ -1582,7 +1582,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/17-sessions.md
       title: Grok Build session management user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   grok-build/docs-sandbox:
@@ -1592,7 +1592,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/18-sandbox.md
       title: Grok Build sandbox mode user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, permissions-sandbox]
   grok-build/docs-permissions:
@@ -1602,7 +1602,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/22-permissions-and-safety.md
       title: Grok Build permissions and safety user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, permissions-sandbox]
   grok-build/docs-monitoring:
@@ -1612,7 +1612,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/24-monitoring-usage.md
       title: Grok Build external OpenTelemetry monitoring user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, observability]
   grok-build/docs-status-line:
@@ -1622,7 +1622,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-pager/docs/user-guide/25-status-line.md
       title: Grok Build status line user guide
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   grok-build/src-agent-config:
@@ -1632,7 +1632,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/config.rs
       title: Grok Build agent default toolset and tool renames
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-claude-alias:
@@ -1642,7 +1642,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/types/claude_alias.rs
       title: Grok Build external tool alias mapping table
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools, lifecycle]
   grok-build/src-tool-bash:
@@ -1652,7 +1652,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/bash/mod.rs
       title: Grok Build bash tool schema and execution
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-read-file:
@@ -1662,7 +1662,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/read_file/mod.rs
       title: Grok Build read_file tool schema and whole-read rules
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-search-replace:
@@ -1672,7 +1672,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/search_replace/mod.rs
       title: Grok Build search_replace tool schema and file creation
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-list-dir:
@@ -1682,7 +1682,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/list_dir/mod.rs
       title: Grok Build list_dir tool schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-grep:
@@ -1692,7 +1692,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/grep/mod.rs
       title: Grok Build grep tool schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-web-fetch:
@@ -1702,7 +1702,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_fetch/mod.rs
       title: Grok Build web_fetch tool schema and SSRF policy
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-web-search:
@@ -1712,7 +1712,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/web_search/mod.rs
       title: Grok Build web_search tool schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-use-tool:
@@ -1722,7 +1722,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/use_tool/input.rs
       title: Grok Build use_tool MCP dispatcher input schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-task-types:
@@ -1732,7 +1732,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/common/xai-tool-types/src/task.rs
       title: Grok Build subagent TaskToolInput schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-send-subagent:
@@ -1742,7 +1742,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/send_subagent_message.rs
       title: Grok Build send_subagent_message tool implementation
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-ask-user:
@@ -1752,7 +1752,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/ask_user_question/mod.rs
       title: Grok Build ask_user_question tool schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-todo:
@@ -1762,7 +1762,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/todo/mod.rs
       title: Grok Build todo_write tool schema
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-tool-lsp:
@@ -1772,7 +1772,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/grok_build/lsp/mod.rs
       title: Grok Build lsp code intelligence tool
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [tools]
   grok-build/src-hooks-event:
@@ -1782,7 +1782,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/event.rs
       title: Grok Build hook event enum, aliases, and JSON envelope
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   grok-build/src-hooks-config:
@@ -1792,7 +1792,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/config.rs
       title: Grok Build hook handler types, timeouts, and reserved env vars
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   grok-build/src-hooks-dispatcher:
@@ -1802,7 +1802,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/dispatcher.rs
       title: Grok Build sequential hook dispatcher and decision semantics
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   grok-build/src-hooks-matcher:
@@ -1812,7 +1812,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/matcher.rs
       title: Grok Build hook matcher syntax and alias expansion
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle]
   grok-build/src-hooks-discovery:
@@ -1822,7 +1822,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-hooks/src/discovery.rs
       title: Grok Build hook discovery and deduplication
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [lifecycle, discovery]
   grok-build/src-plugins-manifest:
@@ -1832,7 +1832,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/manifest.rs
       title: Grok Build plugin manifest schema and containment checks
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   grok-build/src-plugins-discovery:
@@ -1842,7 +1842,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/discovery.rs
       title: Grok Build plugin discovery roots and trust scopes
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, plugins]
   grok-build/src-plugins-registry:
@@ -1852,7 +1852,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/plugins/registry.rs
       title: Grok Build plugin registry and data directory layout
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [plugins]
   grok-build/src-config-paths:
@@ -1862,7 +1862,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/paths.rs
       title: Grok Build system config paths and CWD session encoding
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   grok-build/src-config-mdm:
@@ -1872,7 +1872,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/macos_managed.rs
       title: Grok Build macOS MDM managed preferences layer
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   grok-build/src-config-global-hooks:
@@ -1882,7 +1882,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-config/src/global_hook_sources.rs
       title: Grok Build global hook sources and symlink rejection
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery, permissions-sandbox]
   grok-build/src-skills-discovery:
@@ -1892,7 +1892,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/implementations/skills/discovery.rs
       title: Grok Build skill filesystem discovery and canonicalization
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   grok-build/src-agents-md-tracker:
@@ -1902,7 +1902,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-tools/src/types/agents_md_tracker.rs
       title: Grok Build AGENTS.md path tracking and canonicalization
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [discovery]
   grok-build/src-sandbox-lib:
@@ -1912,7 +1912,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-sandbox/src/lib.rs
       title: Grok Build process-wide OS sandbox manager
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox]
   grok-build/src-sandbox-command:
@@ -1922,7 +1922,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-sandbox/src/command/mod.rs
       title: Grok Build per-command sandbox backend module
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [permissions-sandbox]
   grok-build/src-compaction-context:
@@ -1932,7 +1932,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs
       title: Grok Build post-compaction system reminder assembly
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   grok-build/src-session-search:
@@ -1942,7 +1942,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-session-search/src/lib.rs
       title: Grok Build local SQLite FTS5 session search index
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   grok-build/src-prompt-context:
@@ -1952,7 +1952,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-agent/src/prompt/context.rs
       title: Grok Build PromptContext persistence struct
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   grok-build/src-session-notification:
@@ -1962,7 +1962,7 @@ sources:
       rev: 2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8
       path: crates/codegen/xai-grok-shell/src/extensions/notification.rs
       title: Grok Build updates.jsonl CompactionCheckpoint and RewindMarker types
-      accessed_at: 2026-12-28
+      version_date: 2026-12-28
       visibility: public
     tags: [observability]
   shared/exp-tools-native-payloads:
