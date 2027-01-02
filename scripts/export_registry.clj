@@ -18,10 +18,109 @@
        x))
    node))
 
+(defn- supported-status?
+  [entry]
+  (contains? #{"verified" "partial"} (get entry "verification_status")))
+
+(defn- build-side-effect-projections
+  [canonical harnesses]
+  (let [profiles (get-in canonical ["tools" "side_effect_profiles"])
+        canon-tools (get-in canonical ["tools" "tools"])]
+    (if (and (map? profiles) (map? canon-tools))
+      (into (sorted-map)
+            (map (fn [[profile-id profile-def]]
+                   (let [tool-classes (->> canon-tools
+                                           (filter (fn [[_ t]] (= profile-id (get t "side_effect"))))
+                                           (map first)
+                                           sort
+                                           vec)
+                         by-harness
+                         (into (sorted-map)
+                               (keep (fn [[harness h-docs]]
+                                       (when-let [tools-doc (get h-docs "tools")]
+                                         (let [h-tools (get tools-doc "tools")
+                                               aliases (get tools-doc "hook_tool_aliases")
+                                               names (->> tool-classes
+                                                          (mapcat (fn [tc]
+                                                                    (let [entry (get h-tools tc)]
+                                                                      (when (supported-status? entry)
+                                                                        (concat
+                                                                         (->> (get entry "mappings")
+                                                                              (remove #(contains? % "synthetic_predicate"))
+                                                                              (map #(get % "native_name")))
+                                                                         (get aliases tc))))))
+                                                          (filter string?)
+                                                          distinct
+                                                          sort
+                                                          vec)]
+                                           [harness names]))))
+                               harnesses)]
+                     [profile-id
+                      {"description" (get profile-def "description")
+                       "tool_classes" tool-classes
+                       "by_harness" by-harness}])))
+            profiles)
+      (sorted-map))))
+
+(defn- build-hook-capability-projections
+  [canonical harnesses]
+  (let [hook-modes (get-in canonical ["lifecycle" "hook_modes"])
+        mode-caps (get-in canonical ["lifecycle" "hook_mode_capabilities"])
+        mode-aliases (or (get-in canonical ["lifecycle" "hook_mode_aliases"]) {})
+        mode-set (set hook-modes)]
+    (if (and (seq hook-modes) (map? mode-caps))
+      (into (sorted-map)
+            (keep (fn [[harness h-docs]]
+                    (when-let [life (get h-docs "lifecycle")]
+                      (let [ask-fallback (get-in life ["execution_model" "wire_schema" "ask_fallback"])
+                            ask-fallback-mode (when ask-fallback
+                                                (let [norm (get mode-aliases ask-fallback ask-fallback)]
+                                                  (when (contains? mode-set norm) norm)))
+                            events-proj
+                            (into (sorted-map)
+                                  (map (fn [[ev-id ev]]
+                                         (let [status (get ev "verification_status")
+                                               active? (supported-status? ev)
+                                               ev-caps (set (get ev "capabilities"))
+                                               ev-enc (or (get ev "decision_encodings") {})
+                                               modes
+                                               (into (sorted-map)
+                                                     (map (fn [m]
+                                                            (let [req-caps (vec (get-in mode-caps [m "any_of_capabilities"]))
+                                                                  matched (if active?
+                                                                            (vec (sort (filter ev-caps req-caps)))
+                                                                            [])
+                                                                  supported? (if (empty? req-caps)
+                                                                               true
+                                                                               (and active? (boolean (seq matched))))
+                                                                  encs (into (sorted-map)
+                                                                             (for [c matched
+                                                                                   :when (contains? ev-enc c)]
+                                                                               [c (get ev-enc c)]))
+                                                                  base {"supported" supported?
+                                                                        "matched_capabilities" matched
+                                                                        "decision_encodings" encs}
+                                                                  entry (if (and (= m "review")
+                                                                                 (not supported?)
+                                                                                 (= ev-id "tool.before_execute")
+                                                                                 ask-fallback-mode)
+                                                                          (assoc base "fallback_mode" ask-fallback-mode)
+                                                                          base)]
+                                                              [m entry])))
+                                                     hook-modes)]
+                                           [ev-id
+                                            {"verification_status" status
+                                             "native_name" (get ev "native_name")
+                                             "modes" modes}])))
+                                  (get life "events"))]
+                        [harness events-proj]))))
+            harnesses)
+      (sorted-map))))
+
 (defn build-registry-doc
   "Pure aggregation of parsed registry documents (`{\"rel/path.yaml\" data}`)
   into a deterministic compiled registry map with top-level `schema_version`,
-  `canonical`, `harnesses`, and `experiments` keys."
+  `canonical`, `harnesses`, `experiments`, and `projections` keys."
   [docs]
   (let [canonical (reduce-kv
                    (fn [acc rel data]
@@ -43,12 +142,15 @@
                          (assoc acc (str domain "/" id) data)
                          acc))
                      (sorted-map)
-                     docs)]
+                     docs)
+        projections {"side_effect_profiles" (build-side-effect-projections canonical harnesses)
+                     "hook_capabilities" (build-hook-capability-projections canonical harnesses)}]
     (sort-keys-deep
      {"schema_version" 1
       "canonical" canonical
       "harnesses" harnesses
-      "experiments" experiments})))
+      "experiments" experiments
+      "projections" projections})))
 
 (defn render-registry-json
   "Renders a compiled registry document as deterministic pretty-printed JSON with a trailing newline."

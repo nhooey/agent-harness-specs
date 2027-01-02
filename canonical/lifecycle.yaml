@@ -1,6 +1,23 @@
 schema_version: 1
 
-hook_modes: ['off', remind, block]
+hook_modes: ['off', remind, review, block]
+
+hook_mode_aliases:
+  deny: block
+
+hook_mode_capabilities:
+  'off':
+    description: Disable the check completely; no hook action is taken.
+    any_of_capabilities: []
+  remind:
+    description: Allow the action to proceed while surfacing advisory context for the model.
+    any_of_capabilities: [inject_context]
+  review:
+    description: Escalate the action to an interactive user approval or review prompt before proceeding.
+    any_of_capabilities: [ask_user, force_ask]
+  block:
+    description: Synchronously refuse the action or veto turn completion.
+    any_of_capabilities: [block, veto_stop]
 
 domains:
   session:

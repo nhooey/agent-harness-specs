@@ -698,7 +698,28 @@
           "synchronous_capable" : false
         }
       },
-      "hook_modes" : [ "off", "remind", "block" ],
+      "hook_mode_aliases" : {
+        "deny" : "block"
+      },
+      "hook_mode_capabilities" : {
+        "block" : {
+          "any_of_capabilities" : [ "block", "veto_stop" ],
+          "description" : "Synchronously refuse the action or veto turn completion."
+        },
+        "off" : {
+          "any_of_capabilities" : [ ],
+          "description" : "Disable the check completely; no hook action is taken."
+        },
+        "remind" : {
+          "any_of_capabilities" : [ "inject_context" ],
+          "description" : "Allow the action to proceed while surfacing advisory context for the model."
+        },
+        "review" : {
+          "any_of_capabilities" : [ "ask_user", "force_ask" ],
+          "description" : "Escalate the action to an interactive user approval or review prompt before proceeding."
+        }
+      },
+      "hook_modes" : [ "off", "remind", "review", "block" ],
       "schema_version" : 1
     },
     "observability" : {
@@ -16680,6 +16701,5694 @@
             "verification_status" : "verified"
           }
         }
+      }
+    }
+  },
+  "projections" : {
+    "hook_capabilities" : {
+      "antigravity-cli" : {
+        "compaction.after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "compaction.before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.after_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "terminationBehavior: \"terminate\"",
+                "veto_stop" : "terminationBehavior: \"force_continue\""
+              },
+              "matched_capabilities" : [ "block", "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "injectSteps[].systemMessage.systemMessage (non-blocking advisory when terminationBehavior is omitted; omit \"force_continue\") or injectSteps[].userMessage"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostInvocation",
+          "verification_status" : "verified"
+        },
+        "model.after_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.before_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "terminationBehavior: \"terminate\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "injectSteps"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreInvocation",
+          "verification_status" : "verified"
+        },
+        "model.before_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.messages_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.system_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.tool_definition_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.before_ask" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.denied" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.elicitation_after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.elicitation_before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.after_command_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_command_expand" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_submit" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "injectSteps[].errorMessage plus terminationBehavior: \"terminate\", or portable 1.1.0 UserPromptSubmit {\"decision\": \"deny\", \"reason\": \"...\"}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "injectSteps, or portable 1.1.0 UserPromptSubmit {\"additional_context\": \"...\"}"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreInvocation",
+          "verification_status" : "partial"
+        },
+        "session.config_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.cwd_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.directory_added" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.end" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.file_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.instructions_loaded" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.setup" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.shell_env" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "injectSteps[].systemMessage.systemMessage or injectSteps[].userMessage"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionStart",
+          "verification_status" : "partial"
+        },
+        "session.worktree_created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.worktree_removed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "subagent.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreToolUse",
+          "verification_status" : "partial"
+        },
+        "subagent.stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "subagent.teammate_idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.completed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_batch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.after_failure" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "partial"
+        },
+        "tool.before_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "{\"decision\": \"deny\", \"reason\": \"...\"}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "{\"decision\": \"ask\"}",
+                "force_ask" : "{\"decision\": \"force_ask\"}"
+              },
+              "matched_capabilities" : [ "ask_user", "force_ask" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "PreToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.before_skill_shell" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.before_stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "{\"decision\": \"continue\"}"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "reason (injected as a system message when `decision` is `continue`)"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "verified"
+        },
+        "turn.error" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "partial"
+        },
+        "turn.idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "partial"
+        },
+        "turn.interrupt" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "partial"
+        },
+        "turn.notification" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        }
+      },
+      "claude-code" : {
+        "compaction.after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostCompact",
+          "verification_status" : "verified"
+        },
+        "compaction.before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\"}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Exit-0 stdout becomes instructions for the compaction summary"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreCompact",
+          "verification_status" : "verified"
+        },
+        "model.after_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "turn.step",
+          "verification_status" : "partial"
+        },
+        "model.after_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostModelSwitch",
+          "verification_status" : "verified"
+        },
+        "model.before_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "Answer without calling the model instead of yielding next(e)"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "turn.step",
+          "verification_status" : "partial"
+        },
+        "model.before_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, {\"decision\": \"block\"}, or hookSpecificOutput.permissionDecision: \"deny\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreModelSwitch",
+          "verification_status" : "verified"
+        },
+        "model.messages_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unverified"
+        },
+        "model.system_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "prompt.section",
+          "verification_status" : "partial"
+        },
+        "model.tool_definition_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "tool.describe",
+          "verification_status" : "partial"
+        },
+        "permission.before_ask" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "hookSpecificOutput.decision.behavior: \"deny\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "Return no decision; the permission dialog appears"
+              },
+              "matched_capabilities" : [ "ask_user" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "PermissionRequest",
+          "verification_status" : "verified"
+        },
+        "permission.denied" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.retry: true adds a may-retry message"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PermissionDenied",
+          "verification_status" : "partial"
+        },
+        "permission.elicitation_after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or hookSpecificOutput.action: \"decline\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ElicitationResult",
+          "verification_status" : "verified"
+        },
+        "permission.elicitation_before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, {\"decision\": \"block\"}, or hookSpecificOutput.action: \"decline\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Elicitation",
+          "verification_status" : "verified"
+        },
+        "prompt.after_command_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_command_expand" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\", \"reason\": ...}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "UserPromptExpansion",
+          "verification_status" : "verified"
+        },
+        "prompt.before_submit" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\", \"reason\": ...}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext, or plain stdout on exit 0"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "UserPromptSubmit",
+          "verification_status" : "verified"
+        },
+        "session.config_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\"} skips the reload"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ConfigChange",
+          "verification_status" : "verified"
+        },
+        "session.cwd_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "CwdChanged",
+          "verification_status" : "verified"
+        },
+        "session.directory_added" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "DirectoryAdded",
+          "verification_status" : "verified"
+        },
+        "session.end" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionEnd",
+          "verification_status" : "verified"
+        },
+        "session.file_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "FileChanged",
+          "verification_status" : "verified"
+        },
+        "session.instructions_loaded" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "InstructionsLoaded",
+          "verification_status" : "verified"
+        },
+        "session.setup" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Setup",
+          "verification_status" : "verified"
+        },
+        "session.shell_env" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext, or plain stdout on exit 0"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionStart",
+          "verification_status" : "verified"
+        },
+        "session.worktree_created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "Any non-zero exit fails worktree creation"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "WorktreeCreate",
+          "verification_status" : "verified"
+        },
+        "session.worktree_removed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "WorktreeRemove",
+          "verification_status" : "verified"
+        },
+        "subagent.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStart",
+          "verification_status" : "verified"
+        },
+        "subagent.stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "exit 2, {\"decision\": \"block\", \"reason\": ...}, or hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStop",
+          "verification_status" : "verified"
+        },
+        "subagent.teammate_idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "exit 2, or {\"decision\": \"block\", \"reason\": ...}"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "TeammateIdle",
+          "verification_status" : "verified"
+        },
+        "task.completed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\", \"reason\": ...} keeps the task open"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "TaskCompleted",
+          "verification_status" : "verified"
+        },
+        "task.created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or {\"decision\": \"block\", \"reason\": ...} deletes the task"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "TaskCreated",
+          "verification_status" : "verified"
+        },
+        "tool.after_batch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolBatch",
+          "verification_status" : "verified"
+        },
+        "tool.after_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext, or {\"decision\": \"block\", \"reason\": ...} beside the result"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.after_failure" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUseFailure",
+          "verification_status" : "verified"
+        },
+        "tool.before_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, or hookSpecificOutput.permissionDecision: \"deny\""
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "hookSpecificOutput.permissionDecision: \"ask\""
+              },
+              "matched_capabilities" : [ "ask_user" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "PreToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.before_skill_shell" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2, permissionDecision: \"deny\", or {\"decision\": \"block\"}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreSkillShellCommand",
+          "verification_status" : "verified"
+        },
+        "turn.before_stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "exit 2, or {\"decision\": \"block\", \"reason\": ...}"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "hookSpecificOutput.additionalContext (the conversation continues)"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "verified"
+        },
+        "turn.error" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "StopFailure",
+          "verification_status" : "verified"
+        },
+        "turn.idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Notification",
+          "verification_status" : "partial"
+        },
+        "turn.interrupt" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Interrupt",
+          "verification_status" : "verified"
+        },
+        "turn.notification" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Notification",
+          "verification_status" : "verified"
+        }
+      },
+      "codex" : {
+        "compaction.after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostCompact",
+          "verification_status" : "verified"
+        },
+        "compaction.before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "`{\"continue\": false}` stops before compacting."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreCompact",
+          "verification_status" : "verified"
+        },
+        "model.after_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostModelRequest",
+          "verification_status" : "verified"
+        },
+        "model.after_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.before_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreModelRequest",
+          "verification_status" : "verified"
+        },
+        "model.before_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.messages_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.system_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.tool_definition_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.before_ask" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "`hookSpecificOutput.decision.behavior: \"deny\"` with optional `message`."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "Return no decision; the normal approval prompt continues."
+              },
+              "matched_capabilities" : [ "ask_user" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "PermissionRequest",
+          "verification_status" : "verified"
+        },
+        "permission.denied" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.elicitation_after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.elicitation_before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.after_command_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_command_expand" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_submit" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "`{\"decision\": \"block\", \"reason\": ...}` or exit `2` with reason on stderr."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Plain stdout text or `hookSpecificOutput.additionalContext`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "UserPromptSubmit",
+          "verification_status" : "verified"
+        },
+        "session.config_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.cwd_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.directory_added" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.end" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionEnd",
+          "verification_status" : "verified"
+        },
+        "session.file_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.instructions_loaded" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.setup" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.shell_env" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Plain stdout text or `hookSpecificOutput.additionalContext`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionStart",
+          "verification_status" : "verified"
+        },
+        "session.worktree_created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.worktree_removed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "subagent.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Plain stdout text or `hookSpecificOutput.additionalContext` for the subagent."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStart",
+          "verification_status" : "verified"
+        },
+        "subagent.stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "`{\"decision\": \"block\", \"reason\": ...}` or exit `2` with reason on stderr."
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStop",
+          "verification_status" : "verified"
+        },
+        "subagent.teammate_idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.completed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_batch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "`hookSpecificOutput.additionalContext`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.after_failure" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "`hookSpecificOutput.additionalContext`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "partial"
+        },
+        "tool.before_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "`hookSpecificOutput.permissionDecision: \"deny\"`, legacy `{\"decision\": \"block\"}`, or exit `2` with reason on stderr."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "`hookSpecificOutput.additionalContext`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "fallback_mode" : "block",
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.before_skill_shell" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.before_stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "`{\"decision\": \"block\", \"reason\": ...}` or exit `2`; the reason becomes a new continuation prompt."
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "verified"
+        },
+        "turn.error" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.interrupt" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Interrupt",
+          "verification_status" : "verified"
+        },
+        "turn.notification" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        }
+      },
+      "grok-build" : {
+        "compaction.after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostCompact",
+          "verification_status" : "verified"
+        },
+        "compaction.before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PreCompact",
+          "verification_status" : "verified"
+        },
+        "model.after_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.after_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.before_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.before_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.messages_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.system_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.tool_definition_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.before_ask" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.denied" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PermissionDenied",
+          "verification_status" : "verified"
+        },
+        "permission.elicitation_after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "permission.elicitation_before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.after_command_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_command_expand" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "prompt.before_submit" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2 with reason on stderr, or {\"decision\": \"block\", \"reason\": \"...\"}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "UserPromptSubmit",
+          "verification_status" : "verified"
+        },
+        "session.config_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.cwd_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.directory_added" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.end" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionEnd",
+          "verification_status" : "verified"
+        },
+        "session.file_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.instructions_loaded" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.setup" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.shell_env" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SessionStart",
+          "verification_status" : "verified"
+        },
+        "session.worktree_created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.worktree_removed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "subagent.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStart",
+          "verification_status" : "verified"
+        },
+        "subagent.stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "exit 2 with stderr feedback, or {\"decision\": \"block\", \"reason\": \"...\"}"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "SubagentStop",
+          "verification_status" : "verified"
+        },
+        "subagent.teammate_idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.completed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_batch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "exit 2 (stderr fed back to model), {\"decision\": \"block\", \"reason\": \"...\"}, or {\"hookSpecificOutput\": {\"additionalContext\": \"...\"}}"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.after_failure" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "{\"hookSpecificOutput\": {\"additionalContext\": \"...\"}}"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "PostToolUseFailure",
+          "verification_status" : "verified"
+        },
+        "tool.before_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "exit 2 with stderr reason, or {\"decision\": \"deny\"} / {\"hookSpecificOutput\": {\"permissionDecision\": \"deny\"}}"
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "{\"hookSpecificOutput\": {\"additionalContext\": \"...\"}} delivered after the tool call with batch results"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "{\"decision\": \"ask\"} or {\"hookSpecificOutput\": {\"permissionDecision\": \"ask\"}}",
+                "force_ask" : "{\"decision\": \"ask\"} overrides always-approve, auto mode, saved grants, and built-in safe commands"
+              },
+              "matched_capabilities" : [ "ask_user", "force_ask" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "PreToolUse",
+          "verification_status" : "verified"
+        },
+        "tool.before_skill_shell" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.before_stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "exit 2 with stderr feedback, or {\"decision\": \"block\", \"reason\": \"...\"} (capped at 8 continuations per turn; {\"continue\": false} overrides blocks)"
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "{\"hookSpecificOutput\": {\"additionalContext\": \"...\"}}"
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Stop",
+          "verification_status" : "verified"
+        },
+        "turn.error" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "StopFailure",
+          "verification_status" : "verified"
+        },
+        "turn.idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.interrupt" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "StopCancelled",
+          "verification_status" : "verified"
+        },
+        "turn.notification" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "Notification",
+          "verification_status" : "verified"
+        }
+      },
+      "opencode" : {
+        "compaction.after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.compaction.ended",
+          "verification_status" : "verified"
+        },
+        "compaction.before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Push onto `event.system` or edit `event.messages`; setting `event.result` supplies the summary and skips the model call."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"compaction\")",
+          "verification_status" : "verified"
+        },
+        "model.after_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"http.response\")",
+          "verification_status" : "partial"
+        },
+        "model.after_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.model.selected",
+          "verification_status" : "verified"
+        },
+        "model.before_call" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Push parts onto `event.system`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"context\")",
+          "verification_status" : "verified"
+        },
+        "model.before_switch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "model.messages_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"context\")",
+          "verification_status" : "verified"
+        },
+        "model.system_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"context\")",
+          "verification_status" : "verified"
+        },
+        "model.tool_definition_transform" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.transform",
+          "verification_status" : "verified"
+        },
+        "permission.before_ask" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "Set `event.effect = \"deny\"` with `event.message` as the reason."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : {
+                "ask_user" : "Set `event.effect = \"ask\"`."
+              },
+              "matched_capabilities" : [ "ask_user" ],
+              "supported" : true
+            }
+          },
+          "native_name" : "ctx.permission.hook(\"evaluate\")",
+          "verification_status" : "verified"
+        },
+        "permission.denied" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "permission.replied",
+          "verification_status" : "partial"
+        },
+        "permission.elicitation_after" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unverified"
+        },
+        "permission.elicitation_before" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unverified"
+        },
+        "prompt.after_command_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unverified"
+        },
+        "prompt.before_command_expand" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"prompt\")",
+          "verification_status" : "partial"
+        },
+        "prompt.before_submit" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "Push to `event.prompt.files` or `event.prompt.skills`."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"prompt\")",
+          "verification_status" : "verified"
+        },
+        "session.config_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "config.updated",
+          "verification_status" : "partial"
+        },
+        "session.cwd_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.moved",
+          "verification_status" : "partial"
+        },
+        "session.directory_added" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unverified"
+        },
+        "session.end" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.deleted",
+          "verification_status" : "verified"
+        },
+        "session.file_changed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "filesystem.changed",
+          "verification_status" : "verified"
+        },
+        "session.instructions_loaded" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.instructions.updated",
+          "verification_status" : "verified"
+        },
+        "session.setup" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "session.shell_env" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.shell.hook(\"create.before\")",
+          "verification_status" : "verified"
+        },
+        "session.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.created",
+          "verification_status" : "verified"
+        },
+        "session.worktree_created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "worktree.updated",
+          "verification_status" : "partial"
+        },
+        "session.worktree_removed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "worktree.updated",
+          "verification_status" : "partial"
+        },
+        "subagent.start" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.before\")",
+          "verification_status" : "partial"
+        },
+        "subagent.stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"experimental.idle\")",
+          "verification_status" : "partial"
+        },
+        "subagent.teammate_idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "task.completed" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.before\")",
+          "verification_status" : "partial"
+        },
+        "task.created" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.before\")",
+          "verification_status" : "partial"
+        },
+        "tool.after_batch" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "tool.after_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.after\")",
+          "verification_status" : "verified"
+        },
+        "tool.after_failure" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.after\")",
+          "verification_status" : "verified"
+        },
+        "tool.before_execute" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "block" : "Throw an error (a `Tool.Error`) from the callback."
+              },
+              "matched_capabilities" : [ "block" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.tool.hook(\"execute.before\")",
+          "verification_status" : "verified"
+        },
+        "tool.before_skill_shell" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : null,
+          "verification_status" : "unsupported"
+        },
+        "turn.before_stop" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : {
+                "veto_stop" : "Await `ctx.session.synthetic({ sessionID, text })` or `ctx.session.prompt` inside the callback."
+              },
+              "matched_capabilities" : [ "veto_stop" ],
+              "supported" : true
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : {
+                "inject_context" : "The admitted synthetic message enters the same execution."
+              },
+              "matched_capabilities" : [ "inject_context" ],
+              "supported" : true
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.session.hook(\"experimental.idle\")",
+          "verification_status" : "partial"
+        },
+        "turn.error" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.execution.failed",
+          "verification_status" : "verified"
+        },
+        "turn.idle" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.status",
+          "verification_status" : "verified"
+        },
+        "turn.interrupt" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "session.execution.interrupted",
+          "verification_status" : "verified"
+        },
+        "turn.notification" : {
+          "modes" : {
+            "block" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "off" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : true
+            },
+            "remind" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            },
+            "review" : {
+              "decision_encodings" : { },
+              "matched_capabilities" : [ ],
+              "supported" : false
+            }
+          },
+          "native_name" : "ctx.experimental.push.hook(\"send\")",
+          "verification_status" : "partial"
+        }
+      }
+    },
+    "side_effect_profiles" : {
+      "exec" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "run_command" ],
+          "claude-code" : [ "Bash", "PowerShell" ],
+          "codex" : [ "Bash", "exec_command", "write_stdin" ],
+          "grok-build" : [ "run_terminal_command" ],
+          "opencode" : [ "shell" ]
+        },
+        "description" : "Executes arbitrary processes.",
+        "tool_classes" : [ "tool.shell" ]
+      },
+      "meta" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "ask_question", "update_steps" ],
+          "claude-code" : [ "AskUserQuestion", "Skill", "TaskCreate", "TaskUpdate", "TodoWrite" ],
+          "codex" : [ "request_user_input", "update_plan" ],
+          "grok-build" : [ "ask_user_question", "todo_write" ],
+          "opencode" : [ "question", "skill", "todowrite" ]
+        },
+        "description" : "Interacts with the user or the harness's own planning state.",
+        "tool_classes" : [ "tool.skill", "tool.todo", "tool.user_prompt" ]
+      },
+      "network" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "read_url_content", "search_web" ],
+          "claude-code" : [ "WebFetch", "WebSearch" ],
+          "codex" : [ "web_search" ],
+          "grok-build" : [ "web_fetch", "web_search" ],
+          "opencode" : [ "webfetch", "websearch" ]
+        },
+        "description" : "Performs outbound network requests.",
+        "tool_classes" : [ "tool.web_fetch", "tool.web_search" ]
+      },
+      "orchestration" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "call_mcp_tool", "invoke_subagent", "list_resources", "mcp_<server>_<tool>", "read_resource", "send_message" ],
+          "claude-code" : [ "Agent", "mcp__<server>__<tool>", "mcp__plugin_<plugin-name>_<server-name>__<tool>" ],
+          "codex" : [ "mcp__<server>__<tool>", "read_mcp_resource", "send_input", "send_message", "spawn_agent" ],
+          "grok-build" : [ "send_subagent_message", "spawn_subagent", "use_tool" ],
+          "opencode" : [ "<server>_<tool>", "subagent" ]
+        },
+        "description" : "Spawns, messages, or coordinates other agents or external tool servers.",
+        "tool_classes" : [ "tool.mcp", "tool.subagent" ]
+      },
+      "read_only" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "read_file" ],
+          "claude-code" : [ "Glob", "Grep", "Read" ],
+          "codex" : [ "exec_command", "view_image" ],
+          "grok-build" : [ "grep", "list_dir", "read_file" ],
+          "opencode" : [ "glob", "grep", "read" ]
+        },
+        "description" : "Reads workspace or system state without modifying it.",
+        "tool_classes" : [ "tool.content_search", "tool.file_read", "tool.file_search" ]
+      },
+      "workspace_mutate" : {
+        "by_harness" : {
+          "antigravity-cli" : [ "edit_file", "write_file" ],
+          "claude-code" : [ "Edit", "NotebookEdit", "Write" ],
+          "codex" : [ "Edit", "Write", "apply_patch" ],
+          "grok-build" : [ "search_replace" ],
+          "opencode" : [ "edit", "patch", "write" ]
+        },
+        "description" : "Creates or modifies files in the workspace.",
+        "tool_classes" : [ "tool.file_edit", "tool.file_write" ]
       }
     }
   },

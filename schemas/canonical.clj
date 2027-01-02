@@ -110,12 +110,23 @@
      ["associated_trait" [:maybe [:ref :ahs/TraitId]]]
      ["description" [:ref :ahs/Text]]])
 
+   :ahs/HookModeCapability
+   (c/closed-map
+    {:json-schema/description "Canonical capability requirements that satisfy a hook check mode."}
+    [["description" [:ref :ahs/Text]]
+     ["any_of_capabilities" (c/unique-vec [:ref :ahs/SnakeId])]])
+
    :ahs/CanonicalLifecycle
    (c/closed-map
     {:json-schema/title "Canonical lifecycle events (canonical/lifecycle.yaml)"}
     [["schema_version" [:ref :ahs/SchemaVersion]]
      ["hook_modes" {:json-schema/description "Canonical hook enforcement modes in increasing strictness order."}
-      (c/unique-vec {:min 1} [:enum "off" "remind" "block"])]
+      (c/unique-vec {:min 1} [:ref :ahs/HookMode])]
+     ["hook_mode_aliases" {:optional true
+                           :json-schema/description "Deprecated legacy mode aliases normalized onto canonical hook_modes."}
+      (c/map-of {:min 1} [:ref :ahs/SnakeId] [:ref :ahs/HookMode])]
+     ["hook_mode_capabilities" {:json-schema/description "Per-mode capability requirements mapped to canonical lifecycle capabilities."}
+      (c/map-of {:min 1} [:ref :ahs/HookMode] [:ref :ahs/HookModeCapability])]
      ["domains" [:ref :ahs/Definitions]]
      ["boundary_kinds" [:ref :ahs/Definitions]]
      ["capabilities" [:ref :ahs/Definitions]]
