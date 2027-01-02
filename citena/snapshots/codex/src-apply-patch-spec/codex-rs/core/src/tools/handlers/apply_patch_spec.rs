@@ -1,0 +1,15 @@
+use codex_tools::FreeformTool;
+use codex_tools::FreeformToolFormat;
+use codex_tools::ToolSpec;
+
+const APPLY_PATCH_LARK_GRAMMAR: &str = include_str!("../../../assets/tools/apply_patch.lark");
+
+/// Returns a custom tool that can be used to edit files. Well-suited for GPT-5 models
+/// https://platform.openai.com/docs/guides/function-calling#custom-tools
+pub fn create_apply_patch_freeform_tool(include_environment_id: bool) -> ToolSpec {
+    let definition = if include_environment_id {
+        APPLY_PATCH_LARK_GRAMMAR.replace(
+            "start: begin_patch hunk+ end_patch",
+            "start: begin_patch environment_id? hunk+ end_patch\nenvironment_id: \"*** Environment ID: \" filename LF",
+        )
+    } else {

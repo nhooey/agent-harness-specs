@@ -4,6 +4,18 @@ schema_version: 1
 watch:
   - source_id: claude-code/changelog
     patterns: [CHANGELOG.md]
+  - source_id: claude-code/cli-help
+    patterns: [stdout.txt]
+  - source_id: claude-code/docs-hooks
+    patterns: [hooks.md]
+  - source_id: antigravity-cli/cli-help
+    patterns: [stdout.txt]
+  - source_id: antigravity-cli/docs-hooks
+    patterns: [hooks.md]
+  - source_id: codex/cli-help
+    patterns: [stdout.txt]
+  - source_id: codex/docs-hooks
+    patterns: [hooks.md]
   - source_id: codex/src-tool-spec-plan
     patterns: [codex-rs/core/src/tools/spec_plan.rs, codex-rs/core/src/tools/handlers/*_spec.rs]
   - source_id: codex/src-shell-spec
@@ -20,6 +32,10 @@ watch:
     patterns: [codex-rs/state/src/sqlite.rs]
   - source_id: codex/src-history-lib
     patterns: [codex-rs/history/src/lib.rs]
+  - source_id: opencode/cli-help
+    patterns: [stdout.txt]
+  - source_id: opencode/docs-build-plugins-migrate-v1
+    patterns: [migrate-v1.html]
   - source_id: opencode/src-plugin-readme
     patterns: [packages/plugin/src/README.md]
   - source_id: opencode/src-plugin-promise-session
@@ -52,6 +68,8 @@ watch:
     patterns: [packages/schema/src/session-event.ts, packages/schema/src/session-status-event.ts, packages/schema/src/event-manifest.ts]
   - source_id: grok-build/src-version
     patterns: [crates/codegen/xai-grok-version/Cargo.toml]
+  - source_id: grok-build/docs-hooks
+    patterns: [crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md]
   - source_id: grok-build/src-agent-config
     patterns: [crates/codegen/xai-grok-agent/src/config.rs]
   - source_id: grok-build/src-hooks-event

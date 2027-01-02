@@ -47,6 +47,7 @@
     (is (= :external/citena-config (schemas/schema-key-for-path "citena/citena.yaml")))
     (is (= :external/sources (schemas/schema-key-for-path "citena/sources.yaml")))
     (is (= :external/watch (schemas/schema-key-for-path "citena/watch.yaml")))
+    (is (= :external/watch-lock (schemas/schema-key-for-path "citena/watch.lock.yaml")))
     (is (nil? (schemas/schema-key-for-path "sources.yaml")))
     (is (nil? (schemas/schema-key-for-path "watch.yaml"))))
 
@@ -643,7 +644,26 @@
       (is (some #(string/includes? % "unknown ledger witness_id shared/missing") errs)))))
 
 (deftest evaluate-citena-report-test
-  (testing "clean exit 0 graph-only report passes"
+  (testing "clean exit 0 full-digest report passes"
+    (let [res (validate/evaluate-citena-report
+               0
+               {"schema_version" 1
+                "passed" true
+                "strict" true
+                "drift_skipped" false
+                "exit_code" 0
+                "failures" []
+                "policy_findings" []
+                "unused_witnesses" []
+                "drift" {"summary" {"total" 0 "watch_gaps" 0}
+                         "results" []
+                         "watch_gaps" []}
+                "ledgers" []})]
+      (is (:ok? res))
+      (is (= 0 (:unused res)))
+      (is (= 0 (:policy-findings res)))))
+
+  (testing "graph-only report with drift_skipped true is rejected"
     (let [res (validate/evaluate-citena-report
                0
                {"schema_version" 1
@@ -658,9 +678,8 @@
                          "results" []
                          "watch_gaps" []}
                 "ledgers" []})]
-      (is (:ok? res))
-      (is (= 0 (:unused res)))
-      (is (= 0 (:policy-findings res)))))
+      (is (not (:ok? res)))
+      (is (some #(string/includes? % "drift_skipped: true") (:reasons res)))))
 
   (testing "non-zero exit or unused witnesses are rejected"
     (let [res (validate/evaluate-citena-report

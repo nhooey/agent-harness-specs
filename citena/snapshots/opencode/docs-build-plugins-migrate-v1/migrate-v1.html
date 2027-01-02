@@ -1,0 +1,471 @@
+<article data-component="docs-article" data-section="article" data-pagefind-body="" data-pagefind-meta="title:Migrate plugins from V1"><div data-slot="docs-content"><h1 data-pagefind-meta="section:Build">Migrate plugins from V1</h1><p>Plugin configuration can be normalized automatically, but plugin implementation code must be ported. V1 plugin functions
+return one object containing tools and hooks. A V2 plugin default-exports a definition with an <code>id</code> and <code>setup(ctx)</code>;
+<code>setup</code> registers hooks, transforms, tools, and subscriptions through the context.</p>
+<aside data-component="callout" data-type="caution" aria-label="Warning"><strong>Warning</strong><div><p>V1 plugin implementations do not run in V2. Moving a file or renaming its config entry is not enough.</p></div></aside>
+<h2 id="migrate-plugin-configuration"><button type="button" data-slot="heading-link" data-heading-id="migrate-plugin-configuration" title="Copy link to this section">Migrate plugin configuration</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>Rename <code>plugin</code> to <code>plugins</code>. Replace a package-and-options tuple with an object:</p>
+<div data-component="code-frame" data-variant="code" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">JSONC</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="jsonc" data-code="// V1
+{
+  &quot;plugin&quot;: [
+    &quot;opencode-example-plugin&quot;,
+    [&quot;./plugin/local.ts&quot;, { &quot;enabled&quot;: true }]
+  ]
+}
+
+// V2
+{
+  &quot;plugins&quot;: [
+    &quot;opencode-example-plugin&quot;,
+    {
+      &quot;package&quot;: &quot;./plugin/local&quot;,
+      &quot;options&quot;: { &quot;enabled&quot;: true }
+    }
+  ]
+}" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="jsonc" data-funnel-copy="snippet" data-funnel-method="jsonc"><code><span class="line"><span style="color:var(--shiki-token-comment)">// V1</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">{</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  "plugin"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-foreground)"> [</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">    "opencode-example-plugin"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    [</span><span style="color:var(--shiki-token-string-expression)">"./plugin/local.ts"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> { </span><span style="color:var(--shiki-token-keyword)">"enabled"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-token-constant)"> true</span><span style="color:var(--shiki-foreground)"> }]</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  ]</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">// V2</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">{</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  "plugins"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-foreground)"> [</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">    "opencode-example-plugin"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      "package"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-token-string-expression)"> "./plugin/local"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      "options"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-foreground)"> { </span><span style="color:var(--shiki-token-keyword)">"enabled"</span><span style="color:var(--shiki-token-punctuation)">:</span><span style="color:var(--shiki-token-constant)"> true</span><span style="color:var(--shiki-foreground)"> }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  ]</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">}</span></span></code></pre></div>
+<p>V2 discovers local plugins from both <code>.opencode/plugin/</code> and <code>.opencode/plugins/</code>; use <code>.opencode/plugins/</code> for V2 files.
+Configured local paths must name directories. For the example above, move the ported implementation to
+<code>./plugin/local/index.ts</code>; a configured <code>./plugin/local.ts</code> file is skipped with a warning in the log.
+Keep supporting modules beside the plugin when moving it. Local plugins and package plugins use the same implementation
+API.</p>
+<h2 id="replace-the-entrypoint"><button type="button" data-slot="heading-link" data-heading-id="replace-the-entrypoint" title="Copy link to this section">Replace the entrypoint</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>Change the package import, replace the exported plugin function with <code>Plugin.define</code>, and move initialization into
+<code>setup</code>.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V1</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import type { Plugin } from &quot;@opencode-ai/plugin&quot;
+
+export const ExamplePlugin: Plugin = async ({ directory, project, client }) => {
+  await client.app.log({
+    body: { service: &quot;example&quot;, level: &quot;info&quot;, message: `Loaded for ${project.id}` },
+  })
+
+  return {
+    // V1 tools and hooks
+  }
+}" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-token-keyword)"> type</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode-ai/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> const</span><span style="color:var(--shiki-token-function)"> ExamplePlugin</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-function)"> Plugin</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> ({ directory</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> project</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> client }) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  await</span><span style="color:var(--shiki-token-constant)"> client</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">app</span><span style="color:var(--shiki-token-function)">.log</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    body</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { service</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "example"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> level</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "info"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> message</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> `Loaded for </span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-token-constant)">project</span><span style="color:var(--shiki-foreground)">.id</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">`</span><span style="color:var(--shiki-foreground)"> }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  return</span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-comment)">    // V1 tools and hooks</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">}</span></span></code></pre></div>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V2</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;example&quot;,
+  async setup(ctx) {
+    await ctx.storage.set(&quot;last-project&quot;, ctx.location.project.id)
+    console.log(`Loaded for ${ctx.location.directory}`)
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-token-constant)"> Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "example"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  async</span><span style="color:var(--shiki-token-function)"> setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">storage</span><span style="color:var(--shiki-token-function)">.set</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"last-project"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">location</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">project</span><span style="color:var(--shiki-foreground)">.id)</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    console</span><span style="color:var(--shiki-token-function)">.log</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">`Loaded for </span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-token-constant)">ctx</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">location</span><span style="color:var(--shiki-foreground)">.directory</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">`</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>Every V2 plugin needs a stable <code>id</code>. Plugin storage is scoped by this ID, and the ID also identifies the plugin in status
+and diagnostics. Published plugins should depend on a version of <code>@opencode/plugin</code> compatible with the OpenCode release
+they target.</p>
+<h2 id="migrate-the-context"><button type="button" data-slot="heading-link" data-heading-id="migrate-the-context" title="Copy link to this section">Migrate the context</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>The V2 context is both an OpenCode client and the plugin API. Most operations are grouped by domain instead of
+living on a separate <code>client</code> property.</p>
+<div class="docs-table-scroll" tabindex="0"><table><thead><tr><th>V1</th><th>V2</th></tr></thead><tbody><tr><td><code>directory</code></td><td><code>ctx.location.directory</code></td></tr><tr><td><code>project</code></td><td><code>ctx.location.project</code></td></tr><tr><td><code>client</code></td><td>Domain methods such as <code>ctx.session</code>, <code>ctx.permission</code>, <code>ctx.agent</code></td></tr><tr><td>plugin options argument</td><td><code>ctx.options</code></td></tr><tr><td>returned <code>dispose()</code> hook</td><td>cleanup function returned by <code>setup</code></td></tr><tr><td>returned <code>event</code> hook</td><td><code>ctx.event.subscribe()</code></td></tr><tr><td>returned config, model, or tool changes</td><td>a domain <code>transform(...)</code></td></tr><tr><td><code>$</code> Bun shell helper</td><td>import and manage the process API your plugin uses</td></tr></tbody></table></div>
+<p><code>ctx.location</code> describes the location where this plugin instance loaded. It is not the location of every session or event
+the plugin may observe. Read the session or event data when that distinction matters.</p>
+<p>The context exposes many more domains than the table lists, including commands, integrations, MCP servers, references,
+skills, storage, VCS, worktrees, and web search. See the <a href="/docs/build/plugins/server#api">complete plugin context</a>.</p>
+<h3 id="migrate-the-catalog-domain"><button type="button" data-slot="heading-link" data-heading-id="migrate-the-catalog-domain" title="Copy link to this section">Migrate the catalog domain</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h3>
+<p>Earlier plugin builds published providers and models through <code>ctx.catalog</code>. OpenCode now exposes <code>ctx.provider</code> and
+<code>ctx.model</code> as separate domains, so a plugin that calls <code>ctx.catalog.transform</code> fails to load.</p>
+<div class="docs-table-scroll" tabindex="0"><table><thead><tr><th>Earlier catalog API</th><th>Current equivalent</th></tr></thead><tbody><tr><td><code>ctx.catalog.transform(draft => …)</code></td><td><code>ctx.provider.transform(editor => …)</code> and <code>ctx.model.transform(editor => …)</code></td></tr><tr><td><code>draft.provider.update(id, fn)</code></td><td><code>editor.update(id, fn)</code> on <code>ctx.provider</code></td></tr><tr><td><code>draft.model.update(providerID, modelID, fn)</code></td><td><code>editor.update(providerID, modelID, fn)</code> on <code>ctx.model</code></td></tr><tr><td><code>ctx.catalog.reload()</code></td><td><code>ctx.provider.reload()</code> and <code>ctx.model.reload()</code></td></tr></tbody></table></div>
+<div data-component="code-frame" data-variant="code" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">TypeScript</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="await ctx.provider.transform((editor) => {
+  editor.update(&quot;acme&quot;, (provider) => {
+    provider.headers = { ...provider.headers, &quot;x-company&quot;: &quot;engineering&quot; }
+  })
+  editor.models.update(&quot;acme&quot;, &quot;reasoner&quot;, (model) => {
+    model.name = &quot;Acme Reasoner&quot;
+  })
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">provider</span><span style="color:var(--shiki-token-function)">.transform</span><span style="color:var(--shiki-foreground)">((editor) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">  editor</span><span style="color:var(--shiki-token-function)">.update</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"acme"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (provider) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    provider</span><span style="color:var(--shiki-foreground)">.headers </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> { </span><span style="color:var(--shiki-token-keyword)">...</span><span style="color:var(--shiki-token-constant)">provider</span><span style="color:var(--shiki-foreground)">.headers</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> "x-company"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "engineering"</span><span style="color:var(--shiki-foreground)"> }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">  editor</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">models</span><span style="color:var(--shiki-token-function)">.update</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"acme"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> "reasoner"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (model) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    model</span><span style="color:var(--shiki-foreground)">.name </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-string-expression)"> "Acme Reasoner"</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>See <a href="/docs/build/plugins/server#providers">Providers</a> and <a href="/docs/build/plugins/server#models">Models</a> for the full editor APIs.</p>
+<h2 id="register-hooks-in-setup"><button type="button" data-slot="heading-link" data-heading-id="register-hooks-in-setup" title="Copy link to this section">Register hooks in <code>setup</code></button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>V1 returns hooks by string key. V2 registers each hook on the domain that owns the operation. The callback receives one
+mutable event instead of separate <code>input</code> and <code>output</code> objects.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V1</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import type { Plugin } from &quot;@opencode-ai/plugin&quot;
+
+export const GuardPlugin: Plugin = async () => ({
+  &quot;tool.execute.before&quot;: async (input, output) => {
+    if (input.tool === &quot;read&quot; &amp;&amp; output.args.filePath.includes(&quot;.env&quot;)) {
+      throw new Error(&quot;Do not read .env files&quot;)
+    }
+  },
+  &quot;shell.env&quot;: async (_input, output) => {
+    output.env.COMPANY_ENV = &quot;development&quot;
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-token-keyword)"> type</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode-ai/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> const</span><span style="color:var(--shiki-token-function)"> GuardPlugin</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-function)"> Plugin</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> ({</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">  "tool.execute.before"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (input</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> output) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-constant)">input</span><span style="color:var(--shiki-foreground)">.tool </span><span style="color:var(--shiki-token-keyword)">===</span><span style="color:var(--shiki-token-string-expression)"> "read"</span><span style="color:var(--shiki-token-keyword)"> &amp;&amp;</span><span style="color:var(--shiki-token-constant)"> output</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">args</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">filePath</span><span style="color:var(--shiki-token-function)">.includes</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">".env"</span><span style="color:var(--shiki-foreground)">)) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      throw</span><span style="color:var(--shiki-token-keyword)"> new</span><span style="color:var(--shiki-token-function)"> Error</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"Do not read .env files"</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">  "shell.env"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (_input</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> output) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">env</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">COMPANY_ENV</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-string-expression)"> "development"</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V2</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;company.guard&quot;,
+  async setup(ctx) {
+    await ctx.tool.hook(&quot;execute.before&quot;, (event) => {
+      const input = event.input as { filePath?: string }
+      if (event.tool === &quot;read&quot; &amp;&amp; input.filePath?.includes(&quot;.env&quot;)) {
+        throw new Error(&quot;Do not read .env files&quot;)
+      }
+    })
+
+    await ctx.shell.hook(&quot;create.before&quot;, (event) => {
+      event.env.COMPANY_ENV = &quot;development&quot;
+    })
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-token-constant)"> Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "company.guard"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  async</span><span style="color:var(--shiki-token-function)"> setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">tool</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"execute.before"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (event) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      const</span><span style="color:var(--shiki-token-constant)"> input</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-constant)"> event</span><span style="color:var(--shiki-foreground)">.input </span><span style="color:var(--shiki-token-keyword)">as</span><span style="color:var(--shiki-foreground)"> { filePath</span><span style="color:var(--shiki-token-keyword)">?:</span><span style="color:var(--shiki-token-constant)"> string</span><span style="color:var(--shiki-foreground)"> }</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-constant)">event</span><span style="color:var(--shiki-foreground)">.tool </span><span style="color:var(--shiki-token-keyword)">===</span><span style="color:var(--shiki-token-string-expression)"> "read"</span><span style="color:var(--shiki-token-keyword)"> &amp;&amp;</span><span style="color:var(--shiki-token-constant)"> input</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">filePath</span><span style="color:var(--shiki-token-function)">?.includes</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">".env"</span><span style="color:var(--shiki-foreground)">)) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        throw</span><span style="color:var(--shiki-token-keyword)"> new</span><span style="color:var(--shiki-token-function)"> Error</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"Do not read .env files"</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">shell</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"create.before"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (event) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">      event</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">env</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">COMPANY_ENV</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-string-expression)"> "development"</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>Registrations stay active for the plugin’s lifetime and are disposed when it unloads. Retain the returned registration
+only when the plugin needs to remove that particular hook or transform earlier with <code>registration.dispose()</code>.</p>
+<p>Use this table to find the closest V2 API for each V1 hook:</p>
+<div class="docs-table-scroll" tabindex="0"><table><thead><tr><th>V1 hook</th><th>V2 API</th></tr></thead><tbody><tr><td><code>event</code></td><td><code>ctx.event.subscribe()</code></td></tr><tr><td><code>dispose</code></td><td>cleanup function returned by <code>setup</code></td></tr><tr><td><code>config</code></td><td>transforms on the affected domains</td></tr><tr><td><code>tool</code> map</td><td><code>ctx.tool.transform(...)</code></td></tr><tr><td><code>auth</code></td><td><code>ctx.integration.transform(...)</code> and integration APIs</td></tr><tr><td><code>provider</code></td><td><code>ctx.provider.transform(...)</code> and <code>ctx.model.transform(...)</code></td></tr><tr><td><code>chat.message</code></td><td><code>ctx.session.hook("prompt", ...)</code></td></tr><tr><td><code>chat.params</code></td><td><code>ctx.session.hook("context", ...)</code></td></tr><tr><td><code>chat.headers</code></td><td><code>ctx.session.hook("model.request", ...)</code> or <code>"http.request"</code></td></tr><tr><td><code>permission.ask</code></td><td><code>ctx.permission.hook("evaluate", ...)</code></td></tr><tr><td><code>command.execute.before</code></td><td>command transforms or the prompt hook, depending on intent</td></tr><tr><td><code>tool.execute.before</code></td><td><code>ctx.tool.hook("execute.before", ...)</code></td></tr><tr><td><code>tool.execute.after</code></td><td><code>ctx.tool.hook("execute.after", ...)</code></td></tr><tr><td><code>shell.env</code></td><td><code>ctx.shell.hook("create.before", ...)</code></td></tr><tr><td><code>tool.definition</code></td><td><code>ctx.tool.transform(...)</code></td></tr><tr><td><code>experimental.chat.system.transform</code></td><td><code>ctx.session.hook(...)</code> on <code>context</code>, <code>compaction</code>, and <code>generate</code> (or <code>ctx.session.instructions.entry</code> when dynamic)</td></tr><tr><td><code>experimental.chat.messages.transform</code></td><td><code>ctx.session.hook(...)</code> on <code>context</code>, <code>compaction</code>, and <code>generate</code> and edit <code>event.messages</code></td></tr><tr><td><code>experimental.session.compacting</code></td><td><code>ctx.session.hook("compaction", ...)</code></td></tr></tbody></table></div>
+<p>These are migration destinations, not always exact renames. In particular, the V2 <code>prompt</code> hook runs before durable
+prompt admission, while <code>context</code> runs only before a primary agent model request.</p>
+<aside data-component="callout" data-type="caution" aria-label="Warning"><strong>Warning</strong><div><p>Porting <code>experimental.chat.system.transform</code>, <code>experimental.chat.messages.transform</code>, or cache-affecting
+<code>chat.params</code> (such as <code>reasoningEffort</code>) to <code>context</code> alone can cause compaction and prompt-cache warming requests to
+miss the prompt cache. Dynamic text in <code>event.system</code> and edits to earlier <code>event.messages</code> also invalidate the cache
+from the first changed byte onward.</p></div></aside>
+<p>When you want to preserve the prompt cache across compaction and prompt-cache warming, prefer registering the same
+deterministic <code>system</code>, <code>tools</code>, shared <code>messages</code>, and cache-affecting <code>options</code> on <code>context</code>, <code>compaction</code>, and
+<code>generate</code> unless a request kind intentionally differs. Options such as <code>temperature</code> or <code>maxTokens</code> can usually stay
+on <code>context</code>, and shared prefix edits usually omit <code>title</code>, which uses a separate prompt. For instructions that change
+during a session, prefer <code>ctx.session.instructions.entry</code> over editing <code>event.system</code>.</p>
+<p>There is no direct V2 hook corresponding to every experimental V1 hook. Re-evaluate plugins that use
+<code>experimental.compaction.autocontinue</code>, <code>experimental.provider.small_model</code>, or <code>experimental.text.complete</code> against the
+V2 session, provider, model, and event APIs rather than preserving an internal lifecycle assumption.</p>
+<p><code>command.execute.before</code> also has no one-to-one global hook. Register a command with <code>ctx.command.transform</code> when the
+plugin owns that command. Use the prompt hook when the real intent is to modify prompts submitted by commands and other
+prompt sources.</p>
+<h2 id="migrate-request-hooks"><button type="button" data-slot="heading-link" data-heading-id="migrate-request-hooks" title="Copy link to this section">Migrate request hooks</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>V2 separates prompt admission, model-visible context, semantic model options, and native HTTP. Choose the narrowest
+layer your plugin needs.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V1</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import type { Plugin } from &quot;@opencode-ai/plugin&quot;
+
+export const RequestPlugin: Plugin = async () => ({
+  &quot;chat.params&quot;: async (_input, output) => {
+    output.temperature = 0.2
+    output.maxOutputTokens = 8_000
+  },
+  &quot;chat.headers&quot;: async (_input, output) => {
+    output.headers[&quot;x-plugin&quot;] = &quot;review&quot;
+  },
+  &quot;experimental.chat.system.transform&quot;: async (_input, output) => {
+    output.system.push(&quot;Focus on correctness.&quot;)
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-token-keyword)"> type</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode-ai/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> const</span><span style="color:var(--shiki-token-function)"> RequestPlugin</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-function)"> Plugin</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> ({</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">  "chat.params"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (_input</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> output) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-foreground)">.temperature </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 0.2</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-foreground)">.maxOutputTokens </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 8_000</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">  "chat.headers"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (_input</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> output) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-foreground)">.headers[</span><span style="color:var(--shiki-token-string-expression)">"x-plugin"</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-string-expression)"> "review"</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">  "experimental.chat.system.transform"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (_input</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> output) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    output</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">system</span><span style="color:var(--shiki-token-function)">.push</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"Focus on correctness."</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V2</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;review-request&quot;,
+  async setup(ctx) {
+    for (const kind of [&quot;context&quot;, &quot;compaction&quot;, &quot;generate&quot;] as const) {
+      await ctx.session.hook(kind, (event) => {
+        event.system.push({ type: &quot;text&quot;, text: &quot;Focus on correctness.&quot; })
+      })
+    }
+
+    await ctx.session.hook(&quot;context&quot;, (event) => {
+      event.options.temperature = 0.2
+      event.options.maxTokens = 8_000
+    })
+
+    await ctx.session.hook(&quot;model.request&quot;, (event) => {
+      event.headers[&quot;x-plugin&quot;] = &quot;review&quot;
+    })
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-token-constant)"> Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "review-request"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  async</span><span style="color:var(--shiki-token-function)"> setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    for</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-constant)"> kind</span><span style="color:var(--shiki-token-keyword)"> of</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-string-expression)">"context"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> "compaction"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> "generate"</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">as</span><span style="color:var(--shiki-token-keyword)"> const</span><span style="color:var(--shiki-foreground)">) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">session</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(kind</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (event) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">        event</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">system</span><span style="color:var(--shiki-token-function)">.push</span><span style="color:var(--shiki-foreground)">({ type</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "text"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> text</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "Focus on correctness."</span><span style="color:var(--shiki-foreground)"> })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">session</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"context"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (event) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">      event</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">options</span><span style="color:var(--shiki-foreground)">.temperature </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 0.2</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">      event</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">options</span><span style="color:var(--shiki-foreground)">.maxTokens </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-constant)"> 8_000</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">session</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"model.request"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (event) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">      event</span><span style="color:var(--shiki-foreground)">.headers[</span><span style="color:var(--shiki-token-string-expression)">"x-plugin"</span><span style="color:var(--shiki-foreground)">] </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-token-string-expression)"> "review"</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>Use semantic provider options in <code>event.options</code>. Use <code>model.request</code> for model request headers and raw request settings,
+and use <code>http.request</code> or <code>http.response</code> only when the plugin needs the native provider HTTP exchange. Provider-specific
+hooks can pass <code>{ providerID: "..." }</code> as the third argument to <code>ctx.session.hook</code>.</p>
+<h2 id="migrate-custom-tools"><button type="button" data-slot="heading-link" data-heading-id="migrate-custom-tools" title="Copy link to this section">Migrate custom tools</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>V1 returns a <code>tool</code> map built with the old <code>tool()</code> helper. V2 registers tool definitions through a synchronous
+<code>ctx.tool.transform</code> editor. Tool schemas use JSON Schema, and execution returns structured content.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V1</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { tool } from &quot;@opencode-ai/plugin&quot;
+
+export const ToolsPlugin = async () => ({
+  tool: {
+    greeting: tool({
+      description: &quot;Create a greeting&quot;,
+      args: { name: tool.schema.string() },
+      async execute(args) {
+        return `Hello ${args.name}!`
+      },
+    }),
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { tool } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode-ai/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> const</span><span style="color:var(--shiki-token-function)"> ToolsPlugin</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> ({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  tool</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    greeting</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-function)"> tool</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      description</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "Create a greeting"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      args</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { name</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> tool</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">schema</span><span style="color:var(--shiki-token-function)">.string</span><span style="color:var(--shiki-foreground)">() }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      async</span><span style="color:var(--shiki-token-function)"> execute</span><span style="color:var(--shiki-foreground)">(args) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        return</span><span style="color:var(--shiki-token-string-expression)"> `Hello </span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-token-constant)">args</span><span style="color:var(--shiki-foreground)">.name</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">!`</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V2</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;greeting&quot;,
+  async setup(ctx) {
+    await ctx.tool.transform((editor) => {
+      editor.add({
+        name: &quot;greeting&quot;,
+        description: &quot;Create a greeting&quot;,
+        input: {
+          type: &quot;object&quot;,
+          properties: { name: { type: &quot;string&quot; } },
+          required: [&quot;name&quot;],
+          additionalProperties: false,
+        },
+        async execute(input) {
+          return { content: `Hello ${(input as { name: string }).name}!` }
+        },
+      })
+    })
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-token-constant)"> Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "greeting"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  async</span><span style="color:var(--shiki-token-function)"> setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">tool</span><span style="color:var(--shiki-token-function)">.transform</span><span style="color:var(--shiki-foreground)">((editor) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">      editor</span><span style="color:var(--shiki-token-function)">.add</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        name</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "greeting"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        description</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "Create a greeting"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        input</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">          type</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "object"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">          properties</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { name</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> { type</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "string"</span><span style="color:var(--shiki-foreground)"> } }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">          required</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-foreground)"> [</span><span style="color:var(--shiki-token-string-expression)">"name"</span><span style="color:var(--shiki-foreground)">]</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">          additionalProperties</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> false</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        async</span><span style="color:var(--shiki-token-function)"> execute</span><span style="color:var(--shiki-foreground)">(input) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">          return</span><span style="color:var(--shiki-foreground)"> { content</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> `Hello </span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-foreground)">(input </span><span style="color:var(--shiki-token-keyword)">as</span><span style="color:var(--shiki-foreground)"> { name</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> string</span><span style="color:var(--shiki-foreground)"> }).name</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">!`</span><span style="color:var(--shiki-foreground)"> }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">        }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>Transforms are replayable state edits. Keep their callback synchronous, cheap, and free of one-time side effects. Load
+external data before registration, capture it in the callback, and call the domain’s <code>reload()</code> method when that data
+changes. A later plugin transform sees earlier changes and may update, replace, or remove them.</p>
+<p>The same transform pattern replaces V1 <code>config</code> and <code>provider</code> hooks, but V2 does not expose one mutable global config
+object. Register the change with the domain that owns it: <code>ctx.agent</code>, <code>ctx.provider</code>, <code>ctx.model</code>, <code>ctx.command</code>,
+<code>ctx.integration</code>, <code>ctx.mcp</code>, <code>ctx.reference</code>, <code>ctx.skill</code>, <code>ctx.tool</code>, <code>ctx.vcs</code>, <code>ctx.websearch</code>, or <code>ctx.worktree</code>.
+Authentication methods belong to integrations; provider transforms contribute source definitions and provider settings,
+while model transforms apply restrictions and overrides to the complete active-provider model collection.</p>
+<div data-component="code-frame" data-variant="code" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">TypeScript</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="await ctx.provider.transform((editor) => {
+  editor.update(&quot;anthropic&quot;, (provider) => {
+    provider.headers = { ...provider.headers, &quot;x-company&quot;: &quot;engineering&quot; }
+  })
+})
+
+await ctx.model.transform((editor) => {
+  editor.list(&quot;anthropic&quot;).forEach((model) => {
+    if (!model.capabilities.tools) editor.remove(model.providerID, model.id)
+  })
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">provider</span><span style="color:var(--shiki-token-function)">.transform</span><span style="color:var(--shiki-foreground)">((editor) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">  editor</span><span style="color:var(--shiki-token-function)">.update</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"anthropic"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> (provider) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">    provider</span><span style="color:var(--shiki-foreground)">.headers </span><span style="color:var(--shiki-token-keyword)">=</span><span style="color:var(--shiki-foreground)"> { </span><span style="color:var(--shiki-token-keyword)">...</span><span style="color:var(--shiki-token-constant)">provider</span><span style="color:var(--shiki-foreground)">.headers</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-string-expression)"> "x-company"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "engineering"</span><span style="color:var(--shiki-foreground)"> }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">model</span><span style="color:var(--shiki-token-function)">.transform</span><span style="color:var(--shiki-foreground)">((editor) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">  editor</span><span style="color:var(--shiki-token-function)">.list</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"anthropic"</span><span style="color:var(--shiki-foreground)">)</span><span style="color:var(--shiki-token-function)">.forEach</span><span style="color:var(--shiki-foreground)">((model) </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">!</span><span style="color:var(--shiki-token-constant)">model</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">capabilities</span><span style="color:var(--shiki-foreground)">.tools) </span><span style="color:var(--shiki-token-constant)">editor</span><span style="color:var(--shiki-token-function)">.remove</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-constant)">model</span><span style="color:var(--shiki-foreground)">.providerID</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-token-constant)"> model</span><span style="color:var(--shiki-foreground)">.id)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<h2 id="migrate-events-and-cleanup"><button type="button" data-slot="heading-link" data-heading-id="migrate-events-and-cleanup" title="Copy link to this section">Migrate events and cleanup</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>V1’s <code>event</code> callback becomes an async subscription to the public server event stream. Abort it from the cleanup function
+returned by <code>setup</code>.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">V2</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default Plugin.define({
+  id: &quot;notifications&quot;,
+  setup(ctx) {
+    const controller = new AbortController()
+
+    void (async () => {
+      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+        if (event.type === &quot;session.idle&quot;) console.log(&quot;Session completed&quot;)
+      }
+    })()
+
+    return () => controller.abort()
+  },
+})" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-token-constant)"> Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "notifications"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-function)">  setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    const</span><span style="color:var(--shiki-token-constant)"> controller</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> new</span><span style="color:var(--shiki-token-function)"> AbortController</span><span style="color:var(--shiki-foreground)">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    void</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">async</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      for</span><span style="color:var(--shiki-token-keyword)"> await</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-constant)"> event</span><span style="color:var(--shiki-token-keyword)"> of</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">event</span><span style="color:var(--shiki-token-function)">.subscribe</span><span style="color:var(--shiki-foreground)">({ signal</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> controller</span><span style="color:var(--shiki-foreground)">.signal })) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">        if</span><span style="color:var(--shiki-foreground)"> (</span><span style="color:var(--shiki-token-constant)">event</span><span style="color:var(--shiki-foreground)">.type </span><span style="color:var(--shiki-token-keyword)">===</span><span style="color:var(--shiki-token-string-expression)"> "session.idle"</span><span style="color:var(--shiki-foreground)">) </span><span style="color:var(--shiki-token-constant)">console</span><span style="color:var(--shiki-token-function)">.log</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"Session completed"</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    })()</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    return</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-token-constant)"> controller</span><span style="color:var(--shiki-token-function)">.abort</span><span style="color:var(--shiki-foreground)">()</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">})</span></span></code></pre></div>
+<p>Use the cleanup function for timers, subprocesses, sockets, and other resources the plugin owns. Hook and transform
+registrations are scoped to the plugin and are cleaned up automatically.</p>
+<h2 id="migrate-options-and-persistent-state"><button type="button" data-slot="heading-link" data-heading-id="migrate-options-and-persistent-state" title="Copy link to this section">Migrate options and persistent state</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>Read options from <code>ctx.options</code>. Use <code>ctx.storage</code> instead of inventing a global file when state belongs to a plugin; its
+JSON values are durable and scoped to the plugin.</p>
+<div data-component="code-frame" data-variant="code" data-kind="code"><div data-slot="code-head"><span data-slot="code-label">TypeScript</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="const strict = ctx.options.strict === true
+await ctx.storage.set(&quot;settings&quot;, { strict })
+const settings = await ctx.storage.get(&quot;settings&quot;)" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-constant)"> strict</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">options</span><span style="color:var(--shiki-foreground)">.strict </span><span style="color:var(--shiki-token-keyword)">===</span><span style="color:var(--shiki-token-constant)"> true</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">storage</span><span style="color:var(--shiki-token-function)">.set</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"settings"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> { strict })</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-constant)"> settings</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">storage</span><span style="color:var(--shiki-token-function)">.get</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"settings"</span><span style="color:var(--shiki-foreground)">)</span></span></code></pre></div>
+<h2 id="support-v1-and-v2-from-one-package"><button type="button" data-slot="heading-link" data-heading-id="support-v1-and-v2-from-one-package" title="Copy link to this section">Support V1 and V2 from one package</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>A package can temporarily expose both implementations from one default export. V1 calls <code>server()</code> and V2 calls
+<code>setup()</code>. The APIs remain separate; this shape does not translate hooks automatically.</p>
+<div data-component="code-frame" data-variant="codeTitle" data-kind="file"><div data-slot="code-head"><span data-slot="code-label"><span data-slot="file-icon" data-icon="Typescript" aria-hidden="true"><span><svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 16 16"><path fill="#0288d1" d="M2 2v12h12V2zm4 6h3v1H8v4H7V9H6zm5 0h2v1h-2v1h1a1.003 1.003 0 0 1 1 1v1a1.003 1.003 0 0 1-1 1h-2v-1h2v-1h-1a1.003 1.003 0 0 1-1-1V9a1.003 1.003 0 0 1 1-1" ></path></svg></span></span>src/index.ts</span><button type="button" data-slot="code-copy" data-state="idle" data-funnel-copy="snippet" data-funnel-method="ts" data-code="import { Plugin } from &quot;@opencode/plugin&quot;
+
+export default {
+  ...Plugin.define({
+    id: &quot;example&quot;,
+    async setup(ctx) {
+      await ctx.tool.hook(&quot;execute.before&quot;, () => {
+        console.log(&quot;A tool is about to run&quot;)
+      })
+    },
+  }),
+  async server() {
+    return {
+      &quot;tool.execute.before&quot;: async () => {
+        console.log(&quot;A tool is about to run&quot;)
+      },
+    }
+  },
+}" aria-label="Copy code"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span></button><span data-slot="sr-only" aria-live="polite"></span></div><pre tabindex="0" data-language="ts" data-funnel-copy="snippet" data-funnel-method="ts"><code><span class="line"><span style="color:var(--shiki-token-keyword)">import</span><span style="color:var(--shiki-foreground)"> { Plugin } </span><span style="color:var(--shiki-token-keyword)">from</span><span style="color:var(--shiki-token-string-expression)"> "@opencode/plugin"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">export</span><span style="color:var(--shiki-token-keyword)"> default</span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  ...</span><span style="color:var(--shiki-token-constant)">Plugin</span><span style="color:var(--shiki-token-function)">.define</span><span style="color:var(--shiki-foreground)">({</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    id</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-string-expression)"> "example"</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    async</span><span style="color:var(--shiki-token-function)"> setup</span><span style="color:var(--shiki-foreground)">(ctx) {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">      await</span><span style="color:var(--shiki-token-constant)"> ctx</span><span style="color:var(--shiki-token-function)">.</span><span style="color:var(--shiki-token-constant)">tool</span><span style="color:var(--shiki-token-function)">.hook</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"execute.before"</span><span style="color:var(--shiki-token-punctuation)">,</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">        console</span><span style="color:var(--shiki-token-function)">.log</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"A tool is about to run"</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      })</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  })</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">  async</span><span style="color:var(--shiki-token-function)"> server</span><span style="color:var(--shiki-foreground)">() {</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">    return</span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-string-expression)">      "tool.execute.before"</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> () </span><span style="color:var(--shiki-token-keyword)">=></span><span style="color:var(--shiki-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--shiki-token-constant)">        console</span><span style="color:var(--shiki-token-function)">.log</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">"A tool is about to run"</span><span style="color:var(--shiki-foreground)">)</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">      }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">    }</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">  }</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--shiki-foreground)">}</span></span></code></pre></div>
+<p>V1 object entrypoints are supported in OpenCode <code>1.18.29</code> and newer. If you support older V1 releases, use separate
+package versions or entrypoints and test the oldest release you claim to support. Remove the V1 implementation after your
+support window ends.</p>
+<h2 id="verify-a-ported-plugin"><button type="button" data-slot="heading-link" data-heading-id="verify-a-ported-plugin" title="Copy link to this section">Verify a ported plugin</button><span data-slot="heading-copied" aria-live="polite" data-pagefind-ignore></span></h2>
+<p>For each plugin:</p>
+<ol>
+<li>Confirm its ID and source appear in the active plugin list.</li>
+<li>Exercise every registered hook, transform, tool, command, and event subscription.</li>
+<li>Verify cleanup by reloading or removing the plugin.</li>
+<li>Test plugin options and persisted state with a clean project.</li>
+<li>For a published package, test the installed package rather than only a workspace-linked copy.</li>
+</ol>
+<p>See <a href="/docs/build/plugins/server">Server</a> for the full Promise API, <a href="/docs/build/plugins/effect">Effect plugins</a> for the Effect
+entrypoint, <a href="/docs/build/plugins/rpc">plugin RPC</a> for custom methods and events, and <a href="/docs/build/plugins/cli">TUI plugins</a> for
+the terminal UI.</p></div><footer data-slot="article-footer" data-pagefind-ignore><nav aria-label="Pages" data-component="pagination"><a href="/docs/build/plugins/rpc/" rel="prev"><small>Previous</small> RPC</a><a href="/docs/build/client/" rel="next"><small>Next</small> JavaScript</a></nav><p data-component="edit-link"><a href="https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/build/plugins/migrate-v1.mdx" target="_blank" rel="noopener">Edit this page on GitHub<span data-slot="sr-only"> (opens in a new tab)</span></a><button type="button" data-copy-markdown data-funnel-copy="page-markdown" data-state="idle"><span data-slot="copy-labels" aria-hidden="true"><span data-label="idle">Copy as Markdown</span><span data-label="copied">Copied</span><span data-label="failed">Failed</span></span><span data-slot="sr-only">Copy page as Markdown</span></button><span data-slot="sr-only" aria-live="polite"></span></p></footer></article>

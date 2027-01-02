@@ -14,6 +14,7 @@
     }:
     let
       citena = inputs'.citena.packages.default;
+      citenaCaptureAdapters = inputs'.citena.packages.citena-capture-adapters;
       citenaSchemas = inputs'.citena.packages.schemas;
       plans = inputs'.declarative-plans.packages.plans;
       sentencePerLine = inputs'.document-skills.packages.markdown-sentence-per-line;
@@ -103,6 +104,7 @@
         ];
 
         packages = validationTools ++ [
+          citenaCaptureAdapters
           plans
           sentencePerLine
           pkgs.bashInteractive
@@ -126,6 +128,24 @@
             name = "export-registry";
             help = "Compile YAML registry into dist/registry.json for IFD-free consumption";
             command = ''exec bb -m export-registry --root "$PRJ_ROOT" --out "$PRJ_ROOT/dist/registry.json"'';
+          }
+          {
+            category = "validation";
+            name = "snapshot-check";
+            help = "Check candidate snapshot files offline against citena/snapshots/";
+            command = ''exec citena snapshot check --project "$PRJ_ROOT/citena" "$@"'';
+          }
+          {
+            category = "validation";
+            name = "snapshot-fetch";
+            help = "Fetch an upstream snapshot out-of-band via citena-capture-adapters";
+            command = ''exec citena snapshot fetch --project "$PRJ_ROOT/citena" --capture-cmd git_file=citena-capture-git --capture-cmd vcs_file=citena-capture-git --capture-cmd github_issue=citena-capture-github --capture-cmd github_pr=citena-capture-github "$@"'';
+          }
+          {
+            category = "validation";
+            name = "snapshot-refresh";
+            help = "Refresh pinned snapshots out-of-band via citena-capture-adapters";
+            command = ''exec citena snapshot refresh --project "$PRJ_ROOT/citena" --capture-cmd git_file=citena-capture-git --capture-cmd vcs_file=citena-capture-git --capture-cmd github_issue=citena-capture-github --capture-cmd github_pr=citena-capture-github "$@"'';
           }
           {
             category = "validation";
@@ -162,7 +182,10 @@
 
       treefmt = {
         projectRootFile = "flake.nix";
-        settings.global.excludes = [ ".envrc" ];
+        settings.global.excludes = [
+          ".envrc"
+          "citena/snapshots/**"
+        ];
         programs = {
           nixfmt.enable = true;
           rumdl-check.enable = true;

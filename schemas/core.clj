@@ -145,6 +145,7 @@
     (= path "citena/citena.yaml") :external/citena-config
     (= path "citena/sources.yaml") :external/sources
     (= path "citena/watch.yaml") :external/watch
+    (= path "citena/watch.lock.yaml") :external/watch-lock
     (contains? canonical-file->schema-key path) (get canonical-file->schema-key path)
     (re-matches #"^harnesses/[^/]+/[^/]+\.yaml$" path)
     (get harness-leaf->schema-key (last (string/split path #"/")))
