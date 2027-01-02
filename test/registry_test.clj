@@ -209,6 +209,27 @@
     (is (= ["meta"] (keys (get-in doc ["harnesses" "claude-code"]))))
     (is (= ["plugins/demo"] (keys (get doc "experiments"))))))
 
+(deftest export-cli-parse-args-test
+  (testing "export-schemas/parse-args"
+    (is (= {:ok? true :out-dir "/tmp/schemas"}
+           (export-schemas/parse-args ["--out" "/tmp/schemas"])))
+    (is (= {:ok? true :out-dir "/tmp/schemas"}
+           (export-schemas/parse-args ["--out=/tmp/schemas"])))
+    (is (false? (:ok? (export-schemas/parse-args []))))
+    (is (false? (:ok? (export-schemas/parse-args ["--out" ""]))))
+    (is (false? (:ok? (export-schemas/parse-args ["--out"]))))
+    (is (false? (:ok? (export-schemas/parse-args ["--unknown" "x"])))))
+
+  (testing "export-registry/parse-args"
+    (is (= {:ok? true :root "." :out "dist/registry.json"}
+           (export-registry/parse-args ["--out" "dist/registry.json"])))
+    (is (= {:ok? true :root "/tmp/repo" :out "/tmp/out.json"}
+           (export-registry/parse-args ["--root" "/tmp/repo" "--out=/tmp/out.json"])))
+    (is (false? (:ok? (export-registry/parse-args []))))
+    (is (false? (:ok? (export-registry/parse-args ["--root" "" "--out" "x"]))))
+    (is (false? (:ok? (export-registry/parse-args ["--out"]))))
+    (is (false? (:ok? (export-registry/parse-args ["--unknown" "x"]))))))
+
 (defn- minimal-valid-registry
   []
   {"citena/sources.yaml"

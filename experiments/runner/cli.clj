@@ -2,6 +2,7 @@
   "Clean-room tmux-driven experiment runner for agent-harness-specs.
   Pure planning and launch tables live above; thin subprocess and filesystem I/O live below."
   (:require
+   [babashka.cli :as bb-cli]
    [babashka.fs :as fs]
    [babashka.process :as proc]
    [cheshire.core :as json]
@@ -245,32 +246,36 @@
             (ledger/resolve-workspace-path c vars)
             (get vars "$WORK_DIR"))}))
 
+(def ^:private cli-spec
+  {:dry-run {:coerce :boolean :default false}
+   :allow-llm {:coerce :boolean :default false}
+   :update-ledger {:coerce :boolean :default false}
+   :domain {:coerce [:string] :default []}
+   :harness {:coerce [:string] :default []}
+   :experiment {:coerce [:string] :default []}
+   :root {:coerce :string :default "."}
+   :bin {:coerce [:string] :default []}})
+
 (defn parse-cli-args
   "Pure CLI flag parser."
   [args]
-  (loop [remaining args
-         opts {:dry-run? false
-               :allow-llm? false
-               :update-ledger? false
-               :domains #{}
-               :harnesses #{}
-               :experiments #{}
-               :bins {}
-               :root "."}]
-    (if (empty? remaining)
-      opts
-      (let [[flag & more] remaining]
-        (case flag
-          "--dry-run" (recur more (assoc opts :dry-run? true))
-          "--allow-llm" (recur more (assoc opts :allow-llm? true))
-          "--update-ledger" (recur more (assoc opts :update-ledger? true))
-          "--domain" (recur (rest more) (update opts :domains conj (first more)))
-          "--harness" (recur (rest more) (update opts :harnesses conj (first more)))
-          "--experiment" (recur (rest more) (update opts :experiments conj (first more)))
-          "--root" (recur (rest more) (assoc opts :root (first more)))
-          "--bin" (let [[h p] (string/split (str (first more)) #"=" 2)]
-                    (recur (rest more) (assoc-in opts [:bins h] p)))
-          (throw (ex-info (str "Unknown flag: " flag) {:flag flag})))))))
+  (let [parsed (bb-cli/parse-opts args
+                                  {:spec cli-spec
+                                   :restrict true
+                                   :error-fn (fn [{:keys [flag msg] :as data}]
+                                               (throw (ex-info (or msg (str "Unknown flag: " flag))
+                                                               (assoc data :flag flag))))})]
+    {:dry-run? (boolean (:dry-run parsed))
+     :allow-llm? (boolean (:allow-llm parsed))
+     :update-ledger? (boolean (:update-ledger parsed))
+     :domains (set (:domain parsed))
+     :harnesses (set (:harness parsed))
+     :experiments (set (:experiment parsed))
+     :bins (into {}
+                 (map (fn [entry]
+                        (string/split (str entry) #"=" 2)))
+                 (:bin parsed))
+     :root (:root parsed)}))
 
 (defn filter-specs
   "Pure experiment filter over discovered `{:slug :spec}` entries by `:domains` and `:experiments`."
@@ -426,43 +431,43 @@
           "wait_file"
           (let [raw-path (get step "path")
                 contains-re (some-> (get step "contains") re-pattern)
-                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))]
-            (let [matched?
-                  (loop []
-                    (let [matches (resolve-glob-matches raw-path vars)]
-                      (cond
-                        (some (fn [p]
-                                (and (fs/regular-file? p)
-                                     (or (nil? contains-re)
-                                         (boolean (re-find contains-re (slurp p))))))
-                              matches)
-                        true
+                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))
+                matched?
+                (loop []
+                  (let [matches (resolve-glob-matches raw-path vars)]
+                    (cond
+                      (some (fn [p]
+                              (and (fs/regular-file? p)
+                                   (or (nil? contains-re)
+                                       (boolean (re-find contains-re (slurp p))))))
+                            matches)
+                      true
 
-                        (>= (System/currentTimeMillis) deadline)
-                        false
+                      (>= (System/currentTimeMillis) deadline)
+                      false
 
-                        :else
-                        (do (Thread/sleep 100) (recur)))))]
-              (if matched?
-                (recur (rest remaining) snapshots)
-                {:ok? false :snapshots snapshots
-                 :reason (str "tmux wait_file timed out for " raw-path)})))
+                      :else
+                      (do (Thread/sleep 100) (recur)))))]
+            (if matched?
+              (recur (rest remaining) snapshots)
+              {:ok? false :snapshots snapshots
+               :reason (str "tmux wait_file timed out for " raw-path)}))
 
           "wait_pane"
           (let [pat (re-pattern (str (get step "regex")))
-                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))]
-            (let [matched?
-                  (loop []
-                    (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
-                                                    "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
-                      (cond
-                        (and out (re-find pat out)) true
-                        (>= (System/currentTimeMillis) deadline) false
-                        :else (do (Thread/sleep 100) (recur)))))]
-              (if matched?
-                (recur (rest remaining) snapshots)
-                {:ok? false :snapshots snapshots
-                 :reason (str "tmux wait_pane timed out waiting for /" (get step "regex") "/")})))
+                deadline (+ (System/currentTimeMillis) (long (get step "timeout_ms" 10000)))
+                matched?
+                (loop []
+                  (let [{:keys [out]} (proc/shell {:env env :out :string :err :string :continue true}
+                                                  "tmux" "-L" sock "capture-pane" "-p" "-J" "-S" "-")]
+                    (cond
+                      (and out (re-find pat out)) true
+                      (>= (System/currentTimeMillis) deadline) false
+                      :else (do (Thread/sleep 100) (recur)))))]
+            (if matched?
+              (recur (rest remaining) snapshots)
+              {:ok? false :snapshots snapshots
+               :reason (str "tmux wait_pane timed out waiting for /" (get step "regex") "/")}))
 
           {:ok? false :snapshots snapshots
            :reason (str "unknown tmux step action: " action)})))))

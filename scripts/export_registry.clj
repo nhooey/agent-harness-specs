@@ -3,10 +3,10 @@
   deterministic JSON projection (`dist/registry.json`) for IFD-free Nix and
   programmatic consumption."
   (:require
+   [babashka.cli :as cli]
    [babashka.fs :as fs]
    [babashka.process :as proc]
    [cheshire.core :as json]
-   [clojure.string :as string]
    [clojure.walk :as walk]))
 
 (defn- sort-keys-deep
@@ -55,24 +55,29 @@
   [doc]
   (str (json/generate-string (sort-keys-deep doc) {:pretty true}) "\n"))
 
+(def ^:private cli-spec
+  {:root {:coerce :string
+          :default "."
+          :desc "Repository root directory"}
+   :out {:coerce :string
+         :desc "Output path for compiled registry JSON"}})
+
 (defn parse-args
   "Pure CLI argument parser supporting `--root <dir>` and `--out <path>`."
   [args]
-  (loop [remaining args
-         opts {:root "." :out nil}]
-    (if (empty? remaining)
-      (if (and (string? (:out opts)) (seq (:out opts)))
-        {:ok? true :root (:root opts) :out (:out opts)}
-        {:ok? false :error "Usage: bb -m export-registry [--root <dir>] --out <path>"})
-      (let [[flag val & more] remaining]
-        (case flag
-          "--root" (if (and (string? val) (seq val))
-                     (recur more (assoc opts :root val))
-                     {:ok? false :error "Missing value for --root"})
-          "--out" (if (and (string? val) (seq val))
-                    (recur more (assoc opts :out val))
-                    {:ok? false :error "Missing value for --out"})
-          {:ok? false :error (str "Unknown or incomplete argument: " flag)})))))
+  (try
+    (let [{:keys [root out]} (cli/parse-opts args {:spec cli-spec :restrict true})]
+      (cond
+        (not (and (string? root) (seq root)))
+        {:ok? false :error "Missing value for --root"}
+
+        (not (and (string? out) (seq out)))
+        {:ok? false :error "Usage: bb -m export-registry [--root <dir>] --out <path>"}
+
+        :else
+        {:ok? true :root root :out out}))
+    (catch clojure.lang.ExceptionInfo e
+      {:ok? false :error (ex-message e)})))
 
 (defn- glob-rel-files
   [root pattern]

@@ -1,22 +1,24 @@
 (ns export-schemas
   "Thin CLI shell exporting offline Draft 2020-12 JSON Schemas from `schemas.core`."
   (:require
+   [babashka.cli :as cli]
    [babashka.fs :as fs]
    [schemas.core :as schemas]))
+
+(def ^:private cli-spec
+  {:out {:coerce :string
+         :desc "Output directory for exported JSON Schemas"}})
 
 (defn parse-args
   "Pure CLI argument parser supporting `--out <dir>`."
   [args]
-  (loop [remaining args
-         out-dir nil]
-    (if (empty? remaining)
-      (if (and (string? out-dir) (seq out-dir))
-        {:ok? true :out-dir out-dir}
-        {:ok? false :error "Usage: bb -m export-schemas --out <dir>"})
-      (let [[flag val & more] remaining]
-        (if (and (= flag "--out") (string? val) (seq val))
-          (recur more val)
-          {:ok? false :error (str "Unknown or incomplete argument: " flag)})))))
+  (try
+    (let [{:keys [out]} (cli/parse-opts args {:spec cli-spec :restrict true})]
+      (if (and (string? out) (seq out))
+        {:ok? true :out-dir out}
+        {:ok? false :error "Usage: bb -m export-schemas --out <dir>"}))
+    (catch clojure.lang.ExceptionInfo e
+      {:ok? false :error (ex-message e)})))
 
 (defn- write-file-atomically!
   "Writes `content` to `dest` via a sibling temporary file and atomic rename."
