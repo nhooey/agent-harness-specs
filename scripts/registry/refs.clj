@@ -193,17 +193,31 @@
   (when life
     (let [p "canonical/lifecycle.yaml"
           domains (key-set (get life "domains"))
-          bk (key-set (get life "boundary_kinds"))]
-      (mapcat (fn [[id ev]]
-                (let [prefix (first (string/split id #"\."))]
-                  (concat
-                   (when (not= prefix (get ev "domain"))
-                     [(str p ": " id " prefix differs from domain " (get ev "domain"))])
-                   (ref-errors p "domain" (get ev "domain") domains)
-                   (ref-errors p "boundary kind" (get ev "boundary_kind") bk)
-                   (ref-errors p "capability" (get ev "supported_capabilities") caps)
-                   (ref-errors p "trait" (get ev "associated_trait") trait-ids))))
-              (get life "events")))))
+          bk (key-set (get life "boundary_kinds"))
+          hook-modes (set (get life "hook_modes"))
+          mode-caps (get life "hook_mode_capabilities")
+          mode-aliases (get life "hook_mode_aliases")]
+      (concat
+       (keyset-errors p "hook mode capability" (key-set mode-caps) hook-modes)
+       (mapcat (fn [[m spec]]
+                 (ref-errors p (str "capability for hook mode " m)
+                             (get spec "any_of_capabilities")
+                             caps))
+               mode-caps)
+       (for [[alias target] mode-aliases
+             :when (contains? hook-modes alias)]
+         (str p ": hook_mode_aliases key " alias " collides with canonical hook_modes"))
+       (ref-errors p "hook mode alias target" (vals mode-aliases) hook-modes)
+       (mapcat (fn [[id ev]]
+                 (let [prefix (first (string/split id #"\."))]
+                   (concat
+                    (when (not= prefix (get ev "domain"))
+                      [(str p ": " id " prefix differs from domain " (get ev "domain"))])
+                    (ref-errors p "domain" (get ev "domain") domains)
+                    (ref-errors p "boundary kind" (get ev "boundary_kind") bk)
+                    (ref-errors p "capability" (get ev "supported_capabilities") caps)
+                    (ref-errors p "trait" (get ev "associated_trait") trait-ids))))
+               (get life "events"))))))
 
 (defn- canonical-tools-errors
   [tools]

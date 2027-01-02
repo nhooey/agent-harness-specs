@@ -201,13 +201,48 @@
 (deftest export-registry-build-doc-test
   (let [doc (export-registry/build-registry-doc
              {"canonical/index.yaml" {"schema_version" 1}
-              "canonical/tools.yaml" {"tools" {"tool.shell" {}}}
+              "canonical/tools.yaml" {"side_effect_profiles" {"exec" {"description" "Exec."}
+                                                              "read_only" {"description" "Read only."}}
+                                      "tools" {"tool.shell" {"side_effect" "exec"}
+                                               "tool.file_read" {"side_effect" "read_only"}
+                                               "tool.file_search" {"side_effect" "read_only"}}}
+              "canonical/lifecycle.yaml" {"hook_modes" ["off" "remind" "review" "block"]
+                                          "hook_mode_aliases" {"deny" "block"}
+                                          "hook_mode_capabilities"
+                                          {"off" {"description" "Off." "any_of_capabilities" []}
+                                           "remind" {"description" "Remind." "any_of_capabilities" ["inject_context"]}
+                                           "review" {"description" "Review." "any_of_capabilities" ["ask_user" "force_ask"]}
+                                           "block" {"description" "Block." "any_of_capabilities" ["block" "veto_stop"]}}}
               "harnesses/claude-code/meta.yaml" {"harness" "claude-code"}
+              "harnesses/claude-code/tools.yaml" {"tools" {"tool.shell" {"verification_status" "verified"
+                                                                         "mappings" [{"native_name" "Bash"}]}
+                                                           "tool.file_read" {"verification_status" "verified"
+                                                                             "mappings" [{"native_name" "Read"}]}
+                                                           "tool.file_search" {"verification_status" "verified"
+                                                                               "mappings" [{"native_name" "Glob"}
+                                                                                           {"native_name" "Bash"
+                                                                                            "synthetic_predicate" {"argument" "command"
+                                                                                                                   "match" "find *"}}]}}
+                                                  "hook_tool_aliases" {"tool.shell" ["Bash" "PowerShell"]}}
+              "harnesses/claude-code/lifecycle.yaml" {"execution_model" {"wire_schema" {"ask_fallback" "deny"}}
+                                                      "events" {"tool.before_execute" {"verification_status" "verified"
+                                                                                       "native_name" "PreToolUse"
+                                                                                       "capabilities" ["observe" "block" "inject_context"]
+                                                                                       "decision_encodings" {"block" "exit 2"
+                                                                                                             "inject_context" "stdout"}}}}
               "experiments/plugins/demo/results.yaml" {"schema_version" 1}})]
     (is (= 1 (get doc "schema_version")))
-    (is (= ["index" "tools"] (keys (get doc "canonical"))))
-    (is (= ["meta"] (keys (get-in doc ["harnesses" "claude-code"]))))
-    (is (= ["plugins/demo"] (keys (get doc "experiments"))))))
+    (is (= ["index" "lifecycle" "tools"] (keys (get doc "canonical"))))
+    (is (= ["lifecycle" "meta" "tools"] (keys (get-in doc ["harnesses" "claude-code"]))))
+    (is (= ["plugins/demo"] (keys (get doc "experiments"))))
+    (is (= ["tool.shell"] (get-in doc ["projections" "side_effect_profiles" "exec" "tool_classes"])))
+    (is (= ["Bash" "PowerShell"] (get-in doc ["projections" "side_effect_profiles" "exec" "by_harness" "claude-code"])))
+    (is (= ["Glob" "Read"] (get-in doc ["projections" "side_effect_profiles" "read_only" "by_harness" "claude-code"])))
+    (is (true? (get-in doc ["projections" "hook_capabilities" "claude-code" "tool.before_execute" "modes" "off" "supported"])))
+    (is (true? (get-in doc ["projections" "hook_capabilities" "claude-code" "tool.before_execute" "modes" "remind" "supported"])))
+    (is (false? (get-in doc ["projections" "hook_capabilities" "claude-code" "tool.before_execute" "modes" "review" "supported"])))
+    (is (= "block" (get-in doc ["projections" "hook_capabilities" "claude-code" "tool.before_execute" "modes" "review" "fallback_mode"])))
+    (is (true? (get-in doc ["projections" "hook_capabilities" "claude-code" "tool.before_execute" "modes" "block" "supported"])))))
 
 (deftest export-cli-parse-args-test
   (testing "export-schemas/parse-args"
@@ -331,7 +366,13 @@
 
    "canonical/lifecycle.yaml"
    {"schema_version" 1
-    "hook_modes" ["off" "remind" "block"]
+    "hook_modes" ["off" "remind" "review" "block"]
+    "hook_mode_aliases" {"deny" "block"}
+    "hook_mode_capabilities"
+    {"off" {"description" "Off." "any_of_capabilities" []}
+     "remind" {"description" "Remind." "any_of_capabilities" ["block"]}
+     "review" {"description" "Review." "any_of_capabilities" ["block"]}
+     "block" {"description" "Block." "any_of_capabilities" ["block"]}}
     "domains" {"tool" {"description" "Tool."}}
     "boundary_kinds" {"pre" {"description" "Pre."}}
     "capabilities" {"block" {"description" "Block."}}
@@ -561,6 +602,15 @@
                          "description" "Duplicate order."})
           errs (refs/check-all bad)]
       (is (some #(string/includes? % "fallback layer order 1 is not unique") errs))))
+
+  (testing "hook_mode_aliases collision and unknown capability in hook_mode_capabilities are reported"
+    (let [bad (-> (minimal-valid-registry)
+                  (assoc-in ["canonical/lifecycle.yaml" "hook_mode_aliases" "review"] "block")
+                  (assoc-in ["canonical/lifecycle.yaml" "hook_mode_capabilities" "review" "any_of_capabilities"]
+                            ["nonexistent_cap"]))
+          errs (refs/check-all bad)]
+      (is (some #(string/includes? % "hook_mode_aliases key review collides with canonical hook_modes") errs))
+      (is (some #(string/includes? % "unknown capability for hook mode review nonexistent_cap") errs))))
 
   (testing "experiment spec and ledger cross-reference errors are reported"
     (let [bad (-> (minimal-valid-registry)

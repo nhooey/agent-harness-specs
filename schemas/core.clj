@@ -50,13 +50,43 @@
     ["schema_version" [:ref :ahs/SchemaVersion]]
     ["entries" [:vector [:map]]]]
 
+   :ahs/SideEffectProfileProjection
+   (common/closed-map
+    {:json-schema/description "Compiled side-effect profile mapping canonical tool classes and per-harness native tool names."}
+    [["description" [:ref :ahs/Text]]
+     ["tool_classes" (common/unique-vec [:ref :ahs/ToolClassId])]
+     ["by_harness" (common/map-of [:ref :ahs/HarnessId] (common/unique-vec [:ref :ahs/Text]))]])
+
+   :ahs/EventModeCapability
+   (common/closed-map
+    {:json-schema/description "Resolved support and wire encodings for one canonical hook mode on a harness lifecycle event."}
+    [["supported" :boolean]
+     ["matched_capabilities" (common/unique-vec [:ref :ahs/SnakeId])]
+     ["decision_encodings" (common/map-of [:ref :ahs/SnakeId] [:ref :ahs/Text])]
+     ["fallback_mode" {:optional true} [:ref :ahs/HookMode]]])
+
+   :ahs/EventCapabilityProjection
+   (common/closed-map
+    {:json-schema/description "Per-event mode capability projection for one harness."}
+    [["verification_status" [:ref :ahs/VerificationStatus]]
+     ["native_name" [:maybe [:ref :ahs/Text]]]
+     ["modes" (common/map-of {:min 1} [:ref :ahs/HookMode] [:ref :ahs/EventModeCapability])]])
+
+   :ahs/CompiledProjections
+   (common/closed-map
+    {:json-schema/description "Pre-joined IFD-free projections for side-effect profiles and per-harness (event, mode) hook capabilities."}
+    [["side_effect_profiles" (common/map-of [:ref :ahs/SnakeId] [:ref :ahs/SideEffectProfileProjection])]
+     ["hook_capabilities" (common/map-of [:ref :ahs/HarnessId]
+                                         (common/map-of [:ref :ahs/EventId] [:ref :ahs/EventCapabilityProjection]))]])
+
    :ahs/CompiledRegistry
    (common/closed-map
     {:json-schema/title "Compiled agent-harness-specs JSON registry (dist/registry.json)"}
     [["schema_version" [:ref :ahs/SchemaVersion]]
      ["canonical" [:ref :ahs/CompiledCanonical]]
      ["harnesses" (common/map-of {:min 1} [:ref :ahs/HarnessId] [:ref :ahs/CompiledHarness])]
-     ["experiments" (common/map-of [:re #"^[a-z-]+/[a-z0-9-]+$"] [:ref :ahs/CompiledExperimentLedger])]])})
+     ["experiments" (common/map-of [:re #"^[a-z-]+/[a-z0-9-]+$"] [:ref :ahs/CompiledExperimentLedger])]
+     ["projections" [:ref :ahs/CompiledProjections]]])})
 
 (def registry-definitions
   "Complete immutable map of all agent-harness-specs Malli schema definitions."

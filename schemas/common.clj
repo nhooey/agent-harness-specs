@@ -155,6 +155,8 @@
    :ahs/Text [:string {:min 1}]
    :ahs/NonEmptyStrings (unique-vec {:min 1} [:ref :ahs/Text])
    :ahs/Platform [:enum "macos" "linux" "windows"]
+   :ahs/HookMode [:enum {:json-schema/description "Canonical hook check enforcement mode."}
+                  "off" "remind" "review" "block"]
    :ahs/VerificationStatus [:enum {:json-schema/description "citena's canonical 4-state claim status."}
                             "verified" "partial" "unverified" "unsupported"]
    :ahs/Stability [:enum "stable" "experimental" "deprecated" "removed"]
