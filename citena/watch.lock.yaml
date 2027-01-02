@@ -1,0 +1,237 @@
+# Committed offline watch baselines for snapshot-watched sources across all 5 harnesses.
+schema_version: 1
+locks:
+  antigravity-cli/cli-help:
+    pinned_paths:
+      - stdout.txt
+    pinned_hashes:
+      stdout.txt: sha256:f244ed4cce9f7c98064d74abf0bbcc86c0f40d5f521c54145acae5c89c60dc9e
+    updated_at: "2027-01-02"
+  antigravity-cli/docs-hooks:
+    pinned_paths:
+      - hooks.md
+    pinned_hashes:
+      hooks.md: sha256:627188b02a3818706d38ea709ed3d24d36df7f831ceed97fff4c5aada81ba656
+    updated_at: "2027-01-02"
+  claude-code/changelog:
+    pinned_paths:
+      - CHANGELOG.md
+    pinned_hashes:
+      CHANGELOG.md: sha256:095e6ae232233e78daa2d90ec9ccff53a6570cb8ca9a150f2cfa57fc89453db9
+    updated_at: "2027-01-02"
+  claude-code/cli-help:
+    pinned_paths:
+      - stdout.txt
+    pinned_hashes:
+      stdout.txt: sha256:aa0fc2f350c9afb2b6d23005dfa6ade493f329841106b2cbf6ad7d2414b10c2e
+    updated_at: "2027-01-02"
+  claude-code/docs-hooks:
+    pinned_paths:
+      - hooks.md
+    pinned_hashes:
+      hooks.md: sha256:a16fd643dd9f1e64191ad5344ea61b17c7f4c702d8ea7158c86d0a59625a2b17
+    updated_at: "2027-01-02"
+  codex/cli-help:
+    pinned_paths:
+      - stdout.txt
+    pinned_hashes:
+      stdout.txt: sha256:9effad2c241660d2c9c204bbccf94ecb971f5108868822e18d9eee2ce82e1420
+    updated_at: "2027-01-02"
+  codex/docs-hooks:
+    pinned_paths:
+      - hooks.md
+    pinned_hashes:
+      hooks.md: sha256:86ea7a25fa322ce15f34eb4768b7121f68e41743b38630571942aa397e9523d6
+    updated_at: "2027-01-02"
+  codex/src-apply-patch-spec:
+    pinned_paths:
+      - codex-rs/core/src/tools/handlers/apply_patch_spec.rs
+    pinned_hashes:
+      codex-rs/core/src/tools/handlers/apply_patch_spec.rs: sha256:3eed650e50404854f6b543a6e884056b2b95ec7c7360584c11bbaa953368e245
+    updated_at: "2027-01-02"
+  codex/src-history-lib:
+    pinned_paths:
+      - codex-rs/history/src/lib.rs
+    pinned_hashes:
+      codex-rs/history/src/lib.rs: sha256:c319d4be7aba563643664c00ad724e1dab7b816bf9a5696f67a4f6712c4faff4
+    updated_at: "2027-01-02"
+  codex/src-mcp-handler:
+    pinned_paths:
+      - codex-rs/core/src/tools/handlers/mcp.rs
+    pinned_hashes:
+      codex-rs/core/src/tools/handlers/mcp.rs: sha256:f895e21550d60733c921ba507a4d75000e7121e1d065206e16163e7bee6ad915
+    updated_at: "2027-01-02"
+  codex/src-multi-agents-spec:
+    pinned_paths:
+      - codex-rs/core/src/tools/handlers/multi_agents_spec.rs
+    pinned_hashes:
+      codex-rs/core/src/tools/handlers/multi_agents_spec.rs: sha256:5da3b86b05facc19fe748930532a16276a517108f8f54ed57d33ee9c22aef83e
+    updated_at: "2027-01-02"
+  codex/src-rollout-recorder:
+    pinned_paths:
+      - codex-rs/rollout/src/recorder.rs
+    pinned_hashes:
+      codex-rs/rollout/src/recorder.rs: sha256:75ce7d3f8732a22584d32dd1e92e1b978ee94d58dba25ba6cd127ae9df7f89ad
+    updated_at: "2027-01-02"
+  codex/src-shell-spec:
+    pinned_paths:
+      - codex-rs/core/src/tools/handlers/shell_spec.rs
+    pinned_hashes:
+      codex-rs/core/src/tools/handlers/shell_spec.rs: sha256:6b9d0e0b5c6baa2a967abda06631c2883200e8063428bfab511c54ded38b3f3c
+    updated_at: "2027-01-02"
+  codex/src-state-sqlite:
+    pinned_paths:
+      - codex-rs/state/src/sqlite.rs
+    pinned_hashes:
+      codex-rs/state/src/sqlite.rs: sha256:96cc9109dc7deb5311df92b8a049bd1a16273654dd3e5562219a4f1520dbdfb8
+    updated_at: "2027-01-02"
+  codex/src-tool-spec-plan:
+    pinned_paths:
+      - codex-rs/core/src/tools/spec_plan.rs
+    pinned_hashes:
+      codex-rs/core/src/tools/spec_plan.rs: sha256:66fca2b35af778122a599a857a0c8bc0f7597c649b7f712e4c91278c1670775d
+    updated_at: "2027-01-02"
+  grok-build/docs-hooks:
+    pinned_paths:
+      - crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md
+    pinned_hashes:
+      crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md: sha256:1df95430c2a51bf0984fb30451fa950cc5660151358c9b04c091d52c93b7427e
+    updated_at: "2027-01-02"
+  grok-build/src-agent-config:
+    pinned_paths:
+      - crates/codegen/xai-grok-agent/src/config.rs
+    pinned_hashes:
+      crates/codegen/xai-grok-agent/src/config.rs: sha256:7b0548cae445d9503ec625c02bfb600960909d2cad85a0161e96a19b606d498d
+    updated_at: "2027-01-02"
+  grok-build/src-compaction-context:
+    pinned_paths:
+      - crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs
+    pinned_hashes:
+      crates/codegen/xai-grok-shell/src/session/helpers/compaction_context.rs: sha256:daa9702e2b66d01dee77e991fb3e001522308827c4716dfb7cd37a7f63508f14
+    updated_at: "2027-01-02"
+  grok-build/src-hooks-event:
+    pinned_paths:
+      - crates/codegen/xai-grok-hooks/src/event.rs
+    pinned_hashes:
+      crates/codegen/xai-grok-hooks/src/event.rs: sha256:69139fc5a4847d5f153f609cfd8254137e70cacbb1fec1e9da7102ce0a2999a3
+    updated_at: "2027-01-02"
+  grok-build/src-plugins-manifest:
+    pinned_paths:
+      - crates/codegen/xai-grok-agent/src/plugins/manifest.rs
+    pinned_hashes:
+      crates/codegen/xai-grok-agent/src/plugins/manifest.rs: sha256:a79b1217d5cbd02140c296229ac94fc122d0da759c93b3fd3374b0e0bcbcf3e7
+    updated_at: "2027-01-02"
+  grok-build/src-sandbox-lib:
+    pinned_paths:
+      - crates/codegen/xai-grok-sandbox/src/lib.rs
+    pinned_hashes:
+      crates/codegen/xai-grok-sandbox/src/lib.rs: sha256:241fad2e297267bd3c02ef5ba2574920a6823edd4c263eabdcecd2ab65a6eba3
+    updated_at: "2027-01-02"
+  grok-build/src-version:
+    pinned_paths:
+      - crates/codegen/xai-grok-version/Cargo.toml
+    pinned_hashes:
+      crates/codegen/xai-grok-version/Cargo.toml: sha256:4ba1dc95efbc675ebae42625821d8042e71fcbdda6faec38c6de0cb653bb9fad
+    updated_at: "2027-01-02"
+  opencode/cli-help:
+    pinned_paths:
+      - stdout.txt
+    pinned_hashes:
+      stdout.txt: sha256:6602b3ca0300316598741f309af09567868bce255d6c002e5a4ba8d4f0f78d97
+    updated_at: "2027-01-02"
+  opencode/docs-build-plugins-migrate-v1:
+    pinned_paths:
+      - migrate-v1.html
+    pinned_hashes:
+      migrate-v1.html: sha256:2ae7464146c6d670d13f494dff1ddbe24be295c9d4f081129597c7c5e815c117
+    updated_at: "2027-01-02"
+  opencode/src-core-config-discovery:
+    pinned_paths:
+      - packages/core/src/config/discovery.ts
+    pinned_hashes:
+      packages/core/src/config/discovery.ts: sha256:10d265f6bcbb00b165f4b5b58e0504c079e167970c4bfdff52d1d130fc9a23e9
+    updated_at: "2027-01-02"
+  opencode/src-core-event-logger:
+    pinned_paths:
+      - packages/core/src/event-logger.ts
+    pinned_hashes:
+      packages/core/src/event-logger.ts: sha256:6995678f4927b75a899c8ff791d7447365761e348ecd23a176adf2d9ad68e9d1
+    updated_at: "2027-01-02"
+  opencode/src-core-plugin-hooks:
+    pinned_paths:
+      - packages/core/src/plugin/hooks.ts
+    pinned_hashes:
+      packages/core/src/plugin/hooks.ts: sha256:156b2a40404491a0a2ddb23c9171485aae1238e48e20f9dd8143836b8662891d
+    updated_at: "2027-01-02"
+  opencode/src-core-plugin-module:
+    pinned_paths:
+      - packages/core/src/plugin/module.ts
+    pinned_hashes:
+      packages/core/src/plugin/module.ts: sha256:bdbcb05b19bbcd481d09aee916b5f84eaf9e3ba6c0c303077fc3a0ca35690ed4
+    updated_at: "2027-01-02"
+  opencode/src-core-session-sql:
+    pinned_paths:
+      - packages/core/src/session/sql.ts
+    pinned_hashes:
+      packages/core/src/session/sql.ts: sha256:eede3a3e17bb76685e644aedc9999a0996bd086b0a7825aee15ae8805f56b043
+    updated_at: "2027-01-02"
+  opencode/src-core-tool-mcp:
+    pinned_paths:
+      - packages/core/src/tool/mcp.ts
+    pinned_hashes:
+      packages/core/src/tool/mcp.ts: sha256:3d38c4f94b0870ce4cdb3cdc89abc73d9cec48ff5e3e5bc981dbca4823730da7
+    updated_at: "2027-01-02"
+  opencode/src-core-tool-shell:
+    pinned_paths:
+      - packages/core/src/tool/plugin/shell.ts
+    pinned_hashes:
+      packages/core/src/tool/plugin/shell.ts: sha256:b8c2ac00077a924d1f8bbd28c4195963bc8e724c62bd070ad2d8f656254af586
+    updated_at: "2027-01-02"
+  opencode/src-plugin-promise-permission:
+    pinned_paths:
+      - packages/plugin/src/promise/permission.ts
+    pinned_hashes:
+      packages/plugin/src/promise/permission.ts: sha256:5c86db66138ed8576c1ed335dfc81089e6a874ec013dc1d44b6d3dddc863a1c4
+    updated_at: "2027-01-02"
+  opencode/src-plugin-promise-plugin:
+    pinned_paths:
+      - packages/plugin/src/promise/plugin.ts
+    pinned_hashes:
+      packages/plugin/src/promise/plugin.ts: sha256:1618dfd2fafd49bc9f3ac9ecfeb954d0e38088acfd541e0767cf72ac619779d1
+    updated_at: "2027-01-02"
+  opencode/src-plugin-promise-session:
+    pinned_paths:
+      - packages/plugin/src/promise/session.ts
+    pinned_hashes:
+      packages/plugin/src/promise/session.ts: sha256:c9c3ad02a2e8d68be1b3af6fbd5f1cdb03d2c0a3f8153ac4a4e8477041e5506d
+    updated_at: "2027-01-02"
+  opencode/src-plugin-promise-shell:
+    pinned_paths:
+      - packages/plugin/src/promise/shell.ts
+    pinned_hashes:
+      packages/plugin/src/promise/shell.ts: sha256:720940c11bbb81e65d7fdec2cb8351f34605d1bafdf4779a70dbb9a5778acf77
+    updated_at: "2027-01-02"
+  opencode/src-plugin-promise-tool:
+    pinned_paths:
+      - packages/plugin/src/promise/tool.ts
+    pinned_hashes:
+      packages/plugin/src/promise/tool.ts: sha256:e841a0e588384a5883adea38272a4e7abe160596a87339871747de26988c4761
+    updated_at: "2027-01-02"
+  opencode/src-plugin-readme:
+    pinned_paths:
+      - packages/plugin/src/README.md
+    pinned_hashes:
+      packages/plugin/src/README.md: sha256:73f3daeda935561de41e65000d9b1076b284e45fbcd965e59a6c0ea85e0dd309
+    updated_at: "2027-01-02"
+  opencode/src-schema-session-event:
+    pinned_paths:
+      - packages/schema/src/session-event.ts
+    pinned_hashes:
+      packages/schema/src/session-event.ts: sha256:a63e654b04f71257d9848388eba0f35c2156166949238679ce8f3083a4f01517
+    updated_at: "2027-01-02"
+  opencode/src-util-global:
+    pinned_paths:
+      - packages/util/src/global.ts
+    pinned_hashes:
+      packages/util/src/global.ts: sha256:d5901a6d0b901b8d5bb4b97fd4d56db8bf569870bd7338904ef25ab652cee4d6
+    updated_at: "2027-01-02"

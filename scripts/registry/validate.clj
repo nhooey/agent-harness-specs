@@ -46,13 +46,15 @@
   {:external/citena-config "config.schema.json"
    :external/sources "sources.schema.json"
    :external/watch "watch.schema.json"
+   :external/watch-lock "watch-lock.schema.json"
    :external/ledger "ledger.schema.json"})
 
 (defn evaluate-citena-report
-  "Pure evaluation of `citena verify --public-only --graph-only --format json` output.
+  "Pure evaluation of `citena verify --public-only --format json` output.
   Requires exit code 0, `passed: true`, `strict: true` (exercising `citena`'s shipped
-  `drift.strict: true` default), `exit_code: 0`, zero top-level errors, zero failures,
-  zero error/warning policy findings, zero unused witnesses, and zero drift watch gaps."
+  `drift.strict: true` default), `drift_skipped: false`, `exit_code: 0`, zero top-level
+  errors, zero failures, zero error/warning policy findings, zero unused witnesses, and
+  zero drift watch gaps."
   [exit-code report]
   (if-not (map? report)
     {:ok? false
@@ -66,6 +68,7 @@
           report-exit (get report "exit_code")
           passed? (true? (get report "passed"))
           strict? (true? (get report "strict"))
+          drift-skipped? (true? (get report "drift_skipped"))
           reasons (cond-> []
                     (not (zero? exit-code))
                     (conj (str "citena verify exited " exit-code))
@@ -78,6 +81,9 @@
 
                     (not strict?)
                     (conj "citena verify reported strict: false")
+
+                    drift-skipped?
+                    (conj "citena verify reported drift_skipped: true")
 
                     has-errors?
                     (conj "citena verify reported top-level errors")
@@ -135,7 +141,7 @@
 
 (defn- discover-registry-files
   [root]
-  (let [top (vec (for [f ["citena/citena.yaml" "citena/sources.yaml" "citena/watch.yaml"]
+  (let [top (vec (for [f ["citena/citena.yaml" "citena/sources.yaml" "citena/watch.yaml" "citena/watch.lock.yaml"]
                        :when (fs/regular-file? (fs/path root f))]
                    f))]
     (vec (concat top
@@ -243,8 +249,8 @@
 (defn- validate-citena!
   [root citena-schemas work-dir citations-path ledgers]
   (when (fs/regular-file? (fs/path root "citena" "sources.yaml"))
-    (step! "citena verify (offline, clockless, default strict, public-only, graph-only)")
-    (let [args (cond-> ["citena" "verify" "--public-only" "--graph-only" "--format" "json"
+    (step! "citena verify (offline, clockless, default strict, public-only, full digest verification)")
+    (let [args (cond-> ["citena" "verify" "--public-only" "--format" "json"
                         "--citations" citations-path]
                  (seq ledgers)
                  (into (mapcat (fn [l] ["--ledger" l]) ledgers)))
@@ -267,7 +273,7 @@
           (when (seq err) (println err))
           (doseq [r (:reasons eval-res)] (println (str "    - " r))))
         (fail! (str "citena verify exited " exit)))
-      (println (str "    graph & public-only OK; unused witnesses: " (:unused eval-res)
+      (println (str "    digest & public-only OK; unused witnesses: " (:unused eval-res)
                     "; ledgers: " (:ledgers eval-res))))))
 
 (defn -main
